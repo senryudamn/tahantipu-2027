@@ -1,7 +1,6 @@
 import React from "react";
 import type { CctvCameraId } from "../types";
 import { CctvScene3D } from "./CctvScene3D";
-import GlitchText from "./reactbits/GlitchText";
 import { AlertIcon, CheckIcon, CloseIcon, LockIcon, UnlockIcon } from "./Icons";
 
 interface CctvOverlayProps {
@@ -68,7 +67,7 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
               onClick={onToggleLeftDoor}
             >
               {leftDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
-              <span>{leftDoorClosed ? "PINTU KIRI TERKUNCI [Q]" : "KUNCI PINTU KIRI [Q]"}</span>
+              <span>{leftDoorClosed ? "KIRI TERKUNCI [Q]" : "KUNCI KIRI [Q]"}</span>
             </button>
             <button
               type="button"
@@ -76,17 +75,16 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
               onClick={onToggleRightDoor}
             >
               {rightDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
-              <span>{rightDoorClosed ? "PINTU KANAN TERKUNCI [E]" : "KUNCI PINTU KANAN [E]"}</span>
+              <span>{rightDoorClosed ? "KANAN TERKUNCI [E]" : "KUNCI KANAN [E]"}</span>
             </button>
             <button type="button" className="cctv-close-btn" onClick={onClose}>
-              <span>TURUNKAN MONITOR [C]</span>
+              <span>TURUNKAN [C]</span>
               <CloseIcon size={14} />
             </button>
           </div>
         </div>
 
         <div className="cctv-main-grid">
-          {/* Live Three.js 3D Night-Vision Room Feed */}
           <div className={`cctv-screen ${hasIntelHere ? "intel-spotted" : ""}`}>
             <CctvScene3D
               activeCam={activeCam}
@@ -102,13 +100,11 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
                 {hasIntelHere ? (
                   <>
                     <AlertIcon size={14} />
-                    {intelStage === "door" ? (
-                      <GlitchText mode="rgb" intensity={0.75} speed={0.85} color="#FCA5A5">
-                        {`SOSOK INTEL DI DEPAN ${activeCam === "cam1" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!!`}
-                      </GlitchText>
-                    ) : (
-                      "TERDETEKSI PERGERAKAN OKNUM INTEL!"
-                    )}
+                    <span>
+                      {intelStage === "door"
+                        ? `SOSOK INTEL TEPAT DI DEPAN ${activeCam === "cam1" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!!`
+                        : "TERDETEKSI PERGERAKAN OKNUM INTEL!"}
+                    </span>
                   </>
                 ) : (
                   <>
@@ -120,7 +116,6 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
             </div>
           </div>
 
-          {/* FNAF Security Floorplan Switcher */}
           <aside className="cctv-map-panel" aria-label="Peta Kamera Pos Jaga">
             <span className="cctv-map-title">PETA KAMERA 3D</span>
             <div className="cctv-map-grid">
@@ -141,10 +136,9 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
               })}
             </div>
             <div className="cctv-tip-box">
-              <strong>TIPS BERTAHAN FNAF:</strong>
+              <strong>PANDUAN CCTV:</strong>
               <p>
-                Jika Intel terlihat di <b>CAM 01</b>, segera kunci <b>Pintu Kiri [Q]</b>. Jika di{" "}
-                <b>CAM 02</b>, kunci <b>Pintu Kanan [E]</b> sampai menjauh!
+                Jika Intel terlihat di <b>CAM 01</b>, putar ke kiri lalu tekan tombol merah <b>DOOR [Q]</b>. Jika di <b>CAM 02</b>, tutup pintu kanan <b>[E]</b>.
               </p>
             </div>
           </aside>

@@ -28,205 +28,155 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   const [showSettings, setShowSettings] = useState(false);
 
   return (
-    <div className="menu-stage" role="main" aria-label="Menu Utama TahanTipu 2027">
-      <div className="menu-scanlines" aria-hidden="true" />
-      <div className="menu-spotlight" aria-hidden="true" />
+    <div className="fnaf-menu-stage" role="main" aria-label="Menu Utama TahanTipu 2027">
+      <div className="fnaf-menu-backdrop" aria-hidden="true">
+        <img
+          src={`${BASE_URL}intel/intel-blurred.jpg`}
+          alt=""
+          className="fnaf-menu-entity"
+        />
+        <div className="fnaf-menu-vignette" />
+        <div className="fnaf-menu-scanlines" />
+      </div>
 
-      <div className="menu-grid">
-        {/* Left Title & Horror Briefing */}
-        <section className="menu-left-panel">
-          <div className="menu-brand-lockup">
-            <img
-              className="menu-logo-img"
-              src={`${BASE_URL}logo-tahantipu.svg`}
-              alt="Logo TahanTipu 2027"
-            />
-            <div>
-              <span className="menu-eyebrow">KRISIS SIBER NASIONAL 2026 → 2027</span>
-              <h1 className="menu-title">
-                <GlitchText
-                  mode="slices"
-                  intensity={0.45}
-                  speed={1.2}
-                  flicker={false}
-                  color="#FAF7F2"
-                >
-                  TAHANTIPU 2027
-                </GlitchText>
-              </h1>
-              <p className="menu-tagline">NIGHT SHIFT: POS JAGA FORENSIK &amp; ANTI-PRANK</p>
-            </div>
-          </div>
+      <div className="fnaf-menu-content">
+        <div className="fnaf-menu-brand">
+          <img
+            className="fnaf-menu-logo"
+            src={`${BASE_URL}logo-tahantipu.svg`}
+            alt="Logo TahanTipu 2027"
+          />
+          <span className="fnaf-menu-sub">NIGHT SHIFT · FORENSIK SIBER</span>
+        </div>
 
-          <div className="menu-dossier-card">
-            <strong>TAKARAN BRIEFING SATGAS SIBER:</strong>
-            <p>
-              Indonesia tengah digempur gelombang <b>serangan ransomware 2026</b>, kebocoran server
-              layanan publik, deepfake pejabat negara, berita timpaan, hingga teror{" "}
-              <b>stiker bersuara berang-berang 100 dB</b>. Kasus yang masuk akan diacak setiap shift!
-            </p>
-            <ul>
-              <li>
-                <b>Periksa acak 4 Stasiun Meja:</b> Laptop AI/ELA, Layar HP, Monitor CekFakta &amp; Rak Audio.
-              </li>
-              <li>
-                <b>Waspada Oknum Intel:</b> Beberapa berkas pemerintahan &amp; siber sensitif memicu
-                sosok misterius mengintai dari lorong. Pantau <b>CCTV [C]</b>, nyalakan <b>Senter [F/G]</b>,
-                matikan <b>Lampu [L]</b>, dan <b>Kunci Pintu [Q/E]</b> sebelum terlambat!
-              </li>
-            </ul>
-          </div>
+        <h1 className="fnaf-menu-title" aria-label="TahanTipu 2027">
+          <span className="fnaf-title-line">TAHAN</span>
+          <span className="fnaf-title-line">TIPU</span>
+          <span className="fnaf-title-year">
+            <GlitchText mode="slices" intensity={0.45} speed={1.1} color="#F3DA64">
+              2027
+            </GlitchText>
+          </span>
+        </h1>
 
-          {!showSettings ? (
-            <nav className="menu-actions" aria-label="Menu Utama Game">
-              <button type="button" className="menu-btn menu-btn-primary" onClick={onNewGame}>
-                <span>NEW GAME</span>
-                <small>Acak dek kasus baru · Mulai Shift 12:00 AM</small>
-              </button>
+        {!showSettings ? (
+          <nav className="fnaf-menu-nav" aria-label="Navigasi Utama">
+            <button type="button" className="fnaf-nav-item primary" onClick={onNewGame}>
+              <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+              <span>New Game</span>
+            </button>
 
+            <button
+              type="button"
+              className="fnaf-nav-item"
+              disabled={!hasSavedRun}
+              onClick={onContinue}
+            >
+              <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+              <span>Continue</span>
+              {hasSavedRun && savedProgressText && (
+                <small className="fnaf-nav-meta">{savedProgressText}</small>
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="fnaf-nav-item"
+              onClick={() => setShowSettings(true)}
+            >
+              <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+              <span>Settings</span>
+            </button>
+
+            <button
+              type="button"
+              className="fnaf-nav-item danger"
+              onClick={onExit}
+            >
+              <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+              <span>Exit</span>
+            </button>
+          </nav>
+        ) : (
+          <section className="menu-settings-box fnaf-settings-clean" aria-label="Pengaturan Game">
+            <div className="menu-settings-head">
+              <h2>SETTINGS</h2>
               <button
                 type="button"
-                className="menu-btn"
-                disabled={!hasSavedRun}
-                onClick={onContinue}
+                className="settings-back-btn"
+                onClick={() => setShowSettings(false)}
               >
-                <span>CONTINUE</span>
-                <small>
-                  {hasSavedRun
-                    ? savedProgressText || "Lanjutkan shift tersimpan"
-                    : "Belum ada progres shift tersimpan"}
-                </small>
+                ← KEMBALI
               </button>
+            </div>
 
-              <button type="button" className="menu-btn" onClick={() => setShowSettings(true)}>
-                <span>SETTINGS</span>
-                <small>Audio, ambien horor, mode Intel &amp; grafis CRT</small>
-              </button>
-
-              <button type="button" className="menu-btn menu-btn-danger" onClick={onExit}>
-                <span>EXIT</span>
-                <small>Putuskan koneksi dari terminal pos jaga</small>
-              </button>
-            </nav>
-          ) : (
-            <section className="menu-settings-box" aria-label="Pengaturan Game">
-              <div className="menu-settings-head">
-                <h2>SETTINGS TERMINAL</h2>
-                <button
-                  type="button"
-                  className="settings-back-btn"
-                  onClick={() => setShowSettings(false)}
-                >
-                  ← KEMBALI
-                </button>
+            <label className="setting-row">
+              <div>
+                <strong>Efek Suara &amp; Stiker Berang-Berang</strong>
+                <span>SFX meja kerja, pintu besi, alarm &amp; suara meme</span>
               </div>
-
-              <label className="setting-row">
-                <div>
-                  <strong>Efek Suara &amp; Stiker Berang-Berang</strong>
-                  <span>Aktifkan audio Web Audio API (SFX klik, alarm, dan teriakan meme)</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={!settings.muted}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, muted: !e.target.checked })
-                  }
-                />
-              </label>
-
-              <label className="setting-row">
-                <div>
-                  <strong>Musik &amp; Ambien Menegangkan FNAF</strong>
-                  <span>Dengung ruang jaga malam, langkah kaki Intel, dan detak jantung</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.ambienceEnabled}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, ambienceEnabled: e.target.checked })
-                  }
-                />
-              </label>
-
-              <label className="setting-row">
-                <div>
-                  <strong>Mode Horor Intel (Diculik Jika Lalai)</strong>
-                  <span>Aktifkan patroli Intel di CCTV, kunci pintu [Q/E], dan bahaya terciduk</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.horrorMode}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, horrorMode: e.target.checked })
-                  }
-                />
-              </label>
-
-              <label className="setting-row">
-                <div>
-                  <strong>Tekstur Grain &amp; Efek CRT</strong>
-                  <span>Menambah nuansa zine forensik &amp; monitor pengawas klasik</span>
-                </div>
-                <input
-                  type="checkbox"
-                  checked={settings.filmGrain}
-                  onChange={(e) =>
-                    onUpdateSettings({ ...settings, filmGrain: e.target.checked })
-                  }
-                />
-              </label>
-
-              {hasSavedRun && (
-                <button
-                  type="button"
-                  className="settings-reset-btn"
-                  onClick={onClearSave}
-                >
-                  HAPUS DATA SHIFT TERSIMPAN
-                </button>
-              )}
-            </section>
-          )}
-        </section>
-
-        {/* Right Teaser Visual Panel */}
-        <aside className="menu-right-preview" aria-label="Pratinjau Ancaman Shift">
-          <div className="menu-cam-tag">● CAM 00 · SIAGA 2026–2027</div>
-          <div className="menu-preview-cards">
-            <div className="menu-threat-card">
-              <img
-                src={`${BASE_URL}stickers/meme-beaver-scream.png`}
-                alt="Stiker Berang-Berang Teriak 100dB"
+              <input
+                type="checkbox"
+                checked={!settings.muted}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, muted: !e.target.checked })
+                }
               />
-              <div>
-                <span className="tag-mini orange">PRANK STIKER</span>
-                <strong>Berang-Berang 100 dB</strong>
-                <p>Putar kenop &le; 20% atau pakai Earphone [H]!</p>
-              </div>
-            </div>
+            </label>
 
-            <div className="menu-threat-card intel">
-              <div className="intel-sil-badge">
-                <img
-                  src={`${BASE_URL}intel/intel-blurred.jpg`}
-                  alt="Sosok Intel Wajah Diblur"
-                  className="intel-photo-thumb"
-                />
-              </div>
+            <label className="setting-row">
               <div>
-                <span className="tag-mini red">ANCAMAN POS</span>
-                <strong>Pantauan Oknum Intel</strong>
-                <p>Kasus pemerintah memicu Intel mendekat. Kunci pintu [Q/E]!</p>
+                <strong>Ambien Ruang Jaga Malam</strong>
+                <span>Dengung kipas meja, langkah kaki &amp; ketegangan FNAF</span>
               </div>
-            </div>
-          </div>
+              <input
+                type="checkbox"
+                checked={settings.ambienceEnabled}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, ambienceEnabled: e.target.checked })
+                }
+              />
+            </label>
 
-          <div className="menu-controls-legend">
-            <strong>TOMBOL CEPAT MEJA POS:</strong>
-            <span>[1–4] Stasiun · [C] CCTV · [Q/E] Pintu · [F/G] Senter · [L] Lampu · [H] Headset</span>
-          </div>
-        </aside>
+            <label className="setting-row">
+              <div>
+                <strong>Mode Horor Intel</strong>
+                <span>Oknum Intel mengintai di CCTV &amp; lorong pintu</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.horrorMode}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, horrorMode: e.target.checked })
+                }
+              />
+            </label>
+
+            <label className="setting-row">
+              <div>
+                <strong>Grain &amp; Scanline CRT</strong>
+                <span>Tekstur monitor pos pengawas klasik</span>
+              </div>
+              <input
+                type="checkbox"
+                checked={settings.filmGrain}
+                onChange={(e) =>
+                  onUpdateSettings({ ...settings, filmGrain: e.target.checked })
+                }
+              />
+            </label>
+
+            {hasSavedRun && (
+              <button
+                type="button"
+                className="settings-reset-btn"
+                onClick={onClearSave}
+              >
+                HAPUS DATA SHIFT TERSIMPAN
+              </button>
+            )}
+          </section>
+        )}
       </div>
     </div>
   );

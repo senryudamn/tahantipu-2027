@@ -45,19 +45,10 @@ import GlitchText from "./components/reactbits/GlitchText";
 import {
   AlertIcon,
   CctvIcon,
-  CheckIcon,
   EyeIcon,
-  FlashlightIcon,
-  LampOffIcon,
-  LampOnIcon,
-  LockIcon,
-  MenuIcon,
-  UnlockIcon,
 } from "./components/Icons";
 import Noise from "./components/reactbits/Noise";
 import Counter from "./components/reactbits/Counter";
-import SquishSwitch from "./components/reactbits/SquishSwitch";
-import StickerPeel from "./components/reactbits/StickerPeel";
 
 const SAVE_KEY = "tahantipu_2027_save_v2";
 const SETTINGS_KEY = "tahantipu_2027_settings_v1";
@@ -779,10 +770,10 @@ export const App: React.FC = () => {
   const liveTriggeredExtra = currentAudioTriggered && !currentResult ? 35 : 0;
   const liveHargaDiri = Math.max(0, stats.hargaDiri - liveTriggeredExtra);
   const intelAtDoor = intelStage === "door";
-  const isImmersiveOverview = !showReport && cameraMode === "overview";
+  const isFullRoomScene = !showReport;
 
   return (
-    <div className={`workspace-app ${isImmersiveOverview ? "is-immersive-fnaf" : ""}`}>
+    <div className={`workspace-app ${isFullRoomScene ? "is-immersive-fnaf" : ""}`}>
       {settings.filmGrain && (
         <Noise fixed opacity={0.055} fps={0} blendMode="multiply" contrast={0.45} zIndex={1} />
       )}
@@ -804,127 +795,34 @@ export const App: React.FC = () => {
         />
       )}
 
-      <header className="hud-header">
-        <div className="hud-left">
-          <div className="hud-brand-pill">
-            <img
-              className="hud-logo-svg"
-              src={`${BASE_URL}logo-tahantipu.svg`}
-              alt="Logo TahanTipu 2027"
-            />
-            <span className="hud-logo">TAHANTIPU 2027</span>
-            <span className="case-shuffle-pill" title="Berkas masuk diacak secara otomatis">
-              BERKAS ACAK #{activeDeckPos + 1}/{CASES.length} · {activeCase.senderRole ?? "Umum"}
-            </span>
-          </div>
-        </div>
-
-        {!showReport && (
-          <nav className="seat-switcher" aria-label="Pindah Stasiun Meja Kerja">
-            <button
-              type="button"
-              className={`seat-btn ${cameraMode === "overview" ? "active" : ""}`}
-              onClick={() => moveCameraTo("overview")}
-            >
-              [0] Meja
-            </button>
-            {(["file", "hp", "link", "audio"] as StationId[]).map((st, idx) => {
-              const req = activeCase.requiredStations.includes(st);
-              const done = visitedStations.includes(st);
-              return (
-                <button
-                  key={st}
-                  type="button"
-                  className={`seat-btn ${cameraMode === st ? "active" : ""} ${req ? "is-req" : ""} ${done ? "is-done" : ""}`}
-                  onClick={() => moveCameraTo(st)}
-                >
-                  [{idx + 1}] {STATION_META[st].short}
-                  {req && !done && <span className="req-dot" title="Wajib diperiksa" />}
-                  {done && (
-                    <span className="done-check" aria-label="Sudah diperiksa">
-                      <CheckIcon size={12} />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-        )}
-
-        <div className="hud-right">
-          {!showReport && (
-            <div className="hud-stat hud-clock-badge" aria-label="Waktu Shift Malam">
-              <span className="hud-stat-lbl">SHIFT NIGHT</span>
-              <strong className="hud-clock-time">{shiftClockText}</strong>
-            </div>
-          )}
-          <div className="hud-stat">
-            <span className="hud-stat-lbl">SELESAI</span>
-            <strong className="hud-counter">
-              <Counter
-                value={stats.completedCount}
-                fontSize={15}
-                fontWeight={700}
-                textColor={isImmersiveOverview ? "#FAF7F2" : "#161616"}
-                padding={0}
-                gap={1}
-              />
-              <span>/{CASES.length}</span>
-            </strong>
-          </div>
-          <div className="hud-stat">
-            <span className="hud-stat-lbl">HARGA DIRI</span>
-            <strong className="hud-counter">
-              <Counter
-                value={liveHargaDiri}
-                fontSize={15}
-                fontWeight={700}
-                textColor={liveHargaDiri < 70 ? "#F87171" : "#4ADE80"}
-                padding={0}
-                gap={1}
-              />
-              <span>%</span>
-            </strong>
-          </div>
-          <div className="hud-sfx-box">
-            <span className="hud-stat-lbl">SFX</span>
-            <SquishSwitch
-              checked={!muted}
-              onChange={(on) => setSettings((s) => ({ ...s, muted: !on }))}
-              trackColor="#475569"
-              trackOnColor="#1E8E54"
-              width={44}
-              height={22}
-              ariaLabel="Aktifkan efek suara"
-            />
-          </div>
-          <button
-            type="button"
-            className="hud-help-btn"
-            onClick={() => setScreen("menu")}
-            aria-label="Menu Utama"
-            title="Menu Utama & Settings"
-          >
-            <MenuIcon size={16} />
-          </button>
-          <button
-            type="button"
-            className="hud-report-btn"
-            onClick={() => setShowReport((r) => !r)}
-          >
-            {showReport ? "KE MEJA" : "RAPOR"}
-          </button>
-        </div>
-      </header>
-
       {showReport ? (
-        <main className="report-stage">
-          <ReportCard
-            stats={stats}
-            onRestart={handleNewGame}
-            onBackToDesk={() => setShowReport(false)}
-          />
-        </main>
+        <>
+          <header className="hud-header">
+            <div className="hud-brand-pill">
+              <img
+                className="hud-logo-svg"
+                src={`${BASE_URL}logo-tahantipu.svg`}
+                alt="Logo TahanTipu 2027"
+              />
+              <span className="hud-logo">TAHANTIPU 2027</span>
+            </div>
+            <div className="hud-right">
+              <button type="button" className="hud-report-btn" onClick={() => setShowReport(false)}>
+                KEMBALI KE RUANGAN
+              </button>
+              <button type="button" className="hud-help-btn" onClick={() => setScreen("menu")}>
+                MENU
+              </button>
+            </div>
+          </header>
+          <main className="report-stage">
+            <ReportCard
+              stats={stats}
+              onRestart={handleNewGame}
+              onBackToDesk={() => setShowReport(false)}
+            />
+          </main>
+        </>
       ) : (
         <main className={`workspace-stage ${cameraMode === "overview" ? "mode-overview" : "mode-zoomed"}`}>
           <div className="illustrated-desk-layer">
@@ -952,61 +850,87 @@ export const App: React.FC = () => {
               onToggleLeftLight={handleToggleLeftLight}
               onToggleRightLight={handleToggleRightLight}
             />
-
-            {cameraMode === "overview" && showGuide && (
-              <div className="onboarding-banner" role="region" aria-label="Panduan Cepat Shift Malam">
-                <div className="onboarding-steps">
-                  <strong>PROTOKOL SHIFT 2027:</strong>
-                  <span>① Arahkan kursor kiri/kanan untuk melihat Pintu &amp; klik <b>DOOR / LIGHT</b> di dinding</span>
-                  <span>② Kecilkan <b>Vol &le;20%</b> sebelum tap stiker berang-berang</span>
-                  <span>③ Pantau <b>CCTV [C]</b> &amp; kunci <b>Pintu [Q/E]</b> jika Intel datang!</span>
-                </div>
-                <button
-                  type="button"
-                  className="onboarding-close"
-                  onClick={() => setShowGuide(false)}
-                >
-                  <span>SIAP BERTUGAS</span>
-                  <CheckIcon size={13} />
-                </button>
-              </div>
-            )}
-
-            {cameraMode === "overview" && (
-              <div className="overview-sticker-prop" title="Kelupas stiker di meja kerja!">
-                <StickerPeel
-                  imageSrc={`${BASE_URL}stickers/awas-stiker.svg`}
-                  width={120}
-                  finish="matte"
-                  peelBackHoverPct={28}
-                  draggable={false}
-                  rotate={-3}
-                />
-              </div>
-            )}
           </div>
 
-          {/* FNAF Security HUD Dock (Bottom-Left Power/Doors + Alert + Brief + Wide Bottom-Center CCTV Flip Bar) */}
-          <div className="fnaf-hud-strip" role="region" aria-label="Panel Kontrol Keamanan FNAF">
-            <div className="fnaf-strip-left">
-              <div className={`fnaf-chip ${powerBrownout ? "is-low" : ""}`}>
-                <span className="fnaf-lbl">DAYA POS</span>
-                <strong>{Math.round(powerPct)}%</strong>
-                <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <i key={i} className={i < fnafUsageBars ? "on" : ""} />
-                  ))}
-                </span>
+          {/* PURE FNAF DIEGETIC HUD: Top-Left Case/Actions, Top-Right Clock, Bottom-Left Power, Bottom-Center CCTV Bar */}
+          {cameraMode === "overview" && (
+            <>
+              <div className="fnaf-hud-tl">
+                <div className="fnaf-hud-case-line">
+                  <span className="fnaf-case-idx">BERKAS #{activeDeckPos + 1}/{CASES.length}</span>
+                  <span className="fnaf-case-sep">·</span>
+                  <strong className="fnaf-case-name">{activeCase.title}</strong>
+                </div>
+                <div className="fnaf-hud-links">
+                  <button type="button" className="fnaf-link-btn" onClick={() => setScreen("menu")}>
+                    MENU
+                  </button>
+                  <button type="button" className="fnaf-link-btn" onClick={() => setShowReport(true)}>
+                    RAPOR ({stats.completedCount})
+                  </button>
+                  <button
+                    type="button"
+                    className="fnaf-link-btn"
+                    onClick={() => setSettings((s) => ({ ...s, muted: !s.muted }))}
+                  >
+                    SFX: {muted ? "OFF" : "ON"}
+                  </button>
+                  <button
+                    type="button"
+                    className="fnaf-link-btn"
+                    onClick={() => {
+                      playFlashlightClick(muted);
+                      setLampOn((v) => !v);
+                    }}
+                  >
+                    LAMPU [L]: {lampOn ? "ON" : "OFF"}
+                  </button>
+                </div>
               </div>
-            </div>
 
+              <div className="fnaf-hud-tr" aria-label="Waktu Shift dan Harga Diri">
+                <div className="fnaf-time-big">{shiftClockText}</div>
+                <div className="fnaf-night-sub">
+                  NIGHT SHIFT 2027 · HARGA DIRI{" "}
+                  <strong className={liveHargaDiri < 70 ? "txt-bad" : "txt-ok"}>
+                    <Counter
+                      value={liveHargaDiri}
+                      fontSize={12}
+                      fontWeight={700}
+                      textColor={liveHargaDiri < 70 ? "#F87171" : "#4ADE80"}
+                      padding={0}
+                      gap={1}
+                    />
+                    %
+                  </strong>
+                </div>
+              </div>
+
+              <div className="fnaf-hud-bl" aria-label="Daya Pos Pengawas">
+                <div className={`fnaf-power-readout ${powerBrownout ? "is-low" : ""}`}>
+                  Power left: <strong>{Math.round(powerPct)}%</strong>
+                </div>
+                <div className="fnaf-usage-row">
+                  <span>Usage:</span>
+                  <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <i key={i} className={i < fnafUsageBars ? "on" : ""} />
+                    ))}
+                  </span>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Crisp Single-Line Alert & FNAF Bottom Flip Bar */}
+          <div className="fnaf-bottom-center">
             {intelAtDoor ? (
               <div className="fnaf-threat-inline intel-danger" role="alert">
                 <EyeIcon size={15} />
                 <span>
-                  <GlitchText mode="rgb" intensity={0.7} speed={0.85} color="#FECACA">
-                    {`SOSOK INTEL DI ${intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!`}
-                  </GlitchText>{" "}
+                  <strong>
+                    SOSOK INTEL DI {intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!
+                  </strong>{" "}
                   ({intelDoorTimer}d)
                 </span>
                 <button
@@ -1034,100 +958,37 @@ export const App: React.FC = () => {
               )
             )}
 
-            <div className="fnaf-strip-right">
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${leftDoorClosed ? "door-locked" : ""}`}
-                onClick={handleToggleLeftDoor}
-                title="Kunci / Buka Pintu Kiri [Q]"
-              >
-                {leftDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
-                <span>KIRI [Q]</span>
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${leftLightOn ? "on" : ""}`}
-                onClick={handleToggleLeftLight}
-                title="Senter Lorong Kiri [F]"
-              >
-                <FlashlightIcon size={14} />
-                <span>[F]</span>
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn cctv-btn ${cctvOpen ? "on" : ""}`}
-                onClick={handleToggleCctv}
-                title="Buka / Tutup Monitor CCTV [C]"
-              >
-                <CctvIcon size={15} />
-                <span>PANTAU CCTV [C]</span>
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${rightLightOn ? "on" : ""}`}
-                onClick={handleToggleRightLight}
-                title="Senter Lorong Kanan [G]"
-              >
-                <FlashlightIcon size={14} />
-                <span>[G]</span>
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${rightDoorClosed ? "door-locked" : ""}`}
-                onClick={handleToggleRightDoor}
-                title="Kunci / Buka Pintu Kanan [E]"
-              >
-                {rightDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
-                <span>KANAN [E]</span>
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
-                onClick={() => {
-                  playFlashlightClick(muted);
-                  setLampOn((v) => !v);
-                }}
-                title="Nyalakan / Matikan Lampu Ruangan [L]"
-              >
-                {lampOn ? <LampOnIcon size={14} /> : <LampOffIcon size={14} />}
-                <span>[L]</span>
-              </button>
-            </div>
-          </div>
-
-          {cameraMode === "overview" && (
-            <section className="overview-brief-bar" aria-label="Ringkasan Kasus Aktif">
-              <div className="brief-left">
-                <div className="brief-tags">
-                  <span className="case-num-pill">BERKAS #{activeDeckPos + 1}</span>
-                  <span className={`risk-tag tag-${activeCase.tagTone}`}>{activeCase.shortTag}</span>
-                  {activeCase.senderRole && (
-                    <span className="role-chip-pill">ROLE: {activeCase.senderRole}</span>
-                  )}
-                  <span className="req-summary">
-                    Wajib:{" "}
-                    {activeCase.requiredStations
-                      .map((s) => `${STATION_META[s].num} ${STATION_META[s].short}`)
-                      .join(" + ")}
-                  </span>
-                </div>
-                <h2>{activeCase.title}</h2>
-                <p>{activeCase.summary}</p>
-              </div>
-              <div className="brief-actions">
-                <button
-                  type="button"
-                  className="btn-primary-desk"
-                  onClick={() => moveCameraTo(activeCase.requiredStations[0])}
-                >
-                  PERIKSA STASIUN {STATION_META[activeCase.requiredStations[0]].num} →
+            {cameraMode === "overview" && showGuide && (
+              <div className="fnaf-subtle-hint" role="region" aria-label="Petunjuk Shift">
+                <span>
+                  Geser kursor ke kiri/kanan untuk klik tombol <b>DOOR/LIGHT</b> di dinding · Klik perangkat berkedip di meja ({activeCase.requiredStations.map((s) => STATION_META[s].short).join(" & ")})
+                </span>
+                <button type="button" onClick={() => setShowGuide(false)}>
+                  Tutup
                 </button>
               </div>
-            </section>
-          )}
+            )}
+
+            {cameraMode === "overview" && (
+              <button
+                type="button"
+                className="fnaf-flip-bar"
+                onClick={handleToggleCctv}
+                aria-label="Buka Monitor CCTV [C]"
+              >
+                <span className="flip-chev" aria-hidden="true">▲ ▲ ▲</span>
+                <CctvIcon size={15} />
+                <span>MONITOR CCTV [C]</span>
+                <span className="flip-chev" aria-hidden="true">▲ ▲ ▲</span>
+              </button>
+            )}
+          </div>
 
           {cameraMode !== "overview" && (
-            <section className="station-overlay-grid" aria-label={`Meja Kerja ${STATION_META[cameraMode].full}`}>
+            <section
+              className="station-overlay-grid in-room-console"
+              aria-label={`Meja Kerja ${STATION_META[cameraMode].full}`}
+            >
               <div className="station-left-col">
                 <div className="station-top-nav">
                   <button
@@ -1135,23 +996,32 @@ export const App: React.FC = () => {
                     className="zoom-out-btn"
                     onClick={() => moveCameraTo("overview")}
                   >
-                    ← MUNDUR KE MEJA UTUH [0]
+                    ← KEMBALI KE KURSI [ESC]
                   </button>
                   <div className="required-pills-bar">
-                    <span>Checklist Berkas #{activeDeckPos + 1}:</span>
-                    {activeCase.requiredStations.map((st) => {
+                    <span>Wajib Berkas #{activeDeckPos + 1}:</span>
+                    {(["file", "hp", "link", "audio"] as StationId[]).map((st, idx) => {
+                      const isReq = activeCase.requiredStations.includes(st);
                       const done = visitedStations.includes(st);
                       return (
                         <button
                           key={st}
                           type="button"
-                          className={`req-chip ${done ? "done" : ""} ${cameraMode === st ? "current" : ""}`}
+                          className={`req-chip ${done ? "done" : ""} ${isReq && !done ? "is-req" : ""} ${cameraMode === st ? "current" : ""}`}
                           onClick={() => moveCameraTo(st)}
                         >
-                          {done ? "✓" : "○"} {STATION_META[st].num} {STATION_META[st].short}
+                          {done ? "✓" : isReq ? "●" : ""} [{idx + 1}] {STATION_META[st].short}
                         </button>
                       );
                     })}
+                    <button
+                      type="button"
+                      className="req-chip"
+                      onClick={handleToggleCctv}
+                      title="Pantau CCTV [C]"
+                    >
+                      CCTV [C]
+                    </button>
                   </div>
                 </div>
 

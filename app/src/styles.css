@@ -3118,180 +3118,176 @@ button:focus-visible {
   border-color: #fecaca;
 }
 
-/* MAIN MENU */
-.menu-stage {
+/* FNAF MAIN MENU (Minimalist Title + Actions + Atmospheric Backdrop) */
+.fnaf-menu-stage {
   position: relative;
   flex: 1;
-  min-height: 0;
-  display: grid;
-  place-items: center;
-  padding: 18px;
-  overflow-y: auto;
-  background: radial-gradient(circle at 72% 28%, #1c2436 0%, #090c13 62%, #05070b 100%);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  padding: clamp(28px, 6vw, 72px);
+  overflow: hidden;
+  background: #04060a;
 }
 
-.menu-scanlines {
+.fnaf-menu-backdrop {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  z-index: 0;
+}
+
+.fnaf-menu-entity {
+  position: absolute;
+  right: 0;
+  top: 0;
+  height: 100%;
+  width: min(62vw, 760px);
+  object-fit: cover;
+  object-position: center 22%;
+  opacity: 0.42;
+  filter: contrast(1.15) brightness(0.75);
+  animation: fnafEntityTwitch 7s infinite steps(1);
+}
+
+@keyframes fnafEntityTwitch {
+  0%, 92%, 95%, 100% { opacity: 0.42; transform: translateX(0); }
+  93% { opacity: 0.65; transform: translateX(-6px) skewX(2deg); }
+  94% { opacity: 0.28; transform: translateX(4px); }
+}
+
+.fnaf-menu-vignette {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #04060a 28%, rgba(4, 6, 10, 0.72) 58%, rgba(4, 6, 10, 0.18) 100%),
+    radial-gradient(circle at 75% 45%, transparent 25%, #04060a 85%);
+}
+
+.fnaf-menu-scanlines {
+  position: absolute;
+  inset: 0;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0.024) 0px,
-    rgba(255, 255, 255, 0.024) 1px,
+    rgba(255, 255, 255, 0.03) 0px,
+    rgba(255, 255, 255, 0.03) 1px,
     transparent 1px,
-    transparent 4px
+    transparent 3px
   );
 }
 
-.menu-spotlight {
-  position: fixed;
-  top: -120px;
-  right: 12%;
-  width: 440px;
-  height: 440px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(242, 92, 25, 0.16) 0%, transparent 70%);
-  pointer-events: none;
-}
-
-.menu-grid {
+.fnaf-menu-content {
   position: relative;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 20px;
+  max-width: 520px;
   width: 100%;
-  max-width: 1120px;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.85fr);
-  gap: 22px;
+}
+
+.fnaf-menu-brand {
+  display: inline-flex;
   align-items: center;
-}
-
-.menu-left-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.menu-brand-lockup {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
-
-.menu-logo-img {
-  width: 82px;
-  height: 82px;
-  flex-shrink: 0;
-}
-
-.menu-eyebrow {
-  display: inline-block;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 10.5px;
-  font-weight: 700;
-  color: #f87171;
-  letter-spacing: 0.06em;
-  margin-bottom: 3px;
-}
-
-.menu-title {
-  margin: 0;
-  font-family: "Archivo Black", sans-serif;
-  font-size: clamp(28px, 4vw, 44px);
-  color: #faf7f2;
-  line-height: 1;
-}
-
-.menu-tagline {
-  margin: 5px 0 0;
-  font-size: 12px;
-  color: #f3da64;
-  font-weight: 700;
-}
-
-.menu-dossier-card {
-  background: rgba(17, 23, 35, 0.9);
-  border: 2px solid #334155;
-  border-radius: 12px;
-  padding: 13px 15px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #cbd5e1;
-}
-
-.menu-dossier-card strong {
-  color: #f3da64;
-}
-
-.menu-dossier-card p {
-  margin: 5px 0 8px;
-}
-
-.menu-dossier-card ul {
-  margin: 0;
-  padding-left: 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.menu-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
-.menu-btn {
-  text-align: left;
-  background: #141925;
-  color: #f8fafc;
-  border: 2.5px solid #475569;
-  border-radius: 10px;
-  padding: 12px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+.fnaf-menu-logo {
+  width: 34px;
+  height: 34px;
 }
 
-.menu-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #f3da64;
-  background: #1d2436;
-}
-
-.menu-btn:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.menu-btn span {
-  font-family: "Archivo Black", sans-serif;
-  font-size: 16px;
-}
-
-.menu-btn small {
-  font-size: 10.5px;
+.fnaf-menu-sub {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   color: #94a3b8;
 }
 
-.menu-btn-primary {
-  background: #f3da64;
-  color: #161616;
-  border-color: #ffffff;
+.fnaf-menu-title {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(46px, 7.2vw, 76px);
+  line-height: 0.94;
+  letter-spacing: -0.02em;
+  color: #faf7f2;
 }
 
-.menu-btn-primary small {
-  color: #292524;
+.fnaf-title-line,
+.fnaf-title-year {
+  display: block;
+}
+
+.fnaf-menu-nav {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+
+.fnaf-nav-item {
+  background: transparent;
+  border: none;
+  padding: 6px 4px;
+  color: #e2e8f0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: clamp(20px, 2.4vw, 26px);
   font-weight: 700;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 10px;
+  text-align: left;
+  transition: transform 0.12s ease, color 0.12s ease;
 }
 
-.menu-btn-primary:hover:not(:disabled) {
-  background: #fef08a;
+.fnaf-nav-chev {
+  color: #f3da64;
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.12s ease, transform 0.12s ease;
 }
 
-.menu-btn-danger:hover:not(:disabled) {
-  border-color: #ef4444;
-  background: #450a0a;
+.fnaf-nav-item:hover:not(:disabled),
+.fnaf-nav-item:focus-visible {
+  color: #f3da64;
+  transform: translateX(6px);
+  outline: none;
+}
+
+.fnaf-nav-item:hover:not(:disabled) .fnaf-nav-chev,
+.fnaf-nav-item:focus-visible .fnaf-nav-chev,
+.fnaf-nav-item.primary .fnaf-nav-chev {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.fnaf-nav-item.primary {
+  color: #ffffff;
+}
+
+.fnaf-nav-item.danger:hover:not(:disabled) {
+  color: #f87171;
+}
+
+.fnaf-nav-item:disabled {
+  color: #475569;
+  cursor: not-allowed;
+}
+
+.fnaf-nav-meta {
+  font-size: 11px;
+  color: #94a3b8;
+  font-weight: 500;
+  margin-left: 4px;
+}
+
+.fnaf-settings-clean {
+  width: 100%;
+  max-width: 440px;
 }
 
 /* SETTINGS PANEL */
@@ -3843,7 +3839,7 @@ button:focus-visible {
   right: 10px;
 }
 
-/* FULL-BLEED IMMERSIVE FIRST-PERSON FNAF OFFICE SHELL */
+/* DIEGETIC FULL-BLEED FNAF IN-ROOM SHELL & CORNERS */
 .workspace-app.is-immersive-fnaf {
   max-width: none;
   width: 100vw;
@@ -3854,92 +3850,10 @@ button:focus-visible {
   background: #07090d;
 }
 
-.is-immersive-fnaf .hud-header {
-  position: fixed;
-  top: 10px;
-  left: 12px;
-  right: 12px;
-  z-index: 25;
-  background: rgba(11, 14, 21, 0.76);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(148, 163, 184, 0.28);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
-  color: #f8fafc;
-}
-
-.is-immersive-fnaf .hud-logo {
-  background: rgba(243, 218, 100, 0.94);
-  color: #161616;
-  border-color: #161616;
-}
-
-.is-immersive-fnaf .case-shuffle-pill {
-  background: rgba(30, 41, 59, 0.85);
-  color: #e2e8f0;
-  border-color: rgba(148, 163, 184, 0.35);
-}
-
-.is-immersive-fnaf .seat-btn {
-  background: rgba(22, 27, 38, 0.85);
-  color: #cbd5e1;
-  border-color: rgba(100, 116, 139, 0.45);
-}
-
-.is-immersive-fnaf .seat-btn.active {
-  background: #f3da64;
-  color: #161616;
-  border-color: #faf7f2;
-}
-
-.is-immersive-fnaf .seat-btn.is-req:not(.active):not(.is-done) {
-  background: #f3da64;
-  color: #161616;
-  border-color: #161616;
-}
-
-.is-immersive-fnaf .case-num-pill {
-  background: #f3da64;
-  color: #161616;
-}
-
-.is-immersive-fnaf .req-summary {
-  background: #fde68a;
-  color: #161616;
-  border: 1.5px solid #161616;
-  border-radius: 5px;
-  padding: 2px 7px;
-  font-weight: 700;
-}
-
-.is-immersive-fnaf .hud-stat {
-  background: rgba(20, 25, 36, 0.82);
-  border-color: rgba(100, 116, 139, 0.4);
-  color: #f8fafc;
-}
-
-.is-immersive-fnaf .hud-stat-lbl {
-  color: #94a3b8;
-}
-
-.hud-clock-badge .hud-clock-time {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 14px;
-  color: #b45309;
-}
-
-.is-immersive-fnaf .hud-clock-badge .hud-clock-time {
-  color: #f3da64;
-}
-
-.is-immersive-fnaf .hud-help-btn,
-.is-immersive-fnaf .hud-report-btn {
-  background: rgba(22, 27, 38, 0.9);
-  color: #f8fafc;
-  border-color: rgba(148, 163, 184, 0.45);
-}
-
-.is-immersive-fnaf .workspace-stage.mode-overview {
+.is-immersive-fnaf .workspace-stage {
   flex: 1;
+  width: 100%;
+  height: 100%;
   border: none;
   border-radius: 0;
   box-shadow: none;
@@ -3956,84 +3870,320 @@ button:focus-visible {
   min-height: 0;
 }
 
-.is-immersive-fnaf .onboarding-banner {
-  top: 72px;
-  left: 16px;
-  right: auto;
-  max-width: 720px;
-  background: rgba(14, 18, 28, 0.82);
-  color: #f8fafc;
-  border: 1.5px solid rgba(243, 218, 100, 0.55);
-  backdrop-filter: blur(10px);
+.is-immersive-fnaf .mode-zoomed .illustrated-desk-layer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(5, 7, 11, 0.52);
+  backdrop-filter: blur(2px);
+  pointer-events: none;
 }
 
-.is-immersive-fnaf .onboarding-banner strong {
+.fnaf-look-edge {
+  position: absolute;
+  top: 0;
+  bottom: 64px;
+  width: 44px;
+  z-index: 8;
+  background: transparent;
+  border: none;
+  color: rgba(248, 250, 252, 0.25);
+  font-size: 28px;
+  font-family: "IBM Plex Mono", monospace;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.fnaf-look-edge:hover {
+  color: #f3da64;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.45), transparent);
+}
+
+.fnaf-look-edge.right:hover {
+  background: linear-gradient(-90deg, rgba(0, 0, 0, 0.45), transparent);
+}
+
+.fnaf-look-edge.left { left: 0; }
+.fnaf-look-edge.right { right: 0; }
+
+.fnaf-hover-reticle {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  pointer-events: none;
+  background: rgba(8, 10, 15, 0.78);
+  color: #f3da64;
+  border: 1px solid rgba(243, 218, 100, 0.45);
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* FNAF Native Plain Corners (zero blocky card clutter) */
+.fnaf-hud-tl {
+  position: fixed;
+  top: 14px;
+  left: 18px;
+  z-index: 18;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+}
+
+.fnaf-hud-case-line {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  color: #e2e8f0;
+}
+
+.fnaf-case-idx {
+  color: #f3da64;
+  font-weight: 700;
+}
+
+.fnaf-case-name {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.fnaf-hud-links {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.fnaf-link-btn {
+  background: transparent;
+  border: none;
+  padding: 2px 0;
+  color: #94a3b8;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.fnaf-link-btn:hover {
   color: #f3da64;
 }
 
-.is-immersive-fnaf .overview-sticker-prop {
-  top: 74px;
-  right: 18px;
-}
-
-.is-immersive-fnaf .fnaf-hud-strip {
+.fnaf-hud-tr {
   position: fixed;
-  left: 14px;
-  right: 14px;
-  bottom: 12px;
-  z-index: 25;
-  background: rgba(11, 14, 21, 0.78);
-  backdrop-filter: blur(10px);
-  border: 1.5px solid rgba(148, 163, 184, 0.32);
-  border-radius: 10px;
-  padding: 7px 12px;
+  top: 12px;
+  right: 20px;
+  z-index: 18;
+  text-align: right;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
 }
 
-.fnaf-toggle-btn {
+.fnaf-time-big {
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(22px, 2.8vw, 30px);
+  color: #faf7f2;
+  line-height: 1;
+}
+
+.fnaf-night-sub {
+  margin-top: 3px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #cbd5e1;
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
 
-.fnaf-toggle-btn.cctv-btn {
-  background: rgba(30, 58, 45, 0.85);
-  color: #a7f3d0;
-  border-color: rgba(52, 211, 153, 0.55);
-  padding: 5px 16px;
-  font-size: 11px;
-  letter-spacing: 0.04em;
+.txt-ok { color: #4ade80; }
+.txt-bad { color: #f87171; }
+
+.fnaf-hud-bl {
+  position: fixed;
+  bottom: 16px;
+  left: 20px;
+  z-index: 18;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+  font-family: "IBM Plex Mono", monospace;
+  pointer-events: none;
 }
 
-.fnaf-toggle-btn.door-locked {
-  background: #15803d;
-  color: #ffffff;
-  border-color: #86efac;
+.fnaf-power-readout {
+  font-size: 15px;
+  font-weight: 700;
+  color: #faf7f2;
 }
 
-.is-immersive-fnaf .overview-brief-bar {
+.fnaf-power-readout.is-low {
+  color: #f87171;
+}
+
+.fnaf-usage-row {
+  margin-top: 3px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  color: #e2e8f0;
+  font-weight: 700;
+}
+
+.fnaf-bottom-center {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  bottom: 64px;
+  bottom: 12px;
   z-index: 20;
-  width: min(760px, calc(100vw - 28px));
-  background: rgba(15, 19, 28, 0.82);
-  backdrop-filter: blur(10px);
-  color: #f8fafc;
-  border: 1.5px solid rgba(243, 218, 100, 0.48);
-  border-radius: 10px;
-  padding: 9px 14px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: min(560px, calc(100vw - 260px));
 }
 
-.is-immersive-fnaf .overview-brief-bar h2 {
-  color: #f3da64;
-  font-size: 15px;
-}
-
-.is-immersive-fnaf .overview-brief-bar p {
+.fnaf-subtle-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(8, 10, 15, 0.72);
   color: #cbd5e1;
-  font-size: 11.5px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 10.5px;
+}
+
+.fnaf-subtle-hint button {
+  background: transparent;
+  border: none;
+  color: #f3da64;
+  font-weight: 700;
+  font-size: 10px;
+}
+
+.fnaf-flip-bar {
+  width: 100%;
+  height: 36px;
+  background: rgba(226, 232, 240, 0.14);
+  backdrop-filter: blur(4px);
+  color: #f8fafc;
+  border: 1.5px solid rgba(226, 232, 240, 0.48);
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.fnaf-flip-bar:hover {
+  background: rgba(243, 218, 100, 0.22);
+  border-color: #f3da64;
+  color: #f3da64;
+}
+
+.flip-chev {
+  font-size: 9px;
+  opacity: 0.75;
+}
+
+/* Dark In-Room Station Console Styling */
+.in-room-console {
+  position: relative;
+  z-index: 16;
+  max-width: 1260px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.in-room-console .zoom-out-btn {
+  background: rgba(14, 18, 28, 0.9);
+  color: #f3da64;
+  border: 1.5px solid #f3da64;
+  box-shadow: none;
+}
+
+.in-room-console .required-pills-bar {
+  background: rgba(14, 18, 28, 0.88);
+  color: #cbd5e1;
+  border: 1.5px solid rgba(148, 163, 184, 0.35);
+  box-shadow: none;
+}
+
+.in-room-console .req-chip {
+  background: #1e2432;
+  color: #cbd5e1;
+  border-color: #475569;
+  border-radius: 5px;
+}
+
+.in-room-console .req-chip.is-req {
+  background: #f3da64;
+  color: #161616;
+  border-color: #161616;
+}
+
+.in-room-console .req-chip.done {
+  background: #14532d;
+  color: #dcfce7;
+  border-color: #4ade80;
+}
+
+.in-room-console .station-verdict-col {
+  background: rgba(17, 22, 33, 0.94);
+  color: #f8fafc;
+  border: 2px solid #475569;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
+}
+
+.in-room-console .station-verdict-col::before {
+  background: #1e293b;
+  color: #f3da64;
+  border-color: #64748b;
+  box-shadow: none;
+}
+
+.in-room-console .case-brief-mini h3 {
+  color: #f3da64;
+}
+
+.in-room-console .case-brief-mini p {
+  color: #cbd5e1;
+}
+
+.in-room-console .clues-sticky {
+  background: #1a2130;
+  border-color: #475569;
+  color: #e2e8f0;
+}
+
+.in-room-console .clues-sticky h4 {
+  color: #f3da64;
+}
+
+.in-room-console .dual-gate-box,
+.in-room-console .stamp-status-note {
+  background: #1e2432;
+  color: #e2e8f0;
+  border-color: #64748b;
 }
 
 @media (min-width: 960px) {
@@ -4066,23 +4216,21 @@ button:focus-visible {
 @media (max-width: 600px) {
   .workspace-app { padding: 10px; }
   .workspace-app.is-immersive-fnaf { padding: 0; overflow-y: auto; overflow-x: hidden; }
-  .is-immersive-fnaf .hud-header { position: static; margin: 8px; }
-  .is-immersive-fnaf .workspace-stage.mode-overview { min-height: 360px; }
-  .is-immersive-fnaf .illustrated-desk-layer,
-  .is-immersive-fnaf .desk-3d-stage,
-  .is-immersive-fnaf .desk-3d-canvas { position: relative; }
-  .is-immersive-fnaf .fnaf-hud-strip { position: static; margin: 8px; }
-  .is-immersive-fnaf .overview-brief-bar {
-    position: static;
-    transform: none;
-    width: auto;
-    margin: 0 8px 10px;
-  }
-  .fnaf-edge-peek { top: 44%; padding: 7px 6px; font-size: 9px; }
+  .fnaf-menu-stage { padding: 24px 18px; }
+  .fnaf-menu-entity { width: 100vw; opacity: 0.25; }
+  .fnaf-hud-tl { position: static; padding: 10px 12px 0; }
+  .fnaf-hud-tr { position: static; text-align: left; padding: 6px 12px 0; }
+  .fnaf-hud-bl { position: static; padding: 8px 12px; }
+  .fnaf-bottom-center { position: static; transform: none; width: auto; padding: 0 10px 12px; }
+  .is-immersive-fnaf .workspace-stage.mode-overview { min-height: 360px; display: flex; flex-direction: column; justify-content: space-between; }
+  .is-immersive-fnaf .mode-overview .illustrated-desk-layer,
+  .is-immersive-fnaf .mode-overview .desk-3d-stage,
+  .is-immersive-fnaf .mode-overview .desk-3d-canvas { position: relative; }
+  .fnaf-look-edge { top: 44%; bottom: auto; height: 42px; width: 34px; }
   .workspace-stage { min-height: 0; }
-  .illustrated-desk-layer,
-  .desk-3d-stage,
-  .desk-3d-canvas {
+  .mode-overview .illustrated-desk-layer,
+  .mode-overview .desk-3d-stage,
+  .mode-overview .desk-3d-canvas {
     height: 320px;
     min-height: 320px;
     max-height: 320px;
