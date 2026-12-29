@@ -113,7 +113,9 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
       <div className="report-top">
         <div>
           <h2 className="report-title">SERTIFIKAT LAB FORENSIK 2027</h2>
-          <p className="report-sub">Uji 15 Kasus Multi-Stasiun (APK, PDF, Link, QRIS, Audio) · OC Koding</p>
+          <p className="report-sub">
+            Uji {stats.totalCases} Kasus Multi-Stasiun (APK, PDF, Link, QRIS, Audio, Berita AI &amp; Timpaan) · OC Koding
+          </p>
         </div>
 
         <div className="report-badges-right">

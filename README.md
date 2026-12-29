@@ -10,11 +10,12 @@ Game web interaktif untuk **OC Koding — dari 0 jadi 1 karya (Mini Challenge Ta
 ## Ringkasan Karya
 
 - **Masalah:** Banyak pengguna HP di Indonesia (pelajar, mahasiswa, hingga keluarga) masih terkecoh file `.apk` kurir palsu, domain *typosquatting*, penipuan OTP berkedok panitia hadiah, tempelan stiker QRIS palsu, serta **jebakan stiker/voice note meme 100 dB dari teman iseng** saat berada di ruang kelas, kafe sunyi, atau rapat.
-- **Alur Meja Kerja 4 Stasiun (15 Kasus & 7 Kasus Metode Ganda):**
-  1. **① Laptop Bedah File (`TAHANTIPU-LAB OS`)** — Membaca *magic bytes* asli dan izin berbahaya pada lampiran `.apk` maupun `.pdf` (*keyboard shortcut*: `[1]`).
-  2. **② Layar HP Target** — Antarmuka chat WhatsApp di dalam bodi ponsel untuk memeriksa konteks ruangan, pengirim, dan stiker meme bersuara (`[2]`).
-  3. **③ Monitor X-Ray Link & QRIS (`X-RAY OPTICS P27`)** — Dekode URL tujuan asli, umur domain, rantai *redirect*, serta pencocokan nama merchant QRIS (`[3]`).
+- **Alur Meja Kerja 4 Stasiun (20 Kasus & Kasus Metode Ganda):**
+  1. **① Laptop Bedah File & Forensik Berita (`TAHANTIPU-LAB OS`)** — Membaca *magic bytes* `.apk`/`.pdf` serta menyediakan **3-Mode Scanner Berita** (`Normal`, `X-Ray Timpaan ELA Slider`, `Detektor AI Hive/TruthScan`) (*keyboard shortcut*: `[1]`).
+  2. **② Layar HP Target** — Antarmuka chat WhatsApp di dalam bodi ponsel untuk memeriksa konteks ruangan, pengirim, forward berita, dan stiker meme bersuara (`[2]`).
+  3. **③ Monitor X-Ray Link, QRIS & Cek Fakta (`X-RAY OPTICS P27`)** — Dekode URL tujuan asli, umur domain, pencocokan merchant QRIS, dan verifikasi indeks portal berita/CekFakta (`[3]`).
   4. **④ Rak Audio PVM & Meteran Harga Diri (`VU Meter`)** — Atur kenop volume speaker (`<= 20%`) atau colok Earphone (`[H]`) sebelum menguji audio meme agar **Harga Diri** tidak anjlok (`[4]`).
+- **5 Kasus Forensik Berita & Visual Nyata (`KASUS #16`–`#20`):** Membedakan **Buatan AI** (*Mayjen Fuad AI*, *Deepfake Sri Mulyani*), **Timpaan / Suntingan** (*Kartu Berita Reza Auditore Thempa.com*), dan **Berita Asli Terverifikasi** (*Serpihan Roket 9m Kalteng*, *Kucing Emas Kebun Teh Solok*) merujuk liputan & klarifikasi `Kompas.com`.
 - **Stempel & Rapor Ketahanan Digital:** Kasus bertanda `METODE GANDA` mengunci papan klip keputusan hingga semua stasiun wajib selesai diperiksa. Di akhir permainan, pemain mendapat sertifikat nilai serta **Kartu Rapor (.PNG)** yang bisa diunduh.
 
 ## Menjalankan Secara Lokal

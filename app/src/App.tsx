@@ -25,7 +25,7 @@ import Counter from "./components/reactbits/Counter";
 import SquishSwitch from "./components/reactbits/SquishSwitch";
 import StickerPeel from "./components/reactbits/StickerPeel";
 
-type CaseFilter = "all" | "dual" | "link-qris" | "file" | "audio" | "aman";
+type CaseFilter = "all" | "dual" | "berita" | "link-qris" | "file" | "audio" | "aman";
 
 const SAVE_KEY = "tahantipu_2027_save_v1";
 
@@ -138,6 +138,7 @@ export const App: React.FC = () => {
     return CASES.map((c, idx) => ({ item: c, index: idx })).filter(({ item }) => {
       if (caseFilter === "all") return true;
       if (caseFilter === "dual") return item.requiredStations.length > 1;
+      if (caseFilter === "berita") return Boolean(item.newsLab);
       if (caseFilter === "link-qris") return item.format === "link" || item.format === "qris";
       if (caseFilter === "file") return item.format === "apk" || item.format === "pdf";
       if (caseFilter === "audio") return item.format === "audio-sticker";
@@ -301,7 +302,7 @@ export const App: React.FC = () => {
               className="case-switcher-btn"
               onClick={() => setShowCaseDrawer((s) => !s)}
             >
-              {activeCase.caseNumber} / 15: {activeCase.title} ▾
+              {activeCase.caseNumber} / {CASES.length}: {activeCase.title} ▾
             </button>
           </div>
         </div>
@@ -346,7 +347,7 @@ export const App: React.FC = () => {
                 padding={0}
                 gap={1}
               />
-              <span>/15</span>
+              <span>/{CASES.length}</span>
             </strong>
           </div>
           <div className="hud-stat">
@@ -399,10 +400,10 @@ export const App: React.FC = () => {
       </header>
 
       {showCaseDrawer && !showReport && (
-        <section className="case-drawer" aria-label="Daftar 15 Berkas Kasus">
+        <section className="case-drawer" aria-label={`Daftar ${CASES.length} Berkas Kasus`}>
           <div className="drawer-top">
             <div>
-              <h2>ARSIP 15 BERKAS KASUS MASUK (2027)</h2>
+              <h2>ARSIP {CASES.length} BERKAS KASUS MASUK (2027)</h2>
               <p>
                 Pilih kasus mana saja — kasus berlabel <strong>METODE GANDA</strong> wajib diperiksa di 2 stasiun sebelum distempel!
               </p>
@@ -417,10 +418,11 @@ export const App: React.FC = () => {
               [
                 ["all", `Semua (${CASES.length})`],
                 ["dual", `Metode Ganda (${CASES.filter((c) => c.requiredStations.length > 1).length})`],
+                ["berita", `Berita AI & Timpaan (${CASES.filter((c) => Boolean(c.newsLab)).length})`],
                 ["file", "PDF & APK"],
                 ["link-qris", "Link & QRIS"],
                 ["audio", "Stiker Suara"],
-                ["aman", "Pesan Aman"],
+                ["aman", "Pesan Aman / Fakta"],
               ] as [CaseFilter, string][]
             ).map(([id, label]) => (
               <button
@@ -547,7 +549,7 @@ export const App: React.FC = () => {
                   className="btn-secondary-desk"
                   onClick={() => setShowCaseDrawer(true)}
                 >
-                  PILIH DARI 15 KASUS
+                  PILIH DARI {CASES.length} KASUS
                 </button>
               </div>
             </section>
@@ -668,7 +670,7 @@ export const App: React.FC = () => {
                         className="stamp-btn stamp-btn-red"
                         onClick={() => handleStampVerdict("penipu")}
                       >
-                        BLOKIR PENIPU!
+                        {activeCase.verdictLabels?.penipu ?? "BLOKIR PENIPU!"}
                       </button>
                       <button
                         type="button"
@@ -676,7 +678,7 @@ export const App: React.FC = () => {
                         className="stamp-btn stamp-btn-orange"
                         onClick={() => handleStampVerdict("teman-iseng")}
                       >
-                        TEMAN ISENG! (PRANK)
+                        {activeCase.verdictLabels?.["teman-iseng"] ?? "TEMAN ISENG! (PRANK)"}
                       </button>
                       <button
                         type="button"
@@ -684,7 +686,7 @@ export const App: React.FC = () => {
                         className="stamp-btn stamp-btn-green"
                         onClick={() => handleStampVerdict("aman")}
                       >
-                        AMAN / LANJUT
+                        {activeCase.verdictLabels?.aman ?? "AMAN / LANJUT"}
                       </button>
                     </div>
                   </>
@@ -693,7 +695,7 @@ export const App: React.FC = () => {
                     <div className={`lesson-verdict ${currentResult.isCorrect ? "ok" : "bad"}`}>
                       {currentResult.isCorrect
                         ? "TEPAT! ANALISIS FORENSIK BENAR"
-                        : `KURANG TEPAT · SEHARUSNYA: ${activeCase.correctVerdict.toUpperCase()}`}
+                        : `KURANG TEPAT · SEHARUSNYA: ${activeCase.verdictLabels?.[activeCase.correctVerdict] ?? activeCase.correctVerdict.toUpperCase()}`}
                     </div>
                     <h4>{activeCase.lessonTitle}</h4>
                     <ul>
@@ -704,7 +706,7 @@ export const App: React.FC = () => {
                     <div className="lesson-tip">{activeCase.tip2027}</div>
                     <button type="button" className="next-case-btn" onClick={handleNextCase}>
                       {stats.completedCount === stats.totalCases
-                        ? "LIHAT RAPOR 15 KASUS →"
+                        ? `LIHAT RAPOR ${stats.totalCases} KASUS →`
                         : "LANJUT KASUS BERIKUTNYA →"}
                     </button>
                   </div>

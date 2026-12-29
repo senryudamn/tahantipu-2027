@@ -8,10 +8,12 @@ import {
 } from "./engine";
 
 describe("TahanTipu 2027 Multi-Station Game Engine", () => {
-  it("contains 15 diverse cases including dual-method cases", () => {
-    expect(CASES.length).toBe(15);
+  it("contains 20 diverse cases including dual-method and news verification cases", () => {
+    expect(CASES.length).toBe(20);
     const dualCases = CASES.filter((c) => c.requiredStations.length > 1);
-    expect(dualCases.length).toBeGreaterThanOrEqual(5);
+    expect(dualCases.length).toBeGreaterThanOrEqual(8);
+    const newsCases = CASES.filter((c) => Boolean(c.newsLab));
+    expect(newsCases.length).toBe(5);
   });
 
   it("protects Harga Diri when either volume <= 20% OR earphone mode is active", () => {
@@ -37,7 +39,7 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(hasCompletedRequiredStations(hybridPdfLink, ["file", "link"])).toBe(true);
   });
 
-  it("awards S+ Kepala Lab Forensik 2027 when all 15 cases & dual-method stations pass safely", () => {
+  it("awards S+ Kepala Lab Forensik 2027 when all 20 cases & dual-method stations pass safely", () => {
     const results = Object.fromEntries(
       CASES.map((c) => [
         c.id,
@@ -45,7 +47,7 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
       ])
     );
     const stats = computeRunStats(CASES, results);
-    expect(stats.correctCount).toBe(15);
+    expect(stats.correctCount).toBe(20);
     expect(stats.dualMethodCompleteCount).toBe(stats.dualMethodTotalCount);
     expect(stats.hargaDiri).toBe(100);
     expect(stats.grade).toBe("S+");

@@ -1454,6 +1454,8 @@ button:focus-visible {
   font-size: 13px;
   font-weight: 700;
   color: var(--sticky);
+  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .qris-compare-grid {
@@ -2220,6 +2222,373 @@ button:focus-visible {
 .btn-cobalt { background: var(--xray-cobalt); color: var(--paper-white); }
 .btn-yellow { background: var(--sticky); color: var(--ink); }
 .btn-paper { background: var(--paper-white); color: var(--ink); }
+
+/* ======================================= */
+/* 5. NEWS FORENSIC LAB & ELA / AI SCANNER */
+/* ======================================= */
+.news-forensic-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.news-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.news-mode-btn {
+  background: #151c27;
+  color: #cbd5e1;
+  border: 1.5px solid #334155;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.news-mode-btn.active {
+  background: #f3da64;
+  color: #161616;
+  border-color: #ffffff;
+}
+
+.news-mode-btn.active.mode-ela {
+  background: #f25c19;
+  color: #ffffff;
+}
+
+.news-mode-btn.active.mode-ai {
+  background: #d946ef;
+  color: #ffffff;
+}
+
+.news-viewport-frame {
+  position: relative;
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 auto;
+  border: 2px solid #334155;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #05080f;
+}
+
+.news-base-img {
+  display: block;
+  max-height: 245px;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.news-ela-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.news-ela-img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  filter: invert(1) contrast(2.2) saturate(2.8) hue-rotate(175deg);
+}
+
+.news-split-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2.5px;
+  background: #f3da64;
+  box-shadow: 0 0 10px rgba(243, 218, 100, 0.9);
+  pointer-events: none;
+}
+
+.news-split-line span {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #161616;
+  color: #f3da64;
+  border: 1px solid #f3da64;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.news-ai-grid-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, rgba(217, 70, 239, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(217, 70, 239, 0.16) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.news-ai-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: #e879f9;
+  box-shadow: 0 0 14px 2px #d946ef;
+  animation: aiScanSweep 2.4s linear infinite;
+}
+
+@keyframes aiScanSweep {
+  0% { top: 4%; }
+  50% { top: 94%; }
+  100% { top: 4%; }
+}
+
+.news-anom-box {
+  position: absolute;
+  border: 2.5px solid #f3da64;
+  border-radius: 4px;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.8), inset 0 0 12px rgba(0, 0, 0, 0.35);
+}
+
+.news-anom-box.tone-timpaan {
+  border-color: #ff4500;
+  background: rgba(242, 92, 25, 0.18);
+}
+
+.news-anom-box.tone-ai {
+  border-color: #e879f9;
+  background: rgba(217, 70, 239, 0.18);
+}
+
+.news-anom-box.tone-authentic {
+  border-color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.news-anom-tag {
+  position: absolute;
+  left: -2px;
+  top: -19px;
+  background: #161616;
+  color: #faf7f2;
+  border: 1.5px solid currentColor;
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 8.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.news-anom-box.tag-right .news-anom-tag {
+  left: auto;
+  right: -2px;
+}
+
+.news-anom-box.tone-timpaan .news-anom-tag { color: #fed7aa; border-color: #ff4500; }
+.news-anom-box.tone-ai .news-anom-tag { color: #f5d0fe; border-color: #e879f9; }
+.news-anom-box.tone-authentic .news-anom-tag { color: #bbf7d0; border-color: #4ade80; }
+
+.news-slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #151c27;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #f3da64;
+}
+
+.news-slider-row input {
+  flex: 1;
+  accent-color: #f25c19;
+}
+
+.news-readout-card {
+  background: #151c27;
+  border: 1.5px solid #334155;
+  border-radius: 7px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.news-readout-card.ela-card {
+  border-color: #f25c19;
+}
+
+.news-readout-card.ai-card {
+  border-color: #d946ef;
+}
+
+.news-readout-headline {
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 13.5px;
+  color: #f8fafc;
+}
+
+.news-readout-highlight {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fed7aa;
+}
+
+.news-readout-note {
+  margin: 0;
+  font-size: 11px;
+  color: #cbd5e1;
+  line-height: 1.45;
+}
+
+.ai-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ai-score-badge {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.ai-score-badge.bad { background: #7f1d1d; color: #fecaca; }
+.ai-score-badge.warn { background: #7c2d12; color: #fed7aa; }
+.ai-score-badge.ok { background: #14532d; color: #bbf7d0; }
+
+.ai-progress-track {
+  height: 8px;
+  border-radius: 999px;
+  background: #06090e;
+  border: 1px solid #334155;
+  overflow: hidden;
+  margin: 2px 0 4px;
+}
+
+.ai-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+.ai-progress-fill.bad { background: #e879f9; }
+.ai-progress-fill.warn { background: #f25c19; }
+.ai-progress-fill.ok { background: #22c55e; }
+
+.news-artifact-list {
+  margin: 2px 0 0;
+  padding-left: 16px;
+  font-size: 11px;
+  color: #e2e8f0;
+  line-height: 1.45;
+}
+
+/* Forwarded News Card inside Phone ② */
+.wa-news-card {
+  background: #182229;
+  border: 1.5px solid #334155;
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.wa-news-img {
+  width: 100%;
+  max-height: 205px;
+  object-fit: cover;
+  display: block;
+}
+
+.wa-news-meta {
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.wa-news-source {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 9.5px;
+  color: #f3da64;
+  font-weight: 700;
+}
+
+.wa-news-headline {
+  font-size: 12px;
+  color: #f8fafc;
+  line-height: 1.35;
+}
+
+/* Archive Cross-Check Box inside Monitor ③ */
+.news-archive-check-box {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid #f3da64;
+  border-radius: 6px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.news-archive-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.archive-check-btn {
+  background: #f3da64;
+  color: #161616;
+  border: 1.5px solid #161616;
+  border-radius: 5px;
+  padding: 4px 10px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.news-archive-hint {
+  margin: 0;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.news-archive-result p {
+  margin: 0 0 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #fef08a;
+}
+
+.archive-source-link {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #93c5fd;
+  text-decoration: underline;
+}
 
 @media (min-width: 960px) {
   .workspace-app {

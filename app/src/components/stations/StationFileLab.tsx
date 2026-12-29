@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { CaseItem, StationId } from "../../types";
 import DecryptedText from "../reactbits/DecryptedText";
 
@@ -7,8 +7,27 @@ interface StationFileLabProps {
   onJumpStation: (station: StationId) => void;
 }
 
+type NewsScanMode = "normal" | "ela" | "ai";
+
 export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStation }) => {
   const lab = item.fileLab;
+  const news = item.newsLab;
+
+  const [scanMode, setScanMode] = useState<NewsScanMode>("normal");
+  const [elaSplit, setElaSplit] = useState(62);
+
+  useEffect(() => {
+    setScanMode("normal");
+    setElaSplit(62);
+  }, [item.id]);
+
+  const activeBoxes = news
+    ? news.highlightBoxes.filter((b) => {
+        if (scanMode === "ela") return b.tone === "timpaan" || b.tone === "authentic";
+        if (scanMode === "ai") return b.tone === "ai" || b.tone === "authentic";
+        return false;
+      })
+    : [];
 
   return (
     <div className="hw-laptop-assembly">
@@ -20,14 +39,181 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
             <span className="hw-laptop-cam" />
           </span>
           <span className="hw-laptop-os-title">
-            ① TAHANTIPU-LAB OS v2.7 · SANDBOX BEDAH FILE (.PDF / .APK)
+            {news
+              ? "① TAHANTIPU-LAB OS · DETEKTOR BERITA AI & X-RAY TIMPAAN"
+              : "① TAHANTIPU-LAB OS v2.7 · SANDBOX BEDAH FILE (.PDF / .APK)"}
           </span>
-          <span className="hw-laptop-badge">ISOLASI STATIS</span>
+          <span className="hw-laptop-badge">
+            {news ? "LAB FORENSIK BERITA" : "ISOLASI STATIS"}
+          </span>
         </div>
 
         {/* Live Recessed Laptop Screen */}
         <div className="hw-laptop-screen">
-          {!lab ? (
+          {news ? (
+            <div className="news-forensic-lab">
+              {/* Interactive 3-Mode Scanner Gimmick Bar */}
+              <div className="news-mode-bar" role="tablist" aria-label="Mode Pemindaian Berita">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scanMode === "normal"}
+                  className={`news-mode-btn ${scanMode === "normal" ? "active" : ""}`}
+                  onClick={() => setScanMode("normal")}
+                >
+                  1. NORMAL
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scanMode === "ela"}
+                  className={`news-mode-btn ${scanMode === "ela" ? "active mode-ela" : ""}`}
+                  onClick={() => setScanMode("ela")}
+                >
+                  2. X-RAY TIMPAAN (ELA)
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={scanMode === "ai"}
+                  className={`news-mode-btn ${scanMode === "ai" ? "active mode-ai" : ""}`}
+                  onClick={() => setScanMode("ai")}
+                >
+                  3. DETEKTOR AI (HIVE)
+                </button>
+              </div>
+
+              {/* Forensic Image Viewport + Split ELA Wipe + Neural Grid */}
+              <div className="news-viewport-frame">
+                <img
+                  className="news-base-img"
+                  src={news.imageUrl}
+                  alt={news.headlineShown}
+                />
+
+                {scanMode === "ela" && (
+                  <>
+                    <div
+                      className="news-ela-layer"
+                      style={{ clipPath: `inset(0 0 0 ${100 - elaSplit}%)` }}
+                    >
+                      <img
+                        className="news-ela-img"
+                        src={news.imageUrl}
+                        alt=""
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div
+                      className="news-split-line"
+                      style={{ left: `${100 - elaSplit}%` }}
+                      aria-hidden="true"
+                    >
+                      <span>ELA X-RAY</span>
+                    </div>
+                  </>
+                )}
+
+                {scanMode === "ai" && (
+                  <div className="news-ai-grid-overlay" aria-hidden="true">
+                    <div className="news-ai-sweep" />
+                  </div>
+                )}
+
+                {activeBoxes.map((box, idx) => (
+                  <div
+                    key={idx}
+                    className={`news-anom-box tone-${box.tone} ${box.xPct >= 45 ? "tag-right" : ""}`}
+                    style={{
+                      left: `${box.xPct}%`,
+                      top: `${box.yPct}%`,
+                      width: `${box.wPct}%`,
+                      height: `${box.hPct}%`,
+                    }}
+                  >
+                    <span className="news-anom-tag">{box.label}</span>
+                  </div>
+                ))}
+              </div>
+
+              {scanMode === "ela" && (
+                <label className="news-slider-row">
+                  <span>GESER LENSA ELA ({elaSplit}%):</span>
+                  <input
+                    type="range"
+                    min={15}
+                    max={95}
+                    value={elaSplit}
+                    onChange={(e) => setElaSplit(Number(e.target.value))}
+                  />
+                </label>
+              )}
+
+              {/* Live Readout Panel Matching Selected Scanner Mode */}
+              {scanMode === "normal" && (
+                <div className="news-readout-card">
+                  <span className="lab-lbl">{news.sourceDisplay} · {news.publishedDateShown}</span>
+                  <strong className="news-readout-headline">{news.headlineShown}</strong>
+                  <p className="news-readout-note">
+                    Pilih <strong>2. X-RAY TIMPAAN (ELA)</strong> untuk melacak kotak tempelan teks/logo, atau{" "}
+                    <strong>3. DETEKTOR AI (HIVE)</strong> untuk mengukur keaslian foto!
+                  </p>
+                </div>
+              )}
+
+              {scanMode === "ela" && (
+                <div className="news-readout-card ela-card">
+                  <span className="lab-lbl">HASIL ERROR LEVEL ANALYSIS (ELA) &amp; FONT</span>
+                  <p className="news-readout-highlight">{news.elaSummary}</p>
+                  <p className="news-readout-note">{news.fontCheckSummary}</p>
+                </div>
+              )}
+
+              {scanMode === "ai" && (
+                <div className="news-readout-card ai-card">
+                  <div className="ai-meter-head">
+                    <span className="lab-lbl">{news.aiDetectorSource}</span>
+                    <strong
+                      className={`ai-score-badge ${
+                        news.aiScorePercent >= 60 ? "bad" : news.aiScorePercent >= 15 ? "warn" : "ok"
+                      }`}
+                    >
+                      {news.aiScorePercent}% AI PROBABILITY
+                    </strong>
+                  </div>
+                  <div className="ai-progress-track">
+                    <div
+                      className={`ai-progress-fill ${
+                        news.aiScorePercent >= 60 ? "bad" : news.aiScorePercent >= 15 ? "warn" : "ok"
+                      }`}
+                      style={{ width: `${news.aiScorePercent}%` }}
+                    />
+                  </div>
+                  <ul className="news-artifact-list">
+                    {news.artifactNotes.map((note, idx) => (
+                      <li key={idx}>{note}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {item.linkQris && (
+                <div className="dual-handoff-box">
+                  <div>
+                    <strong>VERIFIKASI SILANG ARSIP PORTAL!</strong>
+                    <p>Cocokkan judul &amp; tanggal berita ini dengan indeks CekFakta &amp; media resmi.</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="handoff-btn"
+                    onClick={() => onJumpStation("link")}
+                  >
+                    CEK ARSIP MEDIA DI MONITOR ③ →
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : !lab ? (
             <div className="hw-laptop-idle">
               <div className="hw-term-prompt">
                 <span className="term-green">forensic@tahantipu</span>:~$ inspect --attachment

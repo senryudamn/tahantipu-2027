@@ -4,7 +4,42 @@ export type StationId = "file" | "hp" | "link" | "audio";
 
 export type DeskCameraMode = "overview" | StationId;
 
-export type CaseFormat = "apk" | "pdf" | "link" | "audio-sticker" | "qris" | "hybrid";
+export type CaseFormat =
+  | "apk"
+  | "pdf"
+  | "link"
+  | "audio-sticker"
+  | "qris"
+  | "hybrid"
+  | "news-ai"
+  | "news-timpaan"
+  | "news-real";
+
+export interface NewsAnomalyBox {
+  xPct: number;
+  yPct: number;
+  wPct: number;
+  hPct: number;
+  label: string;
+  tone: "timpaan" | "ai" | "authentic";
+}
+
+export interface NewsLabInfo {
+  newsCategory: "ai" | "timpaan" | "asli";
+  imageUrl: string;
+  sourceDisplay: string;
+  headlineShown: string;
+  publishedDateShown: string;
+  elaSummary: string;
+  fontCheckSummary: string;
+  aiScorePercent: number;
+  aiDetectorSource: string;
+  artifactNotes: string[];
+  highlightBoxes: NewsAnomalyBox[];
+  crossCheckPortal: string;
+  crossCheckResult: string;
+  verifiedReferenceUrl: string;
+}
 
 export interface FileLabInfo {
   fileName: string;
@@ -58,6 +93,8 @@ export interface CaseItem {
   fileLab?: FileLabInfo;
   linkQris?: LinkQrisInfo;
   audioDeck?: AudioDeckInfo;
+  newsLab?: NewsLabInfo;
+  verdictLabels?: Record<VerdictType, string>;
   clues: string[];
   correctVerdict: VerdictType;
   lessonTitle: string;

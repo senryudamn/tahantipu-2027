@@ -37,6 +37,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
   onJumpStation,
 }) => {
   const deck = item.audioDeck;
+  const news = item.newsLab;
   const stickerSrc = deck
     ? deck.stickerImage ?? FALLBACK_STICKER_BY_ART[deck.stickerArt]
     : undefined;
@@ -152,7 +153,22 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
               </div>
             )}
 
-            {!deck && (
+            {!deck && news && (
+              <div className="wa-news-card">
+                <img
+                  className="wa-news-img"
+                  src={news.imageUrl}
+                  alt={news.headlineShown}
+                  loading="eager"
+                />
+                <div className="wa-news-meta">
+                  <span className="wa-news-source">{news.sourceDisplay}</span>
+                  <strong className="wa-news-headline">{news.headlineShown}</strong>
+                </div>
+              </div>
+            )}
+
+            {!deck && !news && (
               <div className="hp-attachment-preview">
                 <span className="lab-lbl">LAMPIRAN / MEDIA TERDETEKSI:</span>
                 <strong>{item.attachmentLabel}</strong>
@@ -160,14 +176,18 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
             )}
 
             <div className="station-jump-row">
-              {item.fileLab && (
+              {(item.fileLab || news) && (
                 <button type="button" className="jump-btn" onClick={() => onJumpStation("file")}>
-                  BEDAH FILE DI LAPTOP ① →
+                  {news
+                    ? "SCAN PIKSEL & DETEKTOR AI DI LAPTOP ① →"
+                    : "BEDAH FILE DI LAPTOP ① →"}
                 </button>
               )}
               {item.linkQris && (
                 <button type="button" className="jump-btn" onClick={() => onJumpStation("link")}>
-                  PERIKSA LINK/QRIS DI MONITOR ③ →
+                  {news
+                    ? "CEK ARSIP PORTAL & CEKFAKTA DI MONITOR ③ →"
+                    : "PERIKSA LINK/QRIS DI MONITOR ③ →"}
                 </button>
               )}
               {deck && (
@@ -183,9 +203,12 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
 
             {stampedVerdict && (
               <div className={`inphone-stamp stamp-${stampedVerdict}`}>
-                {stampedVerdict === "penipu" && "BLOKIR PENIPU!"}
-                {stampedVerdict === "teman-iseng" && "TEMAN ISENG!"}
-                {stampedVerdict === "aman" && "AMAN / LANJUT"}
+                {item.verdictLabels?.[stampedVerdict] ??
+                  (stampedVerdict === "penipu"
+                    ? "BLOKIR PENIPU!"
+                    : stampedVerdict === "teman-iseng"
+                      ? "TEMAN ISENG!"
+                      : "AMAN / LANJUT")}
               </div>
             )}
           </div>

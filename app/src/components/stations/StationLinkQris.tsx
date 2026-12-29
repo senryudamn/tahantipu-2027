@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import type { CaseItem, StationId } from "../../types";
 import Crosshair from "../reactbits/Crosshair";
 import DecryptedText from "../reactbits/DecryptedText";
@@ -11,6 +11,12 @@ interface StationLinkQrisProps {
 export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpStation }) => {
   const monitorRef = useRef<HTMLDivElement>(null);
   const info = item.linkQris;
+  const news = item.newsLab;
+  const [archiveChecked, setArchiveChecked] = useState(false);
+
+  useEffect(() => {
+    setArchiveChecked(false);
+  }, [item.id]);
 
   return (
     <div className="hw-monitor-assembly">
@@ -53,7 +59,9 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
             />
 
             <div className="monitor-top-bar">
-              <span>③ LENS X-RAY SANDBOX AKTIF</span>
+              <span>
+                {news ? "③ CEK INDEKS PORTAL BERITA & CEKFAKTA" : "③ LENS X-RAY SANDBOX AKTIF"}
+              </span>
               <span>{info.domainAge}</span>
             </div>
 
@@ -63,7 +71,9 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
             </div>
 
             <div className="monitor-url-row highlight">
-              <span className="mon-lbl">TUJUAN / HASIL DEKODE ASLI:</span>
+              <span className="mon-lbl">
+                {news ? "HASIL PENCARIAN SUMBER & CEK FAKTA:" : "TUJUAN / HASIL DEKODE ASLI:"}
+              </span>
               <div className="mon-decoded">
                 <DecryptedText
                   key={`${item.id}-url`}
@@ -76,6 +86,40 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
                 />
               </div>
             </div>
+
+            {news && (
+              <div className="news-archive-check-box">
+                <div className="news-archive-head">
+                  <span className="mon-lbl">VERIFIKASI ARSIP REDAKSI ({news.crossCheckPortal})</span>
+                  {!archiveChecked && (
+                    <button
+                      type="button"
+                      className="archive-check-btn"
+                      onClick={() => setArchiveChecked(true)}
+                    >
+                      UJI INDEKS BERITA RESMI ▸
+                    </button>
+                  )}
+                </div>
+                {archiveChecked ? (
+                  <div className="news-archive-result">
+                    <p>{news.crossCheckResult}</p>
+                    <a
+                      className="archive-source-link"
+                      href={news.verifiedReferenceUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      BUKA HALAMAN RUJUKAN ASLI ↗
+                    </a>
+                  </div>
+                ) : (
+                  <p className="news-archive-hint">
+                    Klik tombol di atas untuk mencocokkan judul berita dengan indeks portal resmi &amp; CekFakta.
+                  </p>
+                )}
+              </div>
+            )}
 
             {info.qrisMerchantShown && (
               <div className="qris-compare-grid">
@@ -91,7 +135,7 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
             )}
 
             <div className="monitor-ssl">
-              <span className="mon-lbl">AUDIT KEAMANAN &amp; REDIRECT:</span>
+              <span className="mon-lbl">AUDIT KEAMANAN &amp; JEJAK:</span>
               <p>{info.sslStatus}</p>
               <div className="hop-chain">
                 {info.redirectHops.map((hop, i) => (
