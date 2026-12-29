@@ -8,12 +8,16 @@ import {
   hasCompletedRequiredStations,
 } from "./utils/engine";
 import {
+  playBootRelay,
   playChairSlide,
+  playChatPop,
   playDialTick,
   playSafeChime,
   playStampThud,
   playStickerPrankBlast,
+  playThreatBeep,
 } from "./utils/audio";
+import { BootSequence } from "./components/BootSequence";
 import { DeskScene3D } from "./components/DeskScene3D";
 import { StationFileLab } from "./components/stations/StationFileLab";
 import { StationPhone } from "./components/stations/StationPhone";
@@ -103,6 +107,18 @@ export const App: React.FC = () => {
   const [speakerVolume, setSpeakerVolume] = useState(85);
   const [earphoneOn, setEarphoneOn] = useState(false);
   const [muted, setMuted] = useState(false);
+
+  // FNAF Night-Shift state & Entrance Boot Sequence
+  const [showBoot, setShowBoot] = useState(true);
+  const [fnafShiftMode, setFnafShiftMode] = useState(true);
+  const [lampOn, setLampOn] = useState(true);
+  const [powerPct, setPowerPct] = useState(100);
+  const [activeThreat, setActiveThreat] = useState<{
+    kind: "scam-call" | "prank-bomb";
+    title: string;
+    actionLabel: string;
+    secondsLeft: number;
+  } | null>(null);
 
   useEffect(() => {
     try {
@@ -229,8 +245,10 @@ export const App: React.FC = () => {
     );
     setResults((prev) => ({ ...prev, [activeCase.id]: res }));
     if (res.isCorrect) {
+      setPowerPct((p) => Math.min(100, Math.round(p + 15)));
       setTimeout(() => playSafeChime(muted), 120);
     }
+    setActiveThreat(null);
   };
 
   const handleNextCase = () => {
@@ -255,6 +273,9 @@ export const App: React.FC = () => {
     setEarphoneSavedMap({});
     setSpeakerVolume(85);
     setEarphoneOn(false);
+    setPowerPct(100);
+    setLampOn(true);
+    setActiveThreat(null);
     setActiveCaseIndex(0);
     setCameraMode("overview");
     setShowReport(false);
@@ -264,6 +285,66 @@ export const App: React.FC = () => {
       // ignore
     }
   };
+
+  const fnafUsageBars =
+    1 + (lampOn ? 1 : 0) + (earphoneOn ? 1 : 0) + (cameraMode !== "overview" ? 1 : 0);
+  const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / CASES.length) * 6));
+  const shiftClockText =
+    shiftHourNum === 0 ? "12:00 AM" : `0${shiftHourNum}:00 AM`;
+  const powerBrownout = fnafShiftMode && powerPct <= 12;
+
+  const handleDefendThreat = () => {
+    if (!activeThreat) return;
+    playChatPop(muted);
+    setActiveThreat(null);
+    setPowerPct((p) => Math.min(100, p + 4));
+  };
+
+  useEffect(() => {
+    if (!fnafShiftMode || showBoot || showReport) return;
+    const drainTimer = window.setInterval(() => {
+      setPowerPct((prev) => Math.max(0, Number((prev - fnafUsageBars * 0.45).toFixed(1))));
+    }, 2500);
+    return () => window.clearInterval(drainTimer);
+  }, [fnafShiftMode, fnafUsageBars, showBoot, showReport]);
+
+  useEffect(() => {
+    if (!fnafShiftMode || showBoot || showReport || currentResult) return;
+    if (activeThreat) {
+      const tick = window.setTimeout(() => {
+        if (activeThreat.secondsLeft <= 1) {
+          if (activeThreat.kind === "prank-bomb" && !earphoneOn && speakerVolume > 20) {
+            playStickerPrankBlast(muted, speakerVolume, activeCase.audioDeck?.stickerArt ?? "cat");
+            setAudioTriggeredMap((prev) => ({ ...prev, [activeCase.id]: true }));
+          } else {
+            playThreatBeep(muted);
+            setPowerPct((p) => Math.max(0, Math.round(p - 10)));
+          }
+          setActiveThreat(null);
+        } else {
+          setActiveThreat((prev) =>
+            prev ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : null
+          );
+        }
+      }, 1000);
+      return () => window.clearTimeout(tick);
+    }
+
+    const spawnTimer = window.setTimeout(() => {
+      const isPrank = activeCase.correctVerdict === "teman-iseng";
+      playThreatBeep(muted);
+      setActiveThreat({
+        kind: isPrank ? "prank-bomb" : "scam-call",
+        title: isPrank
+          ? `SERANGAN STIKER 100dB (${activeCase.senderName})`
+          : `PANGGILAN SPOOF / PANIK (${activeCase.senderName})`,
+        actionLabel: isPrank ? "BUNGKAM STIKER [B]" : "TOLAK & BLOKIR [B]",
+        secondsLeft: 14,
+      });
+    }, 22000);
+
+    return () => window.clearTimeout(spawnTimer);
+  }, [fnafShiftMode, showBoot, showReport, currentResult, activeThreat, activeCase, earphoneOn, speakerVolume, muted]);
 
   useEffect(() => {
     if (showReport) return;
@@ -280,6 +361,10 @@ export const App: React.FC = () => {
         moveCameraTo("audio");
       } else if (e.key === "h" || e.key === "H") {
         setEarphoneOn((prev) => !prev);
+      } else if (e.key === "l" || e.key === "L") {
+        setLampOn((prev) => !prev);
+      } else if ((e.key === "b" || e.key === "B") && activeThreat) {
+        handleDefendThreat();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -291,6 +376,14 @@ export const App: React.FC = () => {
 
   return (
     <div className="workspace-app">
+      {showBoot && (
+        <BootSequence
+          onComplete={() => {
+            playBootRelay(muted);
+            setShowBoot(false);
+          }}
+        />
+      )}
       <Noise fixed opacity={0.055} fps={0} blendMode="multiply" contrast={0.45} zIndex={1} />
 
       <header className="hud-header">
@@ -476,6 +569,58 @@ export const App: React.FC = () => {
         </main>
       ) : (
         <main className={`workspace-stage ${cameraMode === "overview" ? "mode-overview" : "mode-zoomed"}`}>
+          {/* FNAF Night-Shift Telemetry & Controls Strip */}
+          <div className="fnaf-hud-strip" role="region" aria-label="Status Shift Malam FNAF">
+            <div className="fnaf-strip-left">
+              <div className="fnaf-chip fnaf-clock">
+                <span className="fnaf-lbl">SHIFT</span>
+                <strong>{shiftClockText}</strong>
+              </div>
+              <div className={`fnaf-chip ${powerBrownout ? "is-low" : ""}`}>
+                <span className="fnaf-lbl">DAYA POS</span>
+                <strong>{Math.round(powerPct)}%</strong>
+                <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <i key={i} className={i < fnafUsageBars ? "on" : ""} />
+                  ))}
+                </span>
+              </div>
+            </div>
+
+            {activeThreat && (
+              <div className="fnaf-threat-inline" role="alert">
+                <span>
+                  ⚠ <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
+                </span>
+                <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
+                  {activeThreat.actionLabel}
+                </button>
+              </div>
+            )}
+
+            <div className="fnaf-strip-right">
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
+                onClick={() => setLampOn((v) => !v)}
+                title="Matikan/nyalakan lampu meja untuk menghemat daya [L]"
+              >
+                {lampOn ? "LAMPU: ON [L]" : "LAMPU: OFF [L]"}
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${fnafShiftMode ? "on" : ""}`}
+                onClick={() => {
+                  setFnafShiftMode((m) => !m);
+                  setActiveThreat(null);
+                }}
+                title="Aktif/Jeda serangan timer FNAF"
+              >
+                {fnafShiftMode ? "FNAF: AKTIF" : "MODE SANTAI"}
+              </button>
+            </div>
+          </div>
+
           <div className="illustrated-desk-layer">
             <DeskScene3D
               activeCase={activeCase}
@@ -485,6 +630,10 @@ export const App: React.FC = () => {
               audioTriggered={currentAudioTriggered}
               speakerVolume={speakerVolume}
               earphoneOn={earphoneOn}
+              lampOn={lampOn}
+              threatActive={Boolean(activeThreat)}
+              powerBrownout={powerBrownout}
+              shiftClockText={shiftClockText}
               onSelectStation={(st) => moveCameraTo(st)}
             />
 
@@ -590,12 +739,14 @@ export const App: React.FC = () => {
                 {cameraMode === "hp" && (
                   <StationPhone
                     item={activeCase}
+                    muted={muted}
                     stampedVerdict={currentResult?.chosenVerdict ?? null}
                     audioTriggered={currentAudioTriggered}
                     safeWhispered={currentSafeWhispered}
                     earphoneSaved={currentEarphoneSaved}
                     onTriggerAudioTrap={handleTriggerAudioTrap}
                     onJumpStation={(st) => moveCameraTo(st)}
+                    onDefendAlert={handleDefendThreat}
                   />
                 )}
                 {cameraMode === "link" && (

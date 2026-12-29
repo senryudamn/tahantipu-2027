@@ -10,6 +10,11 @@ Game web interaktif untuk **OC Koding — dari 0 jadi 1 karya (Mini Challenge Ta
 ## Ringkasan Karya
 
 - **Masalah:** Banyak pengguna HP di Indonesia (pelajar, mahasiswa, hingga keluarga) masih terkecoh file `.apk` kurir palsu, domain *typosquatting*, penipuan OTP berkedok panitia hadiah, tempelan stiker QRIS palsu, serta **jebakan stiker/voice note meme 100 dB dari teman iseng** saat berada di ruang kelas, kafe sunyi, atau rapat.
+- **Suasana & Gameplay *Night-Shift* ala FNAF:**
+  - **CRT Boot Sequence:** Layar *boot* terminal pengawas & kalibrasi VU Meter sebelum masuk ke pos jaga malam.
+  - **Ruang 3D *Night-Shift* Atmosferik:** Jendela tirai cahaya bulan, monitor CRT tambahan, jam dinding `12:00 AM–06:00 AM`, kipas meja berputar & osilasi, lampu kerja `[L]`, dan lampu suar darurat merah saat ada serangan aktif.
+  - **Manajemen Daya Pos & Serangan Aktif:** Pantau **Daya Pos (`100%`)**, hemat baterai lewat saklar lampu/perangkat, dan tangkal panggilan spoof penipu maupun bom stiker 100 dB teman iseng (`[B]`) — atau aktifkan `MODE SANTAI` kapan saja.
+- **Variasi Interaksi Chat Unik (Penipu vs Teman Iseng vs Kontak Resmi):** Di stasiun **② Layar HP**, pemain bisa menolak panggilan spoof/membungkam notifikasi lalu memancing balasan lewat 2 pilihan tanya-jawab cepat untuk membedakan kepanikan penipu dari lelucon teman iseng.
 - **Alur Meja Kerja 4 Stasiun (20 Kasus & Kasus Metode Ganda):**
   1. **① Laptop Bedah File & Forensik Berita (`TAHANTIPU-LAB OS`)** — Membaca *magic bytes* `.apk`/`.pdf` serta menyediakan **3-Mode Scanner Berita** (`Normal`, `X-Ray Timpaan ELA Slider`, `Detektor AI Hive/TruthScan`) (*keyboard shortcut*: `[1]`).
   2. **② Layar HP Target** — Antarmuka chat WhatsApp di dalam bodi ponsel untuk memeriksa konteks ruangan, pengirim, forward berita, dan stiker meme bersuara (`[2]`).

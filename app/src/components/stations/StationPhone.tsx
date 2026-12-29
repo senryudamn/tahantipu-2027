@@ -1,14 +1,18 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import type { CaseItem, StationId, VerdictType } from "../../types";
+import { getChatScriptForCase } from "../../data/chatScripts";
+import { playChatPop } from "../../utils/audio";
 
 interface StationPhoneProps {
   item: CaseItem;
+  muted: boolean;
   stampedVerdict: VerdictType | null;
   audioTriggered: boolean;
   safeWhispered: boolean;
   earphoneSaved: boolean;
   onTriggerAudioTrap: () => void;
   onJumpStation: (station: StationId) => void;
+  onDefendAlert?: () => void;
 }
 
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
@@ -29,18 +33,52 @@ const MutedBadgeIcon: React.FC = () => (
 
 export const StationPhone: React.FC<StationPhoneProps> = ({
   item,
+  muted,
   stampedVerdict,
   audioTriggered,
   safeWhispered,
   earphoneSaved,
   onTriggerAudioTrap,
   onJumpStation,
+  onDefendAlert,
 }) => {
   const deck = item.audioDeck;
   const news = item.newsLab;
+  const chatScript = getChatScriptForCase(item);
   const stickerSrc = deck
     ? deck.stickerImage ?? FALLBACK_STICKER_BY_ART[deck.stickerArt]
     : undefined;
+
+  const [alertDismissed, setAlertDismissed] = useState(false);
+  const [selectedReplyId, setSelectedReplyId] = useState<string | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
+
+  useEffect(() => {
+    setAlertDismissed(false);
+    setSelectedReplyId(null);
+    setIsTyping(false);
+  }, [item.id]);
+
+  const activeReply = selectedReplyId
+    ? chatScript.replyOptions.find((r) => r.id === selectedReplyId) ?? null
+    : null;
+
+  const handleSelectReply = (replyId: string) => {
+    if (isTyping || selectedReplyId === replyId) return;
+    playChatPop(muted);
+    setSelectedReplyId(replyId);
+    setIsTyping(true);
+    window.setTimeout(() => {
+      setIsTyping(false);
+      playChatPop(muted);
+    }, 320);
+  };
+
+  const handleResolveAlert = () => {
+    playChatPop(muted);
+    setAlertDismissed(true);
+    onDefendAlert?.();
+  };
 
   return (
     <div className="hw-phone-stage">
@@ -66,7 +104,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
             <div className="wa-meta">
               <div className="wa-title">{item.chatAppHeader}</div>
               <div className="wa-sub">
-                {item.senderName} · {item.senderBadge}
+                {isTyping ? "sedang mengetik..." : `${item.senderName} · ${item.senderBadge}`}
               </div>
             </div>
             <span className="wa-context-pill">{item.timestamp}</span>
@@ -74,6 +112,29 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
 
           <div className="wa-body">
             <div className="wa-day-chip">KONTEKS: {item.roomContext}</div>
+
+            {/* Distinct Incoming Alert Banner (Scam Call / Urgency OTP / Prank Countdown / Verified) */}
+            {chatScript.incomingAlert && (
+              <div className={`wa-alert-banner kind-${chatScript.incomingAlert.kind}`}>
+                <div>
+                  <strong>{chatScript.incomingAlert.title}</strong>
+                  <span>
+                    {alertDismissed
+                      ? chatScript.incomingAlert.resolvedNote
+                      : chatScript.incomingAlert.subtitle}
+                  </span>
+                </div>
+                {!alertDismissed && (
+                  <button
+                    type="button"
+                    className="wa-alert-btn"
+                    onClick={handleResolveAlert}
+                  >
+                    {chatScript.incomingAlert.actionLabel}
+                  </button>
+                )}
+              </div>
+            )}
 
             <div className="wa-bubble">
               <div className="wa-sender-row">
@@ -174,6 +235,48 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
                 <strong>{item.attachmentLabel}</strong>
               </div>
             )}
+
+            {/* Interactive Interrogation / Banter Chat Thread */}
+            {activeReply && (
+              <>
+                <div className="wa-bubble wa-outgoing">
+                  <p className="wa-text">{activeReply.playerText}</p>
+                  <span className="wa-msg-time">{item.timestamp} ✓✓</span>
+                </div>
+
+                {isTyping ? (
+                  <div className="wa-typing-pill">
+                    {item.senderName} sedang mengetik balasan...
+                  </div>
+                ) : (
+                  <div className={`wa-bubble wa-reaction-bubble tone-${activeReply.tone}`}>
+                    <div className="wa-sender-row">
+                      <span className="wa-sender-name">{item.senderName}</span>
+                      <span className="wa-reaction-tag">{activeReply.reactionTag}</span>
+                    </div>
+                    <p className="wa-text">{activeReply.senderReaction}</p>
+                    <div className="wa-clue-unlock">PETUNJUK CHAT: {activeReply.revealsClue}</div>
+                  </div>
+                )}
+              </>
+            )}
+
+            {/* Interactive Quick Reply Prompts */}
+            <div className="wa-quick-replies">
+              <span className="wa-quick-lbl">TES BALAS CHAT (PANCING REAKSI PENGIRIM):</span>
+              <div className="wa-quick-grid">
+                {chatScript.replyOptions.map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    className={`wa-reply-chip ${selectedReplyId === opt.id ? "active" : ""}`}
+                    onClick={() => handleSelectReply(opt.id)}
+                  >
+                    “{opt.playerText}”
+                  </button>
+                ))}
+              </div>
+            </div>
 
             <div className="station-jump-row">
               {(item.fileLab || news) && (

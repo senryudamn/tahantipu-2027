@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CASES } from "../data/cases";
+import { getChatScriptForCase } from "../data/chatScripts";
 import {
   computeRunStats,
   evaluateStickerTap,
@@ -52,5 +53,16 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(stats.hargaDiri).toBe(100);
     expect(stats.grade).toBe("S+");
     expect(stats.memeTitle).toBe("Kepala Lab Forensik 2027");
+  });
+
+  it("provides distinct interactive chat tactics for scam, prank, and safe cases", () => {
+    const scam = getChatScriptForCase(CASES.find((c) => c.id === "kasus-01")!);
+    const prank = getChatScriptForCase(CASES.find((c) => c.id === "kasus-02")!);
+    const safe = getChatScriptForCase(CASES.find((c) => c.id === "kasus-14")!);
+
+    expect(scam.replyOptions[0].tone).toBe("scam-panic");
+    expect(prank.replyOptions[0].tone).toBe("prank-tease");
+    expect(safe.replyOptions[0].tone).toBe("verified-calm");
+    expect(CASES.every((c) => getChatScriptForCase(c).replyOptions.length >= 2)).toBe(true);
   });
 });

@@ -74,6 +74,26 @@ export interface AudioDeckInfo {
   safeWhisperContext: string;
 }
 
+export interface ChatReplyOption {
+  id: string;
+  playerText: string;
+  senderReaction: string;
+  reactionTag: string;
+  revealsClue: string;
+  tone: "scam-panic" | "prank-tease" | "verified-calm";
+}
+
+export interface ChatInteraction {
+  incomingAlert?: {
+    kind: "scam-call" | "urgency-otp" | "sticker-countdown" | "verified-notice";
+    title: string;
+    subtitle: string;
+    actionLabel: string;
+    resolvedNote: string;
+  };
+  replyOptions: ChatReplyOption[];
+}
+
 export interface CaseItem {
   id: string;
   caseNumber: string;
@@ -94,6 +114,7 @@ export interface CaseItem {
   linkQris?: LinkQrisInfo;
   audioDeck?: AudioDeckInfo;
   newsLab?: NewsLabInfo;
+  chatScript?: ChatInteraction;
   verdictLabels?: Record<VerdictType, string>;
   clues: string[];
   correctVerdict: VerdictType;
