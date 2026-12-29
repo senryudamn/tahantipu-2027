@@ -41,6 +41,19 @@ import { StationPhone } from "./components/stations/StationPhone";
 import { StationLinkQris } from "./components/stations/StationLinkQris";
 import { StationAudioDeck } from "./components/stations/StationAudioDeck";
 import { ReportCard } from "./components/ReportCard";
+import GlitchText from "./components/reactbits/GlitchText";
+import {
+  AlertIcon,
+  CctvIcon,
+  CheckIcon,
+  EyeIcon,
+  FlashlightIcon,
+  LampOffIcon,
+  LampOnIcon,
+  LockIcon,
+  MenuIcon,
+  UnlockIcon,
+} from "./components/Icons";
 import Noise from "./components/reactbits/Noise";
 import Counter from "./components/reactbits/Counter";
 import SquishSwitch from "./components/reactbits/SquishSwitch";
@@ -721,8 +734,21 @@ export const App: React.FC = () => {
         <div className="kidnap-jumpscare-screen" role="alertdialog" aria-modal="true">
           <div className="kidnap-glitch-bg" aria-hidden="true" />
           <div className="kidnap-card">
-            <span className="kidnap-badge">● CAM 00 // SINKRONISASI TERPUTUS</span>
-            <h1 className="kidnap-title">KAMU DICULIK INTEL!!</h1>
+            <div className="kidnap-head-row">
+              <img
+                src={`${BASE_URL}intel/intel-blurred.jpg`}
+                alt="Sosok Intel Wajah Diblur"
+                className="kidnap-intel-photo"
+              />
+              <div>
+                <span className="kidnap-badge">● CAM 00 // SINKRONISASI TERPUTUS</span>
+                <h1 className="kidnap-title">
+                  <GlitchText mode="rgb" intensity={0.85} speed={0.8} color="#EF4444">
+                    KAMU DICULIK INTEL!!
+                  </GlitchText>
+                </h1>
+              </div>
+            </div>
             <p className="kidnap-reason">{kidnapReason}</p>
             <div className="kidnap-tips">
               <strong>PANDUAN BERTAHAN FNAF:</strong>
@@ -753,9 +779,10 @@ export const App: React.FC = () => {
   const liveTriggeredExtra = currentAudioTriggered && !currentResult ? 35 : 0;
   const liveHargaDiri = Math.max(0, stats.hargaDiri - liveTriggeredExtra);
   const intelAtDoor = intelStage === "door";
+  const isImmersiveOverview = !showReport && cameraMode === "overview";
 
   return (
-    <div className="workspace-app">
+    <div className={`workspace-app ${isImmersiveOverview ? "is-immersive-fnaf" : ""}`}>
       {settings.filmGrain && (
         <Noise fixed opacity={0.055} fps={0} blendMode="multiply" contrast={0.45} zIndex={1} />
       )}
@@ -799,7 +826,7 @@ export const App: React.FC = () => {
               className={`seat-btn ${cameraMode === "overview" ? "active" : ""}`}
               onClick={() => moveCameraTo("overview")}
             >
-              [0] Meja Utuh
+              [0] Meja
             </button>
             {(["file", "hp", "link", "audio"] as StationId[]).map((st, idx) => {
               const req = activeCase.requiredStations.includes(st);
@@ -811,9 +838,13 @@ export const App: React.FC = () => {
                   className={`seat-btn ${cameraMode === st ? "active" : ""} ${req ? "is-req" : ""} ${done ? "is-done" : ""}`}
                   onClick={() => moveCameraTo(st)}
                 >
-                  [{idx + 1}] {STATION_META[st].num} {STATION_META[st].short}
+                  [{idx + 1}] {STATION_META[st].short}
                   {req && !done && <span className="req-dot" title="Wajib diperiksa" />}
-                  {done && <span className="done-check">✓</span>}
+                  {done && (
+                    <span className="done-check" aria-label="Sudah diperiksa">
+                      <CheckIcon size={12} />
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -821,6 +852,12 @@ export const App: React.FC = () => {
         )}
 
         <div className="hud-right">
+          {!showReport && (
+            <div className="hud-stat hud-clock-badge" aria-label="Waktu Shift Malam">
+              <span className="hud-stat-lbl">SHIFT NIGHT</span>
+              <strong className="hud-clock-time">{shiftClockText}</strong>
+            </div>
+          )}
           <div className="hud-stat">
             <span className="hud-stat-lbl">SELESAI</span>
             <strong className="hud-counter">
@@ -828,7 +865,7 @@ export const App: React.FC = () => {
                 value={stats.completedCount}
                 fontSize={15}
                 fontWeight={700}
-                textColor="#161616"
+                textColor={isImmersiveOverview ? "#FAF7F2" : "#161616"}
                 padding={0}
                 gap={1}
               />
@@ -842,7 +879,7 @@ export const App: React.FC = () => {
                 value={liveHargaDiri}
                 fontSize={15}
                 fontWeight={700}
-                textColor={liveHargaDiri < 70 ? "#B92622" : "#1E8E54"}
+                textColor={liveHargaDiri < 70 ? "#F87171" : "#4ADE80"}
                 padding={0}
                 gap={1}
               />
@@ -854,10 +891,10 @@ export const App: React.FC = () => {
             <SquishSwitch
               checked={!muted}
               onChange={(on) => setSettings((s) => ({ ...s, muted: !on }))}
-              trackColor="#CBD5E1"
+              trackColor="#475569"
               trackOnColor="#1E8E54"
-              width={46}
-              height={24}
+              width={44}
+              height={22}
               ariaLabel="Aktifkan efek suara"
             />
           </div>
@@ -868,7 +905,7 @@ export const App: React.FC = () => {
             aria-label="Menu Utama"
             title="Menu Utama & Settings"
           >
-            ☰
+            <MenuIcon size={16} />
           </button>
           <button
             type="button"
@@ -890,102 +927,6 @@ export const App: React.FC = () => {
         </main>
       ) : (
         <main className={`workspace-stage ${cameraMode === "overview" ? "mode-overview" : "mode-zoomed"}`}>
-          {/* FNAF Security Control Strip: Doors, Lights, CCTV, Clock & Power */}
-          <div className="fnaf-hud-strip" role="region" aria-label="Panel Kontrol Keamanan FNAF">
-            <div className="fnaf-strip-left">
-              <div className="fnaf-chip fnaf-clock">
-                <span className="fnaf-lbl">SHIFT</span>
-                <strong>{shiftClockText}</strong>
-              </div>
-              <div className={`fnaf-chip ${powerBrownout ? "is-low" : ""}`}>
-                <span className="fnaf-lbl">DAYA POS</span>
-                <strong>{Math.round(powerPct)}%</strong>
-                <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
-                  {Array.from({ length: 5 }).map((_, i) => (
-                    <i key={i} className={i < fnafUsageBars ? "on" : ""} />
-                  ))}
-                </span>
-              </div>
-            </div>
-
-            {intelAtDoor ? (
-              <div className="fnaf-threat-inline intel-danger" role="alert">
-                <span>
-                  👁 <strong>SOSOK INTEL DI {intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!</strong> ({intelDoorTimer}d)
-                </span>
-                <button
-                  type="button"
-                  className="fnaf-defend-btn"
-                  onClick={intelSide === "left" ? handleToggleLeftDoor : handleToggleRightDoor}
-                >
-                  {(intelSide === "left" && leftDoorClosed) ||
-                  (intelSide === "right" && rightDoorClosed)
-                    ? "PINTU TERKUNCI ✓"
-                    : `KUNCI PINTU ${intelSide === "left" ? "[Q]" : "[E]"}!`}
-                </button>
-              </div>
-            ) : (
-              activeThreat && (
-                <div className="fnaf-threat-inline" role="alert">
-                  <span>
-                    ⚠ <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
-                  </span>
-                  <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
-                    {activeThreat.actionLabel}
-                  </button>
-                </div>
-              )
-            )}
-
-            <div className="fnaf-strip-right">
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${leftDoorClosed ? "door-locked" : ""}`}
-                onClick={handleToggleLeftDoor}
-              >
-                {leftDoorClosed ? "🔒 KIRI [Q]" : "🔓 KIRI [Q]"}
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${leftLightOn ? "on" : ""}`}
-                onClick={handleToggleLeftLight}
-              >
-                🔦 [F]
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn cctv-btn ${cctvOpen ? "on" : ""}`}
-                onClick={handleToggleCctv}
-              >
-                📺 CCTV [C]
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${rightLightOn ? "on" : ""}`}
-                onClick={handleToggleRightLight}
-              >
-                🔦 [G]
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${rightDoorClosed ? "door-locked" : ""}`}
-                onClick={handleToggleRightDoor}
-              >
-                {rightDoorClosed ? "🔒 KANAN [E]" : "🔓 KANAN [E]"}
-              </button>
-              <button
-                type="button"
-                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
-                onClick={() => {
-                  playFlashlightClick(muted);
-                  setLampOn((v) => !v);
-                }}
-              >
-                {lampOn ? "💡 [L]" : "🌙 [L]"}
-              </button>
-            </div>
-          </div>
-
           <div className="illustrated-desk-layer">
             <DeskScene3D
               activeCase={activeCase}
@@ -1006,13 +947,17 @@ export const App: React.FC = () => {
               intelAtLeftDoor={intelAtDoor && intelSide === "left"}
               intelAtRightDoor={intelAtDoor && intelSide === "right"}
               onSelectStation={(st) => moveCameraTo(st)}
+              onToggleLeftDoor={handleToggleLeftDoor}
+              onToggleRightDoor={handleToggleRightDoor}
+              onToggleLeftLight={handleToggleLeftLight}
+              onToggleRightLight={handleToggleRightLight}
             />
 
             {cameraMode === "overview" && showGuide && (
               <div className="onboarding-banner" role="region" aria-label="Panduan Cepat Shift Malam">
                 <div className="onboarding-steps">
                   <strong>PROTOKOL SHIFT 2027:</strong>
-                  <span>① Kasus masuk <b>diacak</b> — klik objek kuning <b>PERIKSA!</b></span>
+                  <span>① Arahkan kursor kiri/kanan untuk melihat Pintu &amp; klik <b>DOOR / LIGHT</b> di dinding</span>
                   <span>② Kecilkan <b>Vol &le;20%</b> sebelum tap stiker berang-berang</span>
                   <span>③ Pantau <b>CCTV [C]</b> &amp; kunci <b>Pintu [Q/E]</b> jika Intel datang!</span>
                 </div>
@@ -1021,7 +966,8 @@ export const App: React.FC = () => {
                   className="onboarding-close"
                   onClick={() => setShowGuide(false)}
                 >
-                  SIAP BERTUGAS ✓
+                  <span>SIAP BERTUGAS</span>
+                  <CheckIcon size={13} />
                 </button>
               </div>
             )}
@@ -1030,7 +976,7 @@ export const App: React.FC = () => {
               <div className="overview-sticker-prop" title="Kelupas stiker di meja kerja!">
                 <StickerPeel
                   imageSrc={`${BASE_URL}stickers/awas-stiker.svg`}
-                  width={136}
+                  width={120}
                   finish="matte"
                   peelBackHoverPct={28}
                   draggable={false}
@@ -1040,17 +986,126 @@ export const App: React.FC = () => {
             )}
           </div>
 
+          {/* FNAF Security HUD Dock (Bottom-Left Power/Doors + Alert + Brief + Wide Bottom-Center CCTV Flip Bar) */}
+          <div className="fnaf-hud-strip" role="region" aria-label="Panel Kontrol Keamanan FNAF">
+            <div className="fnaf-strip-left">
+              <div className={`fnaf-chip ${powerBrownout ? "is-low" : ""}`}>
+                <span className="fnaf-lbl">DAYA POS</span>
+                <strong>{Math.round(powerPct)}%</strong>
+                <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <i key={i} className={i < fnafUsageBars ? "on" : ""} />
+                  ))}
+                </span>
+              </div>
+            </div>
+
+            {intelAtDoor ? (
+              <div className="fnaf-threat-inline intel-danger" role="alert">
+                <EyeIcon size={15} />
+                <span>
+                  <GlitchText mode="rgb" intensity={0.7} speed={0.85} color="#FECACA">
+                    {`SOSOK INTEL DI ${intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!`}
+                  </GlitchText>{" "}
+                  ({intelDoorTimer}d)
+                </span>
+                <button
+                  type="button"
+                  className="fnaf-defend-btn"
+                  onClick={intelSide === "left" ? handleToggleLeftDoor : handleToggleRightDoor}
+                >
+                  {(intelSide === "left" && leftDoorClosed) ||
+                  (intelSide === "right" && rightDoorClosed)
+                    ? "PINTU TERKUNCI ✓"
+                    : `KUNCI PINTU ${intelSide === "left" ? "[Q]" : "[E]"}!`}
+                </button>
+              </div>
+            ) : (
+              activeThreat && (
+                <div className="fnaf-threat-inline" role="alert">
+                  <AlertIcon size={15} />
+                  <span>
+                    <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
+                  </span>
+                  <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
+                    {activeThreat.actionLabel}
+                  </button>
+                </div>
+              )
+            )}
+
+            <div className="fnaf-strip-right">
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${leftDoorClosed ? "door-locked" : ""}`}
+                onClick={handleToggleLeftDoor}
+                title="Kunci / Buka Pintu Kiri [Q]"
+              >
+                {leftDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
+                <span>KIRI [Q]</span>
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${leftLightOn ? "on" : ""}`}
+                onClick={handleToggleLeftLight}
+                title="Senter Lorong Kiri [F]"
+              >
+                <FlashlightIcon size={14} />
+                <span>[F]</span>
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn cctv-btn ${cctvOpen ? "on" : ""}`}
+                onClick={handleToggleCctv}
+                title="Buka / Tutup Monitor CCTV [C]"
+              >
+                <CctvIcon size={15} />
+                <span>PANTAU CCTV [C]</span>
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${rightLightOn ? "on" : ""}`}
+                onClick={handleToggleRightLight}
+                title="Senter Lorong Kanan [G]"
+              >
+                <FlashlightIcon size={14} />
+                <span>[G]</span>
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${rightDoorClosed ? "door-locked" : ""}`}
+                onClick={handleToggleRightDoor}
+                title="Kunci / Buka Pintu Kanan [E]"
+              >
+                {rightDoorClosed ? <LockIcon size={14} /> : <UnlockIcon size={14} />}
+                <span>KANAN [E]</span>
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
+                onClick={() => {
+                  playFlashlightClick(muted);
+                  setLampOn((v) => !v);
+                }}
+                title="Nyalakan / Matikan Lampu Ruangan [L]"
+              >
+                {lampOn ? <LampOnIcon size={14} /> : <LampOffIcon size={14} />}
+                <span>[L]</span>
+              </button>
+            </div>
+          </div>
+
           {cameraMode === "overview" && (
             <section className="overview-brief-bar" aria-label="Ringkasan Kasus Aktif">
               <div className="brief-left">
                 <div className="brief-tags">
-                  <span className="case-num-pill">BERKAS ACAK #{activeDeckPos + 1}</span>
+                  <span className="case-num-pill">BERKAS #{activeDeckPos + 1}</span>
                   <span className={`risk-tag tag-${activeCase.tagTone}`}>{activeCase.shortTag}</span>
                   {activeCase.senderRole && (
                     <span className="role-chip-pill">ROLE: {activeCase.senderRole}</span>
                   )}
                   <span className="req-summary">
-                    Wajib Periksa:{" "}
+                    Wajib:{" "}
                     {activeCase.requiredStations
                       .map((s) => `${STATION_META[s].num} ${STATION_META[s].short}`)
                       .join(" + ")}
@@ -1065,14 +1120,7 @@ export const App: React.FC = () => {
                   className="btn-primary-desk"
                   onClick={() => moveCameraTo(activeCase.requiredStations[0])}
                 >
-                  DUDUK &amp; PERIKSA STASIUN {STATION_META[activeCase.requiredStations[0]].num} →
-                </button>
-                <button
-                  type="button"
-                  className="btn-secondary-desk"
-                  onClick={handleToggleCctv}
-                >
-                  PANTAU CCTV [C]
+                  PERIKSA STASIUN {STATION_META[activeCase.requiredStations[0]].num} →
                 </button>
               </div>
             </section>

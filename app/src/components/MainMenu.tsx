@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import type { GameSettings } from "../types";
+import GlitchText from "./reactbits/GlitchText";
 
 interface MainMenuProps {
   hasSavedRun: boolean;
@@ -42,7 +43,17 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             />
             <div>
               <span className="menu-eyebrow">KRISIS SIBER NASIONAL 2026 → 2027</span>
-              <h1 className="menu-title">TAHANTIPU 2027</h1>
+              <h1 className="menu-title">
+                <GlitchText
+                  mode="slices"
+                  intensity={0.45}
+                  speed={1.2}
+                  flicker={false}
+                  color="#FAF7F2"
+                >
+                  TAHANTIPU 2027
+                </GlitchText>
+              </h1>
               <p className="menu-tagline">NIGHT SHIFT: POS JAGA FORENSIK &amp; ANTI-PRANK</p>
             </div>
           </div>
@@ -185,7 +196,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           <div className="menu-preview-cards">
             <div className="menu-threat-card">
               <img
-                src={`${BASE_URL}stickers/meme-beaver-scream.jpg`}
+                src={`${BASE_URL}stickers/meme-beaver-scream.png`}
                 alt="Stiker Berang-Berang Teriak 100dB"
               />
               <div>
@@ -196,14 +207,12 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             </div>
 
             <div className="menu-threat-card intel">
-              <div className="intel-sil-badge" aria-hidden="true">
-                <svg viewBox="0 0 64 64" width="52" height="52">
-                  <rect width="64" height="64" rx="8" fill="#090C12" />
-                  <circle cx="32" cy="22" r="11" fill="#1E293B" />
-                  <path d="M12 58C12 42 22 36 32 36C42 36 52 42 52 58" fill="#1E293B" />
-                  <rect x="21" y="19" width="9" height="5" rx="1.5" fill="#EF4444" />
-                  <rect x="34" y="19" width="9" height="5" rx="1.5" fill="#EF4444" />
-                </svg>
+              <div className="intel-sil-badge">
+                <img
+                  src={`${BASE_URL}intel/intel-blurred.jpg`}
+                  alt="Sosok Intel Wajah Diblur"
+                  className="intel-photo-thumb"
+                />
               </div>
               <div>
                 <span className="tag-mini red">ANCAMAN POS</span>

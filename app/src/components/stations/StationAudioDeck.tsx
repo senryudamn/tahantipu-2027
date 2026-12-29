@@ -21,11 +21,12 @@ interface StationAudioDeckProps {
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 const FALLBACK_STICKER_BY_ART: Record<"cat" | "rooster" | "mic" | "beaver", string> = {
-  cat: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  rooster: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  mic: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  beaver: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+  cat: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  rooster: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  mic: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  beaver: `${BASE_URL}stickers/meme-beaver-idle.png`,
 };
+const SCREAM_STICKER_SRC = `${BASE_URL}stickers/meme-beaver-scream.png`;
 
 export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
   item,
@@ -168,7 +169,7 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
                     {stickerSrc && (
                       <img
                         className="prank-mini-thumb"
-                        src={stickerSrc}
+                        src={SCREAM_STICKER_SRC}
                         alt={deck.memeCaption}
                       />
                     )}
@@ -187,7 +188,7 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
                     {stickerSrc && (
                       <img
                         className="prank-mini-thumb"
-                        src={stickerSrc}
+                        src={SCREAM_STICKER_SRC}
                         alt={deck.memeCaption}
                       />
                     )}

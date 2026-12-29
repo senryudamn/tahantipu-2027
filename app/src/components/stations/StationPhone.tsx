@@ -18,11 +18,12 @@ interface StationPhoneProps {
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 const FALLBACK_STICKER_BY_ART: Record<"cat" | "rooster" | "mic" | "beaver", string> = {
-  cat: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  rooster: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  mic: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
-  beaver: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+  cat: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  rooster: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  mic: `${BASE_URL}stickers/meme-beaver-idle.png`,
+  beaver: `${BASE_URL}stickers/meme-beaver-idle.png`,
 };
+const SCREAM_STICKER_SRC = `${BASE_URL}stickers/meme-beaver-scream.png`;
 
 const MutedBadgeIcon: React.FC = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -179,7 +180,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
                   {stickerSrc && (
                     <img
                       className="prank-mini-thumb"
-                      src={stickerSrc}
+                      src={SCREAM_STICKER_SRC}
                       alt={deck.memeCaption}
                     />
                   )}
@@ -198,7 +199,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
                   {stickerSrc && (
                     <img
                       className="prank-mini-thumb"
-                      src={stickerSrc}
+                      src={SCREAM_STICKER_SRC}
                       alt={deck.memeCaption}
                     />
                   )}

@@ -64,7 +64,7 @@ export const CASES: CaseItem[] = [
     audioDeck: {
       trackName: "prank_berang_berang_100db.ogg",
       stickerArt: "beaver",
-      stickerImage: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+      stickerImage: `${BASE_URL}stickers/meme-beaver-idle.png`,
       memeCaption: "BERANG-BERANG TERIAK AAAA!!",
       playLabel: "PLAY STIKER (0:04)",
       rawGainDb: "+22 dB AUTO-BOOST",
@@ -226,7 +226,7 @@ export const CASES: CaseItem[] = [
     audioDeck: {
       trackName: "berang_revisi_dosen_meme.ogg",
       stickerArt: "beaver",
-      stickerImage: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+      stickerImage: `${BASE_URL}stickers/meme-beaver-idle.png`,
       memeCaption: "SUARA REVISI DOSEN??",
       playLabel: "PLAY AUDIO (0:03)",
       rawGainDb: "+24 dB KLIPING MERAH",
@@ -342,7 +342,7 @@ export const CASES: CaseItem[] = [
     audioDeck: {
       trackName: "umpan_berang_meme_vip.ogg",
       stickerArt: "beaver",
-      stickerImage: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+      stickerImage: `${BASE_URL}stickers/meme-beaver-idle.png`,
       memeCaption: "STIKER BERANG-BERANG VIP!",
       playLabel: "DENGAR PREVIEW (0:03)",
       rawGainDb: "+19 dB UMPAN SUARA",
@@ -432,7 +432,7 @@ export const CASES: CaseItem[] = [
     audioDeck: {
       trackName: "berang_berang_boss_meme.ogg",
       stickerArt: "beaver",
-      stickerImage: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+      stickerImage: `${BASE_URL}stickers/meme-beaver-idle.png`,
       memeCaption: "PENTING BANGET BRO!!",
       playLabel: "PLAY STIKER (0:02)",
       rawGainDb: "+21 dB BASS BOOST",
@@ -590,7 +590,7 @@ export const CASES: CaseItem[] = [
     audioDeck: {
       trackName: "berang_tes_mic_100db.ogg",
       stickerArt: "beaver",
-      stickerImage: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+      stickerImage: `${BASE_URL}stickers/meme-beaver-idle.png`,
       memeCaption: "TES MIC BERANG-BERANG!!",
       playLabel: "PLAY VOICE NOTE (0:04)",
       rawGainDb: "+24 dB DISTORSI PENUH",
