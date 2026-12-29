@@ -4,6 +4,17 @@ export type StationId = "file" | "hp" | "link" | "audio";
 
 export type DeskCameraMode = "overview" | StationId;
 
+export type ScreenRoute = "menu" | "boot" | "game" | "exit" | "kidnapped";
+
+export type CctvCameraId = "cam1" | "cam2" | "cam3" | "cam4";
+
+export interface GameSettings {
+  muted: boolean;
+  ambienceEnabled: boolean;
+  horrorMode: boolean;
+  filmGrain: boolean;
+}
+
 export type CaseFormat =
   | "apk"
   | "pdf"
@@ -62,7 +73,7 @@ export interface LinkQrisInfo {
 
 export interface AudioDeckInfo {
   trackName: string;
-  stickerArt: "cat" | "rooster" | "mic";
+  stickerArt: "cat" | "rooster" | "mic" | "beaver";
   stickerImage?: string;
   memeCaption: string;
   playLabel: string;
@@ -116,6 +127,8 @@ export interface CaseItem {
   newsLab?: NewsLabInfo;
   chatScript?: ChatInteraction;
   verdictLabels?: Record<VerdictType, string>;
+  senderRole?: "Warga / Teman" | "Bumbu Pemerintah" | "Hacker 2026" | "Redaksi Media";
+  intelRisk?: "none" | "medium" | "high";
   clues: string[];
   correctVerdict: VerdictType;
   lessonTitle: string;

@@ -15,6 +15,12 @@ interface DeskScene3DProps {
   threatActive?: boolean;
   powerBrownout?: boolean;
   shiftClockText?: string;
+  leftDoorClosed?: boolean;
+  rightDoorClosed?: boolean;
+  leftLightOn?: boolean;
+  rightLightOn?: boolean;
+  intelAtLeftDoor?: boolean;
+  intelAtRightDoor?: boolean;
   onSelectStation: (station: StationId) => void;
 }
 
@@ -349,6 +355,12 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   threatActive = false,
   powerBrownout = false,
   shiftClockText = "12:00 AM",
+  leftDoorClosed = false,
+  rightDoorClosed = false,
+  leftLightOn = false,
+  rightLightOn = false,
+  intelAtLeftDoor = false,
+  intelAtRightDoor = false,
   onSelectStation,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -360,6 +372,18 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   threatActiveRef.current = threatActive;
   const brownoutRef = useRef<boolean>(powerBrownout);
   brownoutRef.current = powerBrownout;
+  const leftDoorRef = useRef<boolean>(leftDoorClosed);
+  leftDoorRef.current = leftDoorClosed;
+  const rightDoorRef = useRef<boolean>(rightDoorClosed);
+  rightDoorRef.current = rightDoorClosed;
+  const leftLightRef = useRef<boolean>(leftLightOn);
+  leftLightRef.current = leftLightOn;
+  const rightLightRef = useRef<boolean>(rightLightOn);
+  rightLightRef.current = rightLightOn;
+  const intelLeftRef = useRef<boolean>(intelAtLeftDoor);
+  intelLeftRef.current = intelAtLeftDoor;
+  const intelRightRef = useRef<boolean>(intelAtRightDoor);
+  intelRightRef.current = intelAtRightDoor;
   const onSelectRef = useRef(onSelectStation);
   onSelectRef.current = onSelectStation;
 
@@ -759,6 +783,69 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     interactiveGroups.push({ station: "audio", group: audioGroup });
 
     // Grounded Desk Accessories: Ceramic Mug, Evidence Folders, Succulent
+    // Left & Right FNAF Security Corridors + Sliding Steel Doors + Hallway Lights + Intel Silhouettes
+    const doorSteelMat = track(
+      new THREE.MeshStandardMaterial({ color: "#334155", roughness: 0.36, metalness: 0.72 })
+    );
+    const doorHazardMat = track(
+      new THREE.MeshStandardMaterial({ color: "#F3DA64", roughness: 0.65, metalness: 0.1 })
+    );
+    const leftDoorLedMat = track(
+      new THREE.MeshStandardMaterial({ color: "#EF4444", emissive: "#EF4444", emissiveIntensity: 0.9 })
+    );
+    const rightDoorLedMat = track(
+      new THREE.MeshStandardMaterial({ color: "#EF4444", emissive: "#EF4444", emissiveIntensity: 0.9 })
+    );
+
+    // Left Doorway Frame & Dark Hallway Alcove
+    addBox(scene, 0.12, 2.3, 0.9, darkMetalMat, -2.54, 1.15, -0.42);
+    addBox(scene, 0.08, 2.3, 0.12, darkMetalMat, -2.42, 1.15, 0.08);
+    const leftDoorMesh = addBox(scene, 0.07, 1.85, 0.78, doorSteelMat, -2.44, 2.02, -0.36);
+    addBox(leftDoorMesh, 0.08, 0.12, 0.78, doorHazardMat, 0, -0.84, 0);
+    addBox(scene, 0.04, 0.14, 0.08, leftDoorLedMat, -2.35, 1.06, 0.08, false, false);
+
+    // Right Doorway Frame & Armored Shutter
+    addBox(scene, 0.12, 2.3, 0.9, darkMetalMat, 2.86, 1.15, -0.42);
+    addBox(scene, 0.08, 2.3, 0.12, darkMetalMat, 2.74, 1.15, 0.08);
+    const rightDoorMesh = addBox(scene, 0.07, 1.85, 0.78, doorSteelMat, 2.76, 2.02, -0.36);
+    addBox(rightDoorMesh, 0.08, 0.12, 0.78, doorHazardMat, 0, -0.84, 0);
+    addBox(scene, 0.04, 0.14, 0.08, rightDoorLedMat, 2.67, 1.06, 0.08, false, false);
+
+    // Hallway Flashlight Points
+    const leftHallLight = new THREE.PointLight("#F8FAFC", 0, 2.8, 1.6);
+    leftHallLight.position.set(-2.15, 1.45, -0.36);
+    scene.add(leftHallLight);
+    const rightHallLight = new THREE.PointLight("#F8FAFC", 0, 2.8, 1.6);
+    rightHallLight.position.set(2.45, 1.45, -0.36);
+    scene.add(rightHallLight);
+
+    // Mysterious 3D Intel Stalker Silhouettes (Dark coat + red-tinted sunglasses glint!)
+    const buildIntelStalker = (xPos: number, rotY: number) => {
+      const grp = new THREE.Group();
+      grp.position.set(xPos, 0, -0.36);
+      grp.rotation.y = rotY;
+      const coatMat = track(new THREE.MeshStandardMaterial({ color: "#0B0E14", roughness: 0.78 }));
+      const visorMat = track(
+        new THREE.MeshStandardMaterial({ color: "#EF4444", emissive: "#EF4444", emissiveIntensity: 0.9 })
+      );
+      const torso = new THREE.Mesh(track(new THREE.CylinderGeometry(0.16, 0.24, 1.18, 12)), coatMat);
+      torso.position.y = 0.62;
+      grp.add(torso);
+      const head = new THREE.Mesh(track(new THREE.SphereGeometry(0.14, 14, 12)), coatMat);
+      head.position.y = 1.38;
+      grp.add(head);
+      const brim = new THREE.Mesh(track(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 14)), coatMat);
+      brim.position.y = 1.46;
+      grp.add(brim);
+      addBox(grp, 0.08, 0.04, 0.04, visorMat, -0.055, 1.39, 0.13, false, false);
+      addBox(grp, 0.08, 0.04, 0.04, visorMat, 0.055, 1.39, 0.13, false, false);
+      grp.visible = false;
+      scene.add(grp);
+      return grp;
+    };
+    const leftIntelGroup = buildIntelStalker(-2.58, Math.PI / 2);
+    const rightIntelGroup = buildIntelStalker(2.90, -Math.PI / 2);
+
     const mugMat = track(new THREE.MeshStandardMaterial({ color: "#B92622", roughness: 0.32 }));
     const mug = new THREE.Mesh(track(new THREE.CylinderGeometry(0.042, 0.038, 0.095, 16)), mugMat);
     mug.position.set(1.42, 0.778, -0.02);
@@ -981,6 +1068,27 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       const panicTarget = threatActiveRef.current ? 1.6 + Math.sin(now * 0.011) * 1.1 : 0;
       panicBeacon.intensity += (panicTarget - panicBeacon.intensity) * smooth;
 
+      // Animate FNAF Left & Right Security Doors + Hallway Lights + 3D Intel Silhouettes
+      const leftGoalY = leftDoorRef.current ? 0.94 : 2.12;
+      const rightGoalY = rightDoorRef.current ? 0.94 : 2.12;
+      leftDoorMesh.position.y += (leftGoalY - leftDoorMesh.position.y) * Math.min(1, smooth * 1.7);
+      rightDoorMesh.position.y += (rightGoalY - rightDoorMesh.position.y) * Math.min(1, smooth * 1.7);
+
+      leftDoorLedMat.color.set(leftDoorRef.current ? "#22C55E" : "#EF4444");
+      leftDoorLedMat.emissive.set(leftDoorRef.current ? "#22C55E" : "#EF4444");
+      rightDoorLedMat.color.set(rightDoorRef.current ? "#22C55E" : "#EF4444");
+      rightDoorLedMat.emissive.set(rightDoorRef.current ? "#22C55E" : "#EF4444");
+
+      const llTarget = leftLightRef.current && !brownoutRef.current ? 3.8 : 0;
+      const rlTarget = rightLightRef.current && !brownoutRef.current ? 3.8 : 0;
+      leftHallLight.intensity += (llTarget - leftHallLight.intensity) * Math.min(1, smooth * 2.2);
+      rightHallLight.intensity += (rlTarget - rightHallLight.intensity) * Math.min(1, smooth * 2.2);
+
+      leftIntelGroup.visible = intelLeftRef.current && (leftLightRef.current || !leftDoorRef.current);
+      rightIntelGroup.visible = intelRightRef.current && (rightLightRef.current || !rightDoorRef.current);
+      leftIntelGroup.position.x = leftDoorRef.current ? -2.70 : -2.28;
+      rightIntelGroup.position.x = rightDoorRef.current ? 2.98 : 2.58;
+
       const targetChair = CAMERA_PRESETS[mode];
       chairGroup.position.x += (targetChair.chairX - chairGroup.position.x) * smooth;
       chairGroup.rotation.y += (targetChair.chairRot - chairGroup.rotation.y) * smooth;
@@ -1077,7 +1185,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
           })}
 
           <div className="desk-3d-orbit-hint">
-            Geser mouse untuk memutar meja 3D · Klik objek 1–4 · [L] Lampu · [H] Headset
+            [1–4] Stasiun · [C] CCTV · [Q/E] Kunci Pintu · [F/G] Senter · [L] Lampu · [H] Headset
           </div>
         </div>
       )}

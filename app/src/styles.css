@@ -1234,13 +1234,13 @@ button:focus-visible {
 .wa-sticker-mute-badge {
   position: absolute;
   top: 7px;
-  right: 7px;
+  left: 7px;
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: rgba(11, 20, 26, 0.72);
+  background: rgba(11, 20, 26, 0.78);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid rgba(255, 255, 255, 0.32);
   display: grid;
   place-items: center;
 }
@@ -3065,6 +3065,695 @@ button:focus-visible {
   color: #ffffff;
 }
 
+/* ======================================= */
+/* 8. MAIN MENU, CCTV, INTEL & EXIT SCREENS*/
+/* ======================================= */
+.workspace-app.dark-shell {
+  max-width: 100%;
+  background: #070a10;
+  color: #f8fafc;
+}
+
+.hud-logo-svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.case-shuffle-pill {
+  background: #181d27;
+  color: #f3da64;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.role-chip-pill {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1.5px solid var(--ink);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.fnaf-toggle-btn.door-locked {
+  background: #16a34a;
+  color: #ffffff;
+  border-color: #86efac;
+}
+
+.fnaf-toggle-btn.cctv-btn {
+  background: #064e3b;
+  color: #a7f3d0;
+  border-color: #34d399;
+}
+
+.fnaf-threat-inline.intel-danger {
+  background: #991b1b;
+  border-color: #fecaca;
+}
+
+/* MAIN MENU */
+.menu-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: radial-gradient(circle at 72% 28%, #1c2436 0%, #090c13 62%, #05070b 100%);
+}
+
+.menu-scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.024) 0px,
+    rgba(255, 255, 255, 0.024) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.menu-spotlight {
+  position: fixed;
+  top: -120px;
+  right: 12%;
+  width: 440px;
+  height: 440px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242, 92, 25, 0.16) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.menu-grid {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(290px, 0.85fr);
+  gap: 22px;
+  align-items: center;
+}
+
+.menu-left-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.menu-brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.menu-logo-img {
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+}
+
+.menu-eyebrow {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f87171;
+  letter-spacing: 0.06em;
+  margin-bottom: 3px;
+}
+
+.menu-title {
+  margin: 0;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(28px, 4vw, 44px);
+  color: #faf7f2;
+  line-height: 1;
+}
+
+.menu-tagline {
+  margin: 5px 0 0;
+  font-size: 12px;
+  color: #f3da64;
+  font-weight: 700;
+}
+
+.menu-dossier-card {
+  background: rgba(17, 23, 35, 0.9);
+  border: 2px solid #334155;
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #cbd5e1;
+}
+
+.menu-dossier-card strong {
+  color: #f3da64;
+}
+
+.menu-dossier-card p {
+  margin: 5px 0 8px;
+}
+
+.menu-dossier-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.menu-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.menu-btn {
+  text-align: left;
+  background: #141925;
+  color: #f8fafc;
+  border: 2.5px solid #475569;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: transform 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.menu-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: #f3da64;
+  background: #1d2436;
+}
+
+.menu-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.menu-btn span {
+  font-family: "Archivo Black", sans-serif;
+  font-size: 16px;
+}
+
+.menu-btn small {
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.menu-btn-primary {
+  background: #f3da64;
+  color: #161616;
+  border-color: #ffffff;
+}
+
+.menu-btn-primary small {
+  color: #292524;
+  font-weight: 700;
+}
+
+.menu-btn-primary:hover:not(:disabled) {
+  background: #fef08a;
+}
+
+.menu-btn-danger:hover:not(:disabled) {
+  border-color: #ef4444;
+  background: #450a0a;
+}
+
+/* SETTINGS PANEL */
+.menu-settings-box {
+  background: #111622;
+  border: 2.5px solid #f3da64;
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-settings-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px dashed #334155;
+  padding-bottom: 8px;
+}
+
+.menu-settings-head h2 {
+  margin: 0;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 16px;
+  color: #f3da64;
+}
+
+.settings-back-btn {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1.5px solid #64748b;
+  border-radius: 6px;
+  padding: 6px 11px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #0b0f17;
+  border: 1px solid #263042;
+  border-radius: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+}
+
+.setting-row strong {
+  display: block;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.setting-row span {
+  display: block;
+  font-size: 10.5px;
+  color: #94a3b8;
+}
+
+.setting-row input {
+  width: 18px;
+  height: 18px;
+  accent-color: #f3da64;
+  flex-shrink: 0;
+}
+
+.settings-reset-btn {
+  background: #7f1d1d;
+  color: #fecaca;
+  border: 1.5px solid #ef4444;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* MENU RIGHT PREVIEW */
+.menu-right-preview {
+  background: #0e131d;
+  border: 2.5px solid #334155;
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+}
+
+.menu-cam-tag {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #f87171;
+  border-bottom: 1px dashed #334155;
+  padding-bottom: 6px;
+}
+
+.menu-preview-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.menu-threat-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  background: #151b28;
+  border: 1.5px solid #334155;
+  border-radius: 10px;
+  padding: 9px;
+}
+
+.menu-threat-card img {
+  width: 66px;
+  height: 66px;
+  border-radius: 8px;
+  object-fit: cover;
+  border: 2px solid #f3da64;
+  flex-shrink: 0;
+}
+
+.menu-threat-card.intel {
+  border-color: #7f1d1d;
+}
+
+.menu-threat-card strong {
+  display: block;
+  font-size: 13px;
+  color: #faf7f2;
+}
+
+.menu-threat-card p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.tag-mini {
+  display: inline-block;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  margin-bottom: 3px;
+}
+.tag-mini.orange { background: #f25c19; color: #ffffff; }
+.tag-mini.red { background: #b92622; color: #ffffff; }
+
+.menu-controls-legend {
+  background: #090c13;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-size: 10.5px;
+  color: #93c5fd;
+  line-height: 1.45;
+}
+
+.menu-controls-legend strong {
+  display: block;
+  color: #f3da64;
+  margin-bottom: 2px;
+}
+
+/* CCTV MODAL OVERLAY */
+.cctv-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  background: rgba(4, 7, 12, 0.86);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.cctv-tablet-shell {
+  width: 100%;
+  max-width: 960px;
+  background: #141923;
+  border: 3px solid #34d399;
+  border-radius: 14px;
+  padding: 14px;
+  color: #ecfdf5;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.8);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cctv-tablet-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  border-bottom: 1px dashed #065f46;
+  padding-bottom: 8px;
+}
+
+.cctv-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #6ee7b7;
+}
+
+.rec-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: recBlink 1s steps(2, start) infinite;
+}
+
+.cctv-top-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cctv-door-pill {
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1.5px solid #475569;
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cctv-door-pill.locked {
+  background: #16a34a;
+  border-color: #86efac;
+}
+
+.cctv-close-btn {
+  background: #f3da64;
+  color: #161616;
+  border: 1.5px solid #161616;
+  border-radius: 6px;
+  padding: 5px 11px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cctv-main-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 0.72fr);
+  gap: 12px;
+}
+
+.cctv-screen {
+  position: relative;
+  background: #06120b;
+  border: 2.5px solid #10b981;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.cctv-screen.intel-spotted {
+  border-color: #ef4444;
+}
+
+.cctv-static-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(110, 231, 183, 0.04) 0px,
+    rgba(110, 231, 183, 0.04) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+.cctv-scene-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.cctv-feed-hud {
+  background: #040b07;
+  padding: 8px 10px;
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 10.5px;
+  border-top: 1px solid #065f46;
+}
+
+.cctv-alert-text {
+  color: #f87171;
+  font-weight: 700;
+}
+
+.cctv-safe-text {
+  color: #6ee7b7;
+  font-weight: 700;
+}
+
+.cctv-map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cctv-map-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #6ee7b7;
+}
+
+.cctv-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cctv-cam-btn {
+  text-align: left;
+  background: #0d1612;
+  color: #d1fae5;
+  border: 1.5px solid #065f46;
+  border-radius: 7px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10px;
+}
+
+.cctv-cam-btn strong {
+  font-size: 12px;
+  color: #6ee7b7;
+}
+
+.cctv-cam-btn.active {
+  background: #065f46;
+  border-color: #a7f3d0;
+}
+
+.cctv-cam-btn.spotted {
+  border-color: #ef4444;
+  background: #450a0a;
+}
+
+.cam-warn-tag {
+  font-style: normal;
+  color: #fecaca;
+  font-weight: 700;
+}
+
+.cctv-tip-box {
+  background: #0b1116;
+  border: 1px solid #334155;
+  border-radius: 7px;
+  padding: 9px;
+  font-size: 11px;
+  color: #cbd5e1;
+}
+
+.cctv-tip-box p {
+  margin: 4px 0 0;
+  line-height: 1.45;
+}
+
+/* KIDNAP HORROR & EXIT SCREENS */
+.exit-screen,
+.kidnap-jumpscare-screen {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+}
+
+.exit-logo {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 12px;
+}
+
+.exit-screen {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  max-width: 560px;
+  margin: 0 auto;
+  gap: 10px;
+}
+
+.kidnap-jumpscare-screen {
+  background: radial-gradient(circle, #450a0a 0%, #090305 70%);
+}
+
+.kidnap-card {
+  max-width: 580px;
+  background: #0f0709;
+  border: 3px solid #ef4444;
+  border-radius: 14px;
+  padding: 22px;
+  color: #fef2f2;
+  box-shadow: 0 0 42px rgba(239, 68, 68, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+  animation: crtTurnOn 0.25s ease;
+}
+
+.kidnap-badge {
+  font-size: 10.5px;
+  color: #f87171;
+  font-weight: 700;
+}
+
+.kidnap-title {
+  margin: 0;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(24px, 4vw, 34px);
+  color: #ef4444;
+}
+
+.kidnap-reason {
+  margin: 0;
+  font-size: 13px;
+  color: #fecaca;
+}
+
+.kidnap-tips {
+  background: #1a0b0f;
+  border: 1px solid #7f1d1d;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11.5px;
+}
+
+.kidnap-tips ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  line-height: 1.5;
+}
+
+.kidnap-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
 @media (min-width: 960px) {
   .workspace-app {
     height: 100vh;
@@ -3080,7 +3769,9 @@ button:focus-visible {
 }
 
 @media (max-width: 920px) {
-  .station-overlay-grid {
+  .station-overlay-grid,
+  .menu-grid,
+  .cctv-main-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .hardware-rack-grid {
@@ -3100,8 +3791,13 @@ button:focus-visible {
     min-height: 300px;
     max-height: 300px;
   }
+  .menu-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .onboarding-banner {
-    right: 12px;
+    position: static;
+    margin: 6px 8px 0;
+    padding: 7px 10px;
     flex-direction: column;
     align-items: flex-start;
   }

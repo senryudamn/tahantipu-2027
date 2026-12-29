@@ -6,15 +6,18 @@ import {
   evaluateStickerTap,
   evaluateVerdict,
   hasCompletedRequiredStations,
+  shuffleCaseIds,
 } from "./engine";
 
 describe("TahanTipu 2027 Multi-Station Game Engine", () => {
-  it("contains 20 diverse cases including dual-method and news verification cases", () => {
-    expect(CASES.length).toBe(20);
+  it("contains 22 diverse cases including cyber 2026, government, dual-method, and news verification cases", () => {
+    expect(CASES.length).toBe(22);
     const dualCases = CASES.filter((c) => c.requiredStations.length > 1);
-    expect(dualCases.length).toBeGreaterThanOrEqual(8);
+    expect(dualCases.length).toBeGreaterThanOrEqual(10);
     const newsCases = CASES.filter((c) => Boolean(c.newsLab));
     expect(newsCases.length).toBe(5);
+    const govCyberCases = CASES.filter((c) => c.senderRole === "Bumbu Pemerintah" || c.senderRole === "Hacker 2026");
+    expect(govCyberCases.length).toBeGreaterThanOrEqual(4);
   });
 
   it("protects Harga Diri when either volume <= 20% OR earphone mode is active", () => {
@@ -40,7 +43,7 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(hasCompletedRequiredStations(hybridPdfLink, ["file", "link"])).toBe(true);
   });
 
-  it("awards S+ Kepala Lab Forensik 2027 when all 20 cases & dual-method stations pass safely", () => {
+  it("awards S+ Kepala Lab Forensik 2027 when all 22 cases & dual-method stations pass safely", () => {
     const results = Object.fromEntries(
       CASES.map((c) => [
         c.id,
@@ -48,11 +51,17 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
       ])
     );
     const stats = computeRunStats(CASES, results);
-    expect(stats.correctCount).toBe(20);
+    expect(stats.correctCount).toBe(22);
     expect(stats.dualMethodCompleteCount).toBe(stats.dualMethodTotalCount);
     expect(stats.hargaDiri).toBe(100);
     expect(stats.grade).toBe("S+");
     expect(stats.memeTitle).toBe("Kepala Lab Forensik 2027");
+  });
+
+  it("shuffles the deck cleanly without dropping or duplicating cases", () => {
+    const shuffled = shuffleCaseIds(CASES);
+    expect(shuffled.length).toBe(CASES.length);
+    expect(new Set(shuffled).size).toBe(CASES.length);
   });
 
   it("provides distinct interactive chat tactics for scam, prank, and safe cases", () => {

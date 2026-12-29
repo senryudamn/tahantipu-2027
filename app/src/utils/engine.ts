@@ -149,3 +149,12 @@ export function computeRunStats(cases: CaseItem[], results: Record<string, CaseR
     summaryDiagnosis,
   };
 }
+
+export function shuffleCaseIds(cases: CaseItem[]): string[] {
+  const ids = cases.map((c) => c.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return ids;
+}

@@ -1,6 +1,7 @@
-// Safe, offline-ready Web Audio synthesizer for tactile UI feedback and expressive meme audio traps.
+// Safe, offline-ready Web Audio synthesizer for horror ambience, tactile FNAF foley, and loud screaming beaver meme audio.
 let sharedCtx: AudioContext | null = null;
 let lastTickAt = 0;
+let ambientNodes: { osc1: OscillatorNode; osc2: OscillatorNode; gain: GainNode } | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -15,6 +16,55 @@ function getCtx(): AudioContext | null {
     void sharedCtx.resume();
   }
   return sharedCtx;
+}
+
+export function setHorrorAmbience(active: boolean, muted: boolean, intensity = 0.35): void {
+  if (muted || !active) {
+    if (ambientNodes) {
+      try {
+        ambientNodes.gain.gain.setTargetAtTime(0.0001, sharedCtx?.currentTime ?? 0, 0.15);
+        ambientNodes.osc1.stop((sharedCtx?.currentTime ?? 0) + 0.22);
+        ambientNodes.osc2.stop((sharedCtx?.currentTime ?? 0) + 0.22);
+      } catch {
+        // ignore stopped oscillators
+      }
+      ambientNodes = null;
+    }
+    return;
+  }
+
+  const ctx = getCtx();
+  if (!ctx) return;
+  if (ambientNodes) {
+    ambientNodes.gain.gain.setTargetAtTime(0.014 + intensity * 0.022, ctx.currentTime, 0.3);
+    return;
+  }
+
+  const now = ctx.currentTime;
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const filter = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
+
+  osc1.type = "sine";
+  osc1.frequency.setValueAtTime(52, now);
+  osc2.type = "triangle";
+  osc2.frequency.setValueAtTime(78.5, now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(160, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.014 + intensity * 0.022, now + 0.6);
+
+  osc1.connect(filter);
+  osc2.connect(filter);
+  filter.connect(gain);
+  gain.connect(ctx.destination);
+
+  osc1.start(now);
+  osc2.start(now);
+  ambientNodes = { osc1, osc2, gain };
 }
 
 export function playChairSlide(muted: boolean): void {
@@ -101,84 +151,71 @@ export function playXrayScan(muted: boolean): void {
   osc.stop(now + 0.12);
 }
 
+/**
+ * Multi-formant Loud Screaming Beaver / Marmot ("AAAUUUUGHHH!!") audio meme synthesizer.
+ */
 export function playStickerPrankBlast(
   muted: boolean,
   volumePercent = 85,
-  art: "cat" | "rooster" | "mic" = "cat"
+  _art: "cat" | "rooster" | "mic" | "beaver" = "beaver"
 ): void {
   if (muted) return;
   const ctx = getCtx();
   if (!ctx) return;
 
-  const scale = Math.max(0.09, Math.min(1, volumePercent / 100));
-  const peakGain = 0.09 * scale;
+  const scale = Math.max(0.08, Math.min(1, volumePercent / 100));
+  const peakGain = 0.24 * scale;
   const now = ctx.currentTime;
 
-  if (art === "cat") {
-    // Expressive "Meow-Siren!" pitch glide
-    const osc = ctx.createOscillator();
-    const osc2 = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "sawtooth";
-    osc2.type = "triangle";
-    osc.frequency.setValueAtTime(520, now);
-    osc.frequency.exponentialRampToValueAtTime(1180, now + 0.14);
-    osc.frequency.exponentialRampToValueAtTime(410, now + 0.52);
-    osc2.frequency.setValueAtTime(525, now);
-    osc2.frequency.exponentialRampToValueAtTime(1190, now + 0.14);
-    osc2.frequency.exponentialRampToValueAtTime(415, now + 0.52);
+  // Dual detuned vocal sawtooths shaped by a resonant mouth formant bandpass filter
+  const osc1 = ctx.createOscillator();
+  const osc2 = ctx.createOscillator();
+  const lfo = ctx.createOscillator();
+  const lfoGain = ctx.createGain();
+  const formant = ctx.createBiquadFilter();
+  const gain = ctx.createGain();
 
-    gain.gain.setValueAtTime(peakGain, now);
-    gain.gain.setValueAtTime(peakGain, now + 0.35);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
-    osc.connect(gain);
-    osc2.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc2.start(now);
-    osc.stop(now + 0.58);
-    osc2.stop(now + 0.58);
-    return;
-  }
+  osc1.type = "sawtooth";
+  osc2.type = "sawtooth";
 
-  if (art === "rooster") {
-    // 4-step "Ku-ku-ru-yuuk!" crow cadence
-    const steps = [
-      { t: 0, f1: 680, f2: 760, d: 0.09 },
-      { t: 0.11, f1: 740, f2: 880, d: 0.09 },
-      { t: 0.22, f1: 880, f2: 1120, d: 0.11 },
-      { t: 0.35, f1: 1180, f2: 640, d: 0.28 },
-    ];
-    steps.forEach((s) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = "sawtooth";
-      osc.frequency.setValueAtTime(s.f1, now + s.t);
-      osc.frequency.exponentialRampToValueAtTime(s.f2, now + s.t + s.d);
-      gain.gain.setValueAtTime(peakGain, now + s.t);
-      gain.gain.exponentialRampToValueAtTime(0.001, now + s.t + s.d);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now + s.t);
-      osc.stop(now + s.t + s.d + 0.02);
-    });
-    return;
-  }
+  // Classic marmot/beaver "Aaa-AAAAUUUUGHHH!" pitch arc
+  osc1.frequency.setValueAtTime(340, now);
+  osc1.frequency.exponentialRampToValueAtTime(690, now + 0.12);
+  osc1.frequency.setValueAtTime(685, now + 0.55);
+  osc1.frequency.exponentialRampToValueAtTime(470, now + 0.92);
 
-  // Mic earrape / bass-clip comedic chord
-  [110, 165, 220].forEach((f, idx) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = idx === 0 ? "square" : "sawtooth";
-    osc.frequency.setValueAtTime(f, now);
-    osc.frequency.linearRampToValueAtTime(f * 1.12, now + 0.25);
-    gain.gain.setValueAtTime(peakGain * 0.9, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.52);
-  });
+  osc2.frequency.setValueAtTime(685, now);
+  osc2.frequency.exponentialRampToValueAtTime(1360, now + 0.12);
+  osc2.frequency.exponentialRampToValueAtTime(935, now + 0.92);
+
+  // Rapid throat vibrato
+  lfo.type = "sine";
+  lfo.frequency.setValueAtTime(28, now);
+  lfoGain.gain.setValueAtTime(22, now);
+  lfo.connect(lfoGain);
+  lfoGain.connect(osc1.frequency);
+
+  formant.type = "bandpass";
+  formant.frequency.setValueAtTime(1150, now);
+  formant.frequency.exponentialRampToValueAtTime(1480, now + 0.22);
+  formant.Q.setValueAtTime(2.6, now);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.linearRampToValueAtTime(peakGain, now + 0.04);
+  gain.gain.setValueAtTime(peakGain, now + 0.62);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
+
+  osc1.connect(formant);
+  osc2.connect(formant);
+  formant.connect(gain);
+  gain.connect(ctx.destination);
+
+  lfo.start(now);
+  osc1.start(now);
+  osc2.start(now);
+  lfo.stop(now + 0.98);
+  osc1.stop(now + 0.98);
+  osc2.stop(now + 0.98);
 }
 
 export function playSafeChime(muted: boolean): void {
@@ -253,4 +290,100 @@ export function playThreatBeep(muted: boolean): void {
   gain.connect(ctx.destination);
   osc.start(now);
   osc.stop(now + 0.16);
+}
+
+export function playDoorSlam(muted: boolean, closed: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(closed ? 145 : 95, now);
+  osc.frequency.exponentialRampToValueAtTime(closed ? 42 : 165, now + 0.16);
+  gain.gain.setValueAtTime(0.18, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.2);
+}
+
+export function playFlashlightClick(muted: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "square";
+  osc.frequency.setValueAtTime(1400, now);
+  osc.frequency.exponentialRampToValueAtTime(650, now + 0.025);
+  gain.gain.setValueAtTime(0.05, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.035);
+}
+
+export function playCctvBlip(muted: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = "sine";
+  osc.frequency.setValueAtTime(1250, now);
+  osc.frequency.exponentialRampToValueAtTime(480, now + 0.06);
+  gain.gain.setValueAtTime(0.06, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+  osc.start(now);
+  osc.stop(now + 0.08);
+}
+
+export function playIntelFootsteps(muted: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [0, 0.26, 0.54].forEach((offset, idx) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "triangle";
+    osc.frequency.setValueAtTime(74 - idx * 6, now + offset);
+    osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.09);
+    gain.gain.setValueAtTime(0.14, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now + offset);
+    osc.stop(now + offset + 0.12);
+  });
+}
+
+export function playIntelJumpscare(muted: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  [118, 177, 295, 580, 890].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = i % 2 === 0 ? "sawtooth" : "square";
+    osc.frequency.setValueAtTime(freq, now);
+    osc.frequency.linearRampToValueAtTime(freq * 1.18, now + 0.25);
+    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.72);
+    gain.gain.setValueAtTime(0.12, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.78);
+  });
 }

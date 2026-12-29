@@ -20,10 +20,11 @@ interface StationAudioDeckProps {
 
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
-const FALLBACK_STICKER_BY_ART: Record<"cat" | "rooster" | "mic", string> = {
-  cat: `${BASE_URL}stickers/meme-cat-point.jpg`,
-  rooster: `${BASE_URL}stickers/meme-rooster-revisi.jpg`,
-  mic: `${BASE_URL}stickers/meme-cow-horn.jpg`,
+const FALLBACK_STICKER_BY_ART: Record<"cat" | "rooster" | "mic" | "beaver", string> = {
+  cat: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+  rooster: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+  mic: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
+  beaver: `${BASE_URL}stickers/meme-beaver-scream.jpg`,
 };
 
 export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({

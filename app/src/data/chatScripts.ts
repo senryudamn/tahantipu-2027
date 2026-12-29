@@ -41,11 +41,11 @@ const CUSTOM_CHAT_SCRIPTS: Record<string, ChatInteraction> = {
     replyOptions: [
       {
         id: "curiga-prank",
-        playerText: "Weh ini stiker kucing teriak 100 dB bukan?! Lagi di kafe nih 😅",
+        playerText: "Weh ini stiker berang-berang teriak 100 dB bukan?! Lagi di kafe nih 😅",
         senderReaction:
-          "Suer nggak brooo, itu lucu doang pelan kok... nyalain full volume biar temen sebelah ikutan ngakak wkwk 🤫",
-        reactionTag: "UMPAN PRANK TONGKRONGAN",
-        revealsClue: "Teman asli menyuruh mengeraskan volume di kafe sunyi — ciri khas prank audio!",
+          "Suer nggak brooo, itu stiker lucu pelan kok... nyalain full volume biar temen sebelah ikutan ngakak wkwk 🤫",
+        reactionTag: "UMPAN BERANG-BERANG",
+        revealsClue: "Teman asli menyuruh mengeraskan volume di kafe sunyi — ciri khas prank berang-berang 100 dB!",
         tone: "prank-tease",
       },
       {
@@ -198,6 +198,64 @@ const CUSTOM_CHAT_SCRIPTS: Record<string, ChatInteraction> = {
         senderReaction: "Benar sekali, detail panduan lengkap tersedia di Buku Aturan halaman resmi.",
         reactionTag: "KONFIRMASI KONSISTEN",
         revealsClue: "Informasi konsisten dengan buku aturan resmi OC Koding.",
+        tone: "verified-calm",
+      },
+    ],
+  },
+  "kasus-21": {
+    incomingAlert: {
+      kind: "scam-call",
+      title: "SIAGA SIBER 2026 · PENYAMAR BSSN",
+      subtitle: "Memakai isu serangan ransomware nasional 2026 untuk memancing instalasi APK!",
+      actionLabel: "PUTUS KONEKSI PENYAMAR",
+      resolvedNote: "Koneksi diisolasi! Tetap pantau CCTV — kasus ini memancing Intel mencurigaimu.",
+    },
+    replyOptions: [
+      {
+        id: "minta-goid",
+        playerText: "Surat edaran resmi BSSN/Komdigi harusnya pakai portal .go.id, kenapa .xyz?",
+        senderReaction:
+          "Ini jalur darurat krisis PDNS/Dukcapil 2026! Jangan banyak lapor ke atasan, pasang patch .apk sekarang atau server mati total!",
+        reactionTag: "IMPERSONASI KRISIS 2026",
+        revealsClue: "Pelaku mengeksploitasi kepanikan serangan siber 2026 dan menolak domain .go.id!",
+        tone: "scam-panic",
+      },
+      {
+        id: "cek-tokoh",
+        playerText: "Saya konfirmasi dulu lewat CSIRT BSSN & meja audit internal ya.",
+        senderReaction:
+          "DILARANG KONFIRMASI! Akses kamu akan kami cabut dalam 60 detik kalau tidak klik sekarang!",
+        reactionTag: "ANCAMAN PENYAMAR PEMERINTAH",
+        revealsClue: "Melarang verifikasi resmi adalah bukti kuat pelaku merupakan hacker penyamar.",
+        tone: "scam-panic",
+      },
+    ],
+  },
+  "kasus-22": {
+    incomingAlert: {
+      kind: "verified-notice",
+      title: "KANAL RESMI KOMDIGI · PROTOKOL 2026",
+      subtitle: "Dokumen PDF penanggulangan siber menuju www.komdigi.go.id. Waspada pantauan Intel!",
+      actionLabel: "TERIMA & VERIFIKASI PDF",
+      resolvedNote: "Dokumen dicatat untuk audit di Laptop ① & Monitor ③. Tetap pantau pintu/CCTV!",
+    },
+    replyOptions: [
+      {
+        id: "cek-goid",
+        playerText: "Mohon konfirmasi domain resmi pedoman dan hash dokumen ini.",
+        senderReaction:
+          "Seluruh pedoman merujuk langsung ke https://www.komdigi.go.id/ tanpa file .apk maupun permintaan kredensial.",
+        reactionTag: "DOMISILI .GO.ID SAH",
+        revealsClue: "Tautan mengarah ke komdigi.go.id resmi; pastikan PDF bebas makro di Laptop ①.",
+        tone: "verified-calm",
+      },
+      {
+        id: "cek-intel",
+        playerText: "Apakah dokumen ini bersifat rahasia sehingga rawan pantauan luar?",
+        senderReaction:
+          "Ya, jaga keamanan pos selama audit dokumen krisis 2026–2027 berlangsung.",
+        reactionTag: "PROTOKOL KEAMANAN POS",
+        revealsClue: "Waspadai langkah kaki di CCTV selama memeriksa kasus pemerintahan ini!",
         tone: "verified-calm",
       },
     ],

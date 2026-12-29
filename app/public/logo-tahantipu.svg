@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none" role="img" aria-label="Logo TahanTipu 2027">
+  <!-- Offset Shadow Plate -->
+  <rect x="14" y="14" width="96" height="96" rx="22" fill="#161616" />
+  <!-- Main Forensic Terminal Badge -->
+  <rect x="8" y="8" width="96" height="96" rx="22" fill="#181D27" stroke="#161616" stroke-width="4" />
+  <!-- Inner Amber CRT Bezel -->
+  <rect x="18" y="18" width="76" height="76" rx="14" fill="#0D1119" stroke="#F3DA64" stroke-width="3" />
+  <!-- Shield Silhouette + X-Ray Reticle -->
+  <path d="M56 26L80 35V55C80 71 69 83 56 88C43 83 32 71 32 55V35L56 26Z" fill="#232B3B" stroke="#F3DA64" stroke-width="3" stroke-linejoin="round" />
+  <!-- Crisp Soundwave / Beaver Scream Peak -->
+  <path d="M39 58H45L49 44L54 72L60 40L65 66L69 58H74" stroke="#F25C19" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Top-Right REC Status Beacon -->
+  <circle cx="82" cy="28" r="5" fill="#EF4444" stroke="#161616" stroke-width="2" />
+  <!-- Top-Left Subtle Bolt -->
+  <circle cx="28" cy="28" r="2.5" fill="#94A3B8" />
+</svg>

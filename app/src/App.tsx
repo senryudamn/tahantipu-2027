@@ -1,23 +1,40 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { CASES } from "./data/cases";
-import type { CaseResult, DeskCameraMode, StationId, VerdictType } from "./types";
+import type {
+  CaseResult,
+  CctvCameraId,
+  DeskCameraMode,
+  GameSettings,
+  ScreenRoute,
+  StationId,
+  VerdictType,
+} from "./types";
 import {
   computeRunStats,
   evaluateStickerTap,
   evaluateVerdict,
   hasCompletedRequiredStations,
+  shuffleCaseIds,
 } from "./utils/engine";
 import {
   playBootRelay,
+  playCctvBlip,
   playChairSlide,
   playChatPop,
   playDialTick,
+  playDoorSlam,
+  playFlashlightClick,
+  playIntelFootsteps,
+  playIntelJumpscare,
   playSafeChime,
   playStampThud,
   playStickerPrankBlast,
   playThreatBeep,
+  setHorrorAmbience,
 } from "./utils/audio";
+import { MainMenu } from "./components/MainMenu";
 import { BootSequence } from "./components/BootSequence";
+import { CctvOverlay } from "./components/CctvOverlay";
 import { DeskScene3D } from "./components/DeskScene3D";
 import { StationFileLab } from "./components/stations/StationFileLab";
 import { StationPhone } from "./components/stations/StationPhone";
@@ -29,11 +46,14 @@ import Counter from "./components/reactbits/Counter";
 import SquishSwitch from "./components/reactbits/SquishSwitch";
 import StickerPeel from "./components/reactbits/StickerPeel";
 
-type CaseFilter = "all" | "dual" | "berita" | "link-qris" | "file" | "audio" | "aman";
-
-const SAVE_KEY = "tahantipu_2027_save_v1";
+const SAVE_KEY = "tahantipu_2027_save_v2";
+const SETTINGS_KEY = "tahantipu_2027_settings_v1";
+const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 interface SavedState {
+  deckOrder: string[];
+  activeDeckPos: number;
+  powerPct: number;
   results: Record<string, CaseResult>;
   visitedMap: Record<string, StationId[]>;
   audioTriggeredMap: Record<string, boolean>;
@@ -42,21 +62,39 @@ interface SavedState {
   guideDismissed?: boolean;
 }
 
-function loadSavedState(): SavedState {
+const DEFAULT_SETTINGS: GameSettings = {
+  muted: false,
+  ambienceEnabled: true,
+  horrorMode: true,
+  filmGrain: true,
+};
+
+function loadSettings(): GameSettings {
+  try {
+    const raw = localStorage.getItem(SETTINGS_KEY);
+    if (!raw) return DEFAULT_SETTINGS;
+    return { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<GameSettings>) };
+  } catch {
+    return DEFAULT_SETTINGS;
+  }
+}
+
+function loadSavedState(): SavedState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
-    if (!raw) {
-      return {
-        results: {},
-        visitedMap: {},
-        audioTriggeredMap: {},
-        safeWhisperMap: {},
-        earphoneSavedMap: {},
-        guideDismissed: false,
-      };
-    }
+    if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
+    const validIds = new Set(CASES.map((c) => c.id));
+    const deck = (parsed.deckOrder ?? []).filter((id) => validIds.has(id));
+    const missing = CASES.map((c) => c.id).filter((id) => !deck.includes(id));
+    const mergedDeck = [...deck, ...missing];
     return {
+      deckOrder: mergedDeck.length > 0 ? mergedDeck : shuffleCaseIds(CASES),
+      activeDeckPos: Math.min(
+        Math.max(0, parsed.activeDeckPos ?? 0),
+        Math.max(0, mergedDeck.length - 1)
+      ),
+      powerPct: typeof parsed.powerPct === "number" ? parsed.powerPct : 100,
       results: parsed.results ?? {},
       visitedMap: parsed.visitedMap ?? {},
       audioTriggeredMap: parsed.audioTriggeredMap ?? {},
@@ -65,54 +103,66 @@ function loadSavedState(): SavedState {
       guideDismissed: Boolean(parsed.guideDismissed),
     };
   } catch {
-    return {
-      results: {},
-      visitedMap: {},
-      audioTriggeredMap: {},
-      safeWhisperMap: {},
-      earphoneSavedMap: {},
-      guideDismissed: false,
-    };
+    return null;
   }
 }
 
 const STATION_META: Record<StationId, { num: string; short: string; full: string }> = {
-  file: { num: "①", short: "Bedah File", full: "Laptop Bedah File (.PDF/.APK)" },
+  file: { num: "①", short: "Bedah File", full: "Laptop Bedah File & AI" },
   hp: { num: "②", short: "Layar HP", full: "Layar HP & Konteks Chat" },
-  link: { num: "③", short: "Link & QRIS", full: "Monitor Analisis Link & QRIS" },
+  link: { num: "③", short: "Link & QRIS", full: "Monitor Analisis Link, QRIS & CekFakta" },
   audio: { num: "④", short: "Rak Audio", full: "Rak Audio PVM & VU Harga Diri" },
 };
 
 export const App: React.FC = () => {
-  const initial = useMemo(() => loadSavedState(), []);
+  const initialSave = useMemo(() => loadSavedState(), []);
 
+  const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
+  const [screen, setScreen] = useState<ScreenRoute>("menu");
   const [showReport, setShowReport] = useState(false);
-  const [showCaseDrawer, setShowCaseDrawer] = useState(false);
-  const [showGuide, setShowGuide] = useState(!initial.guideDismissed);
-  const [caseFilter, setCaseFilter] = useState<CaseFilter>("all");
-  const [activeCaseIndex, setActiveCaseIndex] = useState(0);
+  const [showGuide, setShowGuide] = useState(!(initialSave?.guideDismissed ?? false));
+
+  const [deckOrder, setDeckOrder] = useState<string[]>(
+    () => initialSave?.deckOrder ?? shuffleCaseIds(CASES)
+  );
+  const [activeDeckPos, setActiveDeckPos] = useState<number>(initialSave?.activeDeckPos ?? 0);
   const [cameraMode, setCameraMode] = useState<DeskCameraMode>("overview");
 
-  const [results, setResults] = useState<Record<string, CaseResult>>(initial.results);
-  const [visitedMap, setVisitedMap] = useState<Record<string, StationId[]>>(initial.visitedMap);
+  const [results, setResults] = useState<Record<string, CaseResult>>(initialSave?.results ?? {});
+  const [visitedMap, setVisitedMap] = useState<Record<string, StationId[]>>(
+    initialSave?.visitedMap ?? {}
+  );
   const [audioTriggeredMap, setAudioTriggeredMap] = useState<Record<string, boolean>>(
-    initial.audioTriggeredMap
+    initialSave?.audioTriggeredMap ?? {}
   );
   const [safeWhisperMap, setSafeWhisperMap] = useState<Record<string, boolean>>(
-    initial.safeWhisperMap
+    initialSave?.safeWhisperMap ?? {}
   );
   const [earphoneSavedMap, setEarphoneSavedMap] = useState<Record<string, boolean>>(
-    initial.earphoneSavedMap
+    initialSave?.earphoneSavedMap ?? {}
   );
+  const [hasSavedRun, setHasSavedRun] = useState<boolean>(Boolean(initialSave));
+
   const [speakerVolume, setSpeakerVolume] = useState(85);
   const [earphoneOn, setEarphoneOn] = useState(false);
-  const [muted, setMuted] = useState(false);
 
-  // FNAF Night-Shift state & Entrance Boot Sequence
-  const [showBoot, setShowBoot] = useState(true);
-  const [fnafShiftMode, setFnafShiftMode] = useState(true);
+  // FNAF Night-Shift & Horror Intel States
   const [lampOn, setLampOn] = useState(true);
-  const [powerPct, setPowerPct] = useState(100);
+  const [powerPct, setPowerPct] = useState(initialSave?.powerPct ?? 100);
+  const [leftDoorClosed, setLeftDoorClosed] = useState(false);
+  const [rightDoorClosed, setRightDoorClosed] = useState(false);
+  const [leftLightOn, setLeftLightOn] = useState(false);
+  const [rightLightOn, setRightLightOn] = useState(false);
+  const [cctvOpen, setCctvOpen] = useState(false);
+  const [activeCam, setActiveCam] = useState<CctvCameraId>("cam1");
+
+  const [intelStage, setIntelStage] = useState<"none" | "far" | "near" | "door">("none");
+  const [intelSide, setIntelSide] = useState<"left" | "right">("left");
+  const [intelCam, setIntelCam] = useState<CctvCameraId | null>(null);
+  const [intelDoorTimer, setIntelDoorTimer] = useState(0);
+  const [intelHoldBlockedSec, setIntelHoldBlockedSec] = useState(0);
+  const [kidnapReason, setKidnapReason] = useState<string>("");
+
   const [activeThreat, setActiveThreat] = useState<{
     kind: "scam-call" | "prank-bomb";
     title: string;
@@ -120,9 +170,37 @@ export const App: React.FC = () => {
     secondsLeft: number;
   } | null>(null);
 
+  const muted = settings.muted;
+
   useEffect(() => {
     try {
+      localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+    } catch {
+      // ignore storage errors
+    }
+  }, [settings]);
+
+  // Ambient suspense drone while inside Night Shift game
+  useEffect(() => {
+    const active = screen === "game" && !showReport && settings.ambienceEnabled;
+    const danger =
+      intelStage === "door" ? 1 : intelStage === "near" ? 0.72 : activeThreat ? 0.65 : 0.25;
+    setHorrorAmbience(active, muted, danger);
+    return () => {
+      if (screen !== "game") {
+        setHorrorAmbience(false, true);
+      }
+    };
+  }, [screen, showReport, settings.ambienceEnabled, muted, intelStage, activeThreat]);
+
+  // Persist current shuffled run whenever playing
+  useEffect(() => {
+    if (screen !== "game") return;
+    try {
       const payload: SavedState = {
+        deckOrder,
+        activeDeckPos,
+        powerPct,
         results,
         visitedMap,
         audioTriggeredMap,
@@ -131,12 +209,28 @@ export const App: React.FC = () => {
         guideDismissed: !showGuide,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      setHasSavedRun(true);
     } catch {
-      // ignore storage quota errors
+      // ignore quota errors
     }
-  }, [results, visitedMap, audioTriggeredMap, safeWhisperMap, earphoneSavedMap, showGuide]);
+  }, [
+    screen,
+    deckOrder,
+    activeDeckPos,
+    powerPct,
+    results,
+    visitedMap,
+    audioTriggeredMap,
+    safeWhisperMap,
+    earphoneSavedMap,
+    showGuide,
+  ]);
 
-  const activeCase = CASES[activeCaseIndex];
+  const activeCase = useMemo(() => {
+    const id = deckOrder[activeDeckPos];
+    return CASES.find((c) => c.id === id) ?? CASES[0];
+  }, [deckOrder, activeDeckPos]);
+
   const stats = useMemo(() => computeRunStats(CASES, results), [results]);
   const currentResult = results[activeCase.id] ?? null;
   const visitedStations = visitedMap[activeCase.id] ?? [];
@@ -150,17 +244,67 @@ export const App: React.FC = () => {
   );
   const isDualLocked = activeCase.requiredStations.length > 1 && !requiredDone;
 
-  const filteredCases = useMemo(() => {
-    return CASES.map((c, idx) => ({ item: c, index: idx })).filter(({ item }) => {
-      if (caseFilter === "all") return true;
-      if (caseFilter === "dual") return item.requiredStations.length > 1;
-      if (caseFilter === "berita") return Boolean(item.newsLab);
-      if (caseFilter === "link-qris") return item.format === "link" || item.format === "qris";
-      if (caseFilter === "file") return item.format === "apk" || item.format === "pdf";
-      if (caseFilter === "audio") return item.format === "audio-sticker";
-      return item.correctVerdict === "aman";
-    });
-  }, [caseFilter]);
+  const fnafUsageBars =
+    1 +
+    (lampOn ? 1 : 0) +
+    (leftDoorClosed ? 1 : 0) +
+    (rightDoorClosed ? 1 : 0) +
+    (cctvOpen ? 1 : 0) +
+    (leftLightOn || rightLightOn ? 1 : 0);
+
+  const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / CASES.length) * 6));
+  const shiftClockText = shiftHourNum === 0 ? "12:00 AM" : `0${shiftHourNum}:00 AM`;
+  const powerBrownout = settings.horrorMode && powerPct <= 10;
+
+  const resetShiftThreats = () => {
+    setIntelStage("none");
+    setIntelCam(null);
+    setIntelDoorTimer(0);
+    setIntelHoldBlockedSec(0);
+    setActiveThreat(null);
+    setLeftDoorClosed(false);
+    setRightDoorClosed(false);
+    setLeftLightOn(false);
+    setRightLightOn(false);
+    setCctvOpen(false);
+  };
+
+  const handleNewGame = () => {
+    playBootRelay(muted);
+    const shuffled = shuffleCaseIds(CASES);
+    setDeckOrder(shuffled);
+    setActiveDeckPos(0);
+    setResults({});
+    setVisitedMap({});
+    setAudioTriggeredMap({});
+    setSafeWhisperMap({});
+    setEarphoneSavedMap({});
+    setSpeakerVolume(85);
+    setEarphoneOn(false);
+    setLampOn(true);
+    setPowerPct(100);
+    setShowReport(false);
+    setCameraMode("overview");
+    resetShiftThreats();
+    setScreen("boot");
+  };
+
+  const handleContinueGame = () => {
+    playBootRelay(muted);
+    setShowReport(false);
+    setCameraMode("overview");
+    resetShiftThreats();
+    setScreen("boot");
+  };
+
+  const handleClearSave = () => {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch {
+      // ignore
+    }
+    setHasSavedRun(false);
+  };
 
   const moveCameraTo = (mode: DeskCameraMode) => {
     if (mode !== cameraMode) {
@@ -176,25 +320,39 @@ export const App: React.FC = () => {
     }
   };
 
-  const selectCase = (idx: number, autoFocusFirstStation = true) => {
-    setActiveCaseIndex(idx);
-    setSpeakerVolume(85);
-    setEarphoneOn(false);
-    setShowCaseDrawer(false);
-    setShowReport(false);
-    const targetCase = CASES[idx];
-    if (autoFocusFirstStation) {
-      const firstSt = targetCase.requiredStations[0] ?? "hp";
-      playChairSlide(muted);
-      setCameraMode(firstSt);
-      setVisitedMap((prev) => {
-        const list = prev[targetCase.id] ?? [];
-        if (list.includes(firstSt)) return prev;
-        return { ...prev, [targetCase.id]: [...list, firstSt] };
-      });
-    } else {
-      setCameraMode("overview");
-    }
+  const handleToggleLeftDoor = () => {
+    if (powerBrownout && !leftDoorClosed) return;
+    setLeftDoorClosed((v) => {
+      playDoorSlam(muted, !v);
+      return !v;
+    });
+  };
+
+  const handleToggleRightDoor = () => {
+    if (powerBrownout && !rightDoorClosed) return;
+    setRightDoorClosed((v) => {
+      playDoorSlam(muted, !v);
+      return !v;
+    });
+  };
+
+  const handleToggleLeftLight = () => {
+    if (powerBrownout) return;
+    playFlashlightClick(muted);
+    setLeftLightOn((v) => !v);
+    setRightLightOn(false);
+  };
+
+  const handleToggleRightLight = () => {
+    if (powerBrownout) return;
+    playFlashlightClick(muted);
+    setRightLightOn((v) => !v);
+    setLeftLightOn(false);
+  };
+
+  const handleToggleCctv = () => {
+    playCctvBlip(muted);
+    setCctvOpen((v) => !v);
   };
 
   const handleVolumeChange = (val: number) => {
@@ -210,9 +368,18 @@ export const App: React.FC = () => {
   const handleTriggerAudioTrap = () => {
     if (currentAudioTriggered || currentSafeWhispered) return;
     const outcome = evaluateStickerTap(speakerVolume, earphoneOn);
+
     if (outcome.isOverload) {
       setAudioTriggeredMap((prev) => ({ ...prev, [activeCase.id]: true }));
-      playStickerPrankBlast(muted, speakerVolume, activeCase.audioDeck?.stickerArt);
+      playStickerPrankBlast(muted, speakerVolume, "beaver");
+      // Loud 100dB beaver scream can attract Intel faster!
+      if (settings.horrorMode && intelStage === "none") {
+        setIntelStage("near");
+        const side = Math.random() > 0.5 ? "left" : "right";
+        setIntelSide(side);
+        setIntelCam(side === "left" ? "cam1" : "cam2");
+        playIntelFootsteps(muted);
+      }
       if (cameraMode !== "audio") {
         moveCameraTo("audio");
       }
@@ -223,13 +390,20 @@ export const App: React.FC = () => {
       }
       playStickerPrankBlast(
         muted,
-        outcome.reason === "earphone" ? 20 : Math.max(10, speakerVolume),
-        activeCase.audioDeck?.stickerArt
+        outcome.reason === "earphone" ? 18 : Math.max(10, speakerVolume),
+        "beaver"
       );
       if (cameraMode !== "audio") {
         moveCameraTo("audio");
       }
     }
+  };
+
+  const handleDefendThreat = () => {
+    if (!activeThreat) return;
+    playChatPop(muted);
+    setActiveThreat(null);
+    setPowerPct((p) => Math.min(100, p + 4));
   };
 
   const handleStampVerdict = (verdict: VerdictType) => {
@@ -252,69 +426,157 @@ export const App: React.FC = () => {
   };
 
   const handleNextCase = () => {
-    const nextUnfinished = CASES.findIndex((c, idx) => idx > activeCaseIndex && !results[c.id]);
-    if (nextUnfinished !== -1) {
-      selectCase(nextUnfinished, true);
-      return;
-    }
-    const anyUnfinished = CASES.findIndex((c) => !results[c.id]);
-    if (anyUnfinished !== -1) {
-      selectCase(anyUnfinished, true);
+    const nextIdx = deckOrder.findIndex((id, idx) => idx > activeDeckPos && !results[id]);
+    const targetIdx =
+      nextIdx !== -1 ? nextIdx : deckOrder.findIndex((id) => !results[id]);
+
+    if (targetIdx !== -1) {
+      setActiveDeckPos(targetIdx);
+      setSpeakerVolume(85);
+      setEarphoneOn(false);
+      setLeftLightOn(false);
+      setRightLightOn(false);
+      setCctvOpen(false);
+      setActiveThreat(null);
+      const nextCase = CASES.find((c) => c.id === deckOrder[targetIdx]) ?? CASES[0];
+      const firstSt = nextCase.requiredStations[0] ?? "hp";
+      playChairSlide(muted);
+      setCameraMode(firstSt);
+      setVisitedMap((prev) => {
+        const list = prev[nextCase.id] ?? [];
+        if (list.includes(firstSt)) return prev;
+        return { ...prev, [nextCase.id]: [...list, firstSt] };
+      });
       return;
     }
     setShowReport(true);
   };
 
-  const handleRestart = () => {
-    setResults({});
-    setVisitedMap({});
-    setAudioTriggeredMap({});
-    setSafeWhisperMap({});
-    setEarphoneSavedMap({});
-    setSpeakerVolume(85);
-    setEarphoneOn(false);
-    setPowerPct(100);
-    setLampOn(true);
-    setActiveThreat(null);
-    setActiveCaseIndex(0);
-    setCameraMode("overview");
-    setShowReport(false);
-    try {
-      localStorage.removeItem(SAVE_KEY);
-    } catch {
-      // ignore
+  // FNAF Power Drain & Brownout auto-unlock
+  useEffect(() => {
+    if (screen !== "game" || !settings.horrorMode || showReport) return;
+    const timer = window.setInterval(() => {
+      setPowerPct((prev) => {
+        const next = Math.max(0, Number((prev - fnafUsageBars * 0.42).toFixed(1)));
+        if (next <= 10) {
+          setLeftDoorClosed(false);
+          setRightDoorClosed(false);
+          setLeftLightOn(false);
+          setRightLightOn(false);
+          setLampOn(false);
+        }
+        return next;
+      });
+    }, 2200);
+    return () => window.clearInterval(timer);
+  }, [screen, settings.horrorMode, showReport, fnafUsageBars]);
+
+  // Horror Intel Stalker Progression & Kidnapping Check
+  useEffect(() => {
+    if (screen !== "game" || !settings.horrorMode || showReport || currentResult) return;
+
+    if (intelStage === "none") {
+      const delayMs =
+        activeCase.intelRisk === "high"
+          ? 9000
+          : activeCase.intelRisk === "medium"
+            ? 16000
+            : 26000;
+      const t = window.setTimeout(() => {
+        const side: "left" | "right" = Math.random() > 0.5 ? "left" : "right";
+        setIntelSide(side);
+        setIntelStage("far");
+        setIntelCam(Math.random() > 0.5 ? "cam3" : "cam4");
+      }, delayMs);
+      return () => window.clearTimeout(t);
     }
-  };
 
-  const fnafUsageBars =
-    1 + (lampOn ? 1 : 0) + (earphoneOn ? 1 : 0) + (cameraMode !== "overview" ? 1 : 0);
-  const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / CASES.length) * 6));
-  const shiftClockText =
-    shiftHourNum === 0 ? "12:00 AM" : `0${shiftHourNum}:00 AM`;
-  const powerBrownout = fnafShiftMode && powerPct <= 12;
+    if (intelStage === "far") {
+      const t = window.setTimeout(() => {
+        playIntelFootsteps(muted);
+        setIntelStage("near");
+        setIntelCam(intelSide === "left" ? "cam1" : "cam2");
+      }, 6500);
+      return () => window.clearTimeout(t);
+    }
 
-  const handleDefendThreat = () => {
-    if (!activeThreat) return;
-    playChatPop(muted);
-    setActiveThreat(null);
-    setPowerPct((p) => Math.min(100, p + 4));
-  };
+    if (intelStage === "near") {
+      const t = window.setTimeout(() => {
+        playIntelFootsteps(muted);
+        playThreatBeep(muted);
+        setIntelStage("door");
+        setIntelCam(intelSide === "left" ? "cam1" : "cam2");
+        setIntelDoorTimer(12);
+        setIntelHoldBlockedSec(0);
+      }, 6000);
+      return () => window.clearTimeout(t);
+    }
 
+    if (intelStage === "door") {
+      const tick = window.setTimeout(() => {
+        const protectedByDoor =
+          (intelSide === "left" && leftDoorClosed) ||
+          (intelSide === "right" && rightDoorClosed);
+
+        if (protectedByDoor) {
+          if (intelHoldBlockedSec + 1 >= 3) {
+            playDoorSlam(muted, true);
+            setIntelStage("none");
+            setIntelCam(null);
+            setIntelDoorTimer(0);
+            setIntelHoldBlockedSec(0);
+          } else {
+            setIntelHoldBlockedSec((s) => s + 1);
+          }
+          return;
+        }
+
+        if (intelDoorTimer <= 1) {
+          // Stealth escape check: if room lamp is OFF and audio is quiet, slight chance Intel leaves
+          if (!lampOn && speakerVolume <= 20 && Math.random() < 0.45) {
+            setIntelStage("none");
+            setIntelCam(null);
+            setIntelDoorTimer(0);
+            return;
+          }
+          // KIDNAPPED BY INTEL!
+          playIntelJumpscare(muted);
+          setHorrorAmbience(false, true);
+          setKidnapReason(
+            `Oknum Intel menyusup lewat ${intelSide === "left" ? "Pintu Kiri [Q]" : "Pintu Kanan [E]"} yang terbuka saat kamu menangani ${activeCase.caseNumber}!`
+          );
+          setScreen("kidnapped");
+        } else {
+          setIntelDoorTimer((s) => s - 1);
+        }
+      }, 1000);
+      return () => window.clearTimeout(tick);
+    }
+  }, [
+    screen,
+    settings.horrorMode,
+    showReport,
+    currentResult,
+    intelStage,
+    intelSide,
+    intelDoorTimer,
+    intelHoldBlockedSec,
+    leftDoorClosed,
+    rightDoorClosed,
+    lampOn,
+    speakerVolume,
+    activeCase,
+    muted,
+  ]);
+
+  // Active Chat Threat Raid Timer
   useEffect(() => {
-    if (!fnafShiftMode || showBoot || showReport) return;
-    const drainTimer = window.setInterval(() => {
-      setPowerPct((prev) => Math.max(0, Number((prev - fnafUsageBars * 0.45).toFixed(1))));
-    }, 2500);
-    return () => window.clearInterval(drainTimer);
-  }, [fnafShiftMode, fnafUsageBars, showBoot, showReport]);
-
-  useEffect(() => {
-    if (!fnafShiftMode || showBoot || showReport || currentResult) return;
+    if (screen !== "game" || !settings.horrorMode || showReport || currentResult) return;
     if (activeThreat) {
       const tick = window.setTimeout(() => {
         if (activeThreat.secondsLeft <= 1) {
           if (activeThreat.kind === "prank-bomb" && !earphoneOn && speakerVolume > 20) {
-            playStickerPrankBlast(muted, speakerVolume, activeCase.audioDeck?.stickerArt ?? "cat");
+            playStickerPrankBlast(muted, speakerVolume, "beaver");
             setAudioTriggeredMap((prev) => ({ ...prev, [activeCase.id]: true }));
           } else {
             playThreatBeep(muted);
@@ -336,20 +598,34 @@ export const App: React.FC = () => {
       setActiveThreat({
         kind: isPrank ? "prank-bomb" : "scam-call",
         title: isPrank
-          ? `SERANGAN STIKER 100dB (${activeCase.senderName})`
+          ? `SERANGAN STIKER BERANG-BERANG (${activeCase.senderName})`
           : `PANGGILAN SPOOF / PANIK (${activeCase.senderName})`,
         actionLabel: isPrank ? "BUNGKAM STIKER [B]" : "TOLAK & BLOKIR [B]",
         secondsLeft: 14,
       });
-    }, 22000);
+    }, 24000);
 
     return () => window.clearTimeout(spawnTimer);
-  }, [fnafShiftMode, showBoot, showReport, currentResult, activeThreat, activeCase, earphoneOn, speakerVolume, muted]);
+  }, [
+    screen,
+    settings.horrorMode,
+    showReport,
+    currentResult,
+    activeThreat,
+    activeCase,
+    earphoneOn,
+    speakerVolume,
+    muted,
+  ]);
 
+  // Keyboard shortcuts during active gameplay
   useEffect(() => {
-    if (showReport) return;
+    if (screen !== "game" || showReport) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" || e.key === "0") {
+      if (e.key === "Escape") {
+        if (cctvOpen) setCctvOpen(false);
+        else moveCameraTo("overview");
+      } else if (e.key === "0") {
         moveCameraTo("overview");
       } else if (e.key === "1") {
         moveCameraTo("file");
@@ -359,9 +635,20 @@ export const App: React.FC = () => {
         moveCameraTo("link");
       } else if (e.key === "4") {
         moveCameraTo("audio");
+      } else if (e.key === "c" || e.key === "C") {
+        handleToggleCctv();
+      } else if (e.key === "q" || e.key === "Q") {
+        handleToggleLeftDoor();
+      } else if (e.key === "e" || e.key === "E") {
+        handleToggleRightDoor();
+      } else if (e.key === "f" || e.key === "F") {
+        handleToggleLeftLight();
+      } else if (e.key === "g" || e.key === "G") {
+        handleToggleRightLight();
       } else if (e.key === "h" || e.key === "H") {
         setEarphoneOn((prev) => !prev);
       } else if (e.key === "l" || e.key === "L") {
+        playFlashlightClick(muted);
         setLampOn((prev) => !prev);
       } else if ((e.key === "b" || e.key === "B") && activeThreat) {
         handleDefendThreat();
@@ -371,32 +658,137 @@ export const App: React.FC = () => {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  if (screen === "menu") {
+    return (
+      <div className="workspace-app dark-shell">
+        {settings.filmGrain && (
+          <Noise fixed opacity={0.06} fps={0} blendMode="overlay" contrast={0.45} zIndex={1} />
+        )}
+        <MainMenu
+          hasSavedRun={hasSavedRun}
+          savedProgressText={`Selesai ${stats.completedCount}/${CASES.length} · Daya ${Math.round(powerPct)}% · ${shiftClockText}`}
+          settings={settings}
+          onUpdateSettings={setSettings}
+          onNewGame={handleNewGame}
+          onContinue={handleContinueGame}
+          onExit={() => {
+            setHorrorAmbience(false, true);
+            setScreen("exit");
+          }}
+          onClearSave={handleClearSave}
+        />
+      </div>
+    );
+  }
+
+  if (screen === "boot") {
+    return (
+      <div className="workspace-app dark-shell">
+        <BootSequence onComplete={() => setScreen("game")} />
+      </div>
+    );
+  }
+
+  if (screen === "exit") {
+    return (
+      <div className="workspace-app dark-shell">
+        <div className="exit-screen" role="main">
+          <img
+            className="exit-logo"
+            src={`${BASE_URL}logo-tahantipu.svg`}
+            alt="Logo TahanTipu 2027"
+          />
+          <h1>KONEKSI POS JAGA DIPUTUSKAN</h1>
+          <p>
+            Terima kasih telah bertugas di Pos Forensik Siber TahanTipu 2027. Data progres shiftmu
+            tetap aman tersimpan di browser.
+          </p>
+          <button
+            type="button"
+            className="boot-enter-btn"
+            onClick={() => setScreen("menu")}
+          >
+            KEMBALI KE MENU UTAMA ▸
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "kidnapped") {
+    return (
+      <div className="workspace-app dark-shell">
+        <div className="kidnap-jumpscare-screen" role="alertdialog" aria-modal="true">
+          <div className="kidnap-glitch-bg" aria-hidden="true" />
+          <div className="kidnap-card">
+            <span className="kidnap-badge">● CAM 00 // SINKRONISASI TERPUTUS</span>
+            <h1 className="kidnap-title">KAMU DICULIK INTEL!!</h1>
+            <p className="kidnap-reason">{kidnapReason}</p>
+            <div className="kidnap-tips">
+              <strong>PANDUAN BERTAHAN FNAF:</strong>
+              <ul>
+                <li>Pantau <b>CCTV [C]</b> atau nyalakan <b>Senter [F]/[G]</b> saat mendengar langkah kaki.</li>
+                <li>Segera <b>Kunci Pintu Kiri [Q]</b> atau <b>Pintu Kanan [E]</b> bila Intel berdiri di depan pintu!</li>
+                <li>Matikan <b>Lampu [L]</b> dan jaga volume stiker <b>&le; 20%</b> agar tidak mencolok.</li>
+              </ul>
+            </div>
+            <div className="kidnap-actions">
+              <button type="button" className="boot-enter-btn" onClick={handleNewGame}>
+                ULANGI SHIFT ACAK BARU ▸
+              </button>
+              <button
+                type="button"
+                className="settings-back-btn"
+                onClick={() => setScreen("menu")}
+              >
+                KE MENU UTAMA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   const liveTriggeredExtra = currentAudioTriggered && !currentResult ? 35 : 0;
   const liveHargaDiri = Math.max(0, stats.hargaDiri - liveTriggeredExtra);
+  const intelAtDoor = intelStage === "door";
 
   return (
     <div className="workspace-app">
-      {showBoot && (
-        <BootSequence
-          onComplete={() => {
-            playBootRelay(muted);
-            setShowBoot(false);
+      {settings.filmGrain && (
+        <Noise fixed opacity={0.055} fps={0} blendMode="multiply" contrast={0.45} zIndex={1} />
+      )}
+
+      {cctvOpen && (
+        <CctvOverlay
+          activeCam={activeCam}
+          intelCam={intelCam}
+          intelStage={intelStage}
+          leftDoorClosed={leftDoorClosed}
+          rightDoorClosed={rightDoorClosed}
+          onSelectCam={(cam) => {
+            playCctvBlip(muted);
+            setActiveCam(cam);
           }}
+          onToggleLeftDoor={handleToggleLeftDoor}
+          onToggleRightDoor={handleToggleRightDoor}
+          onClose={() => setCctvOpen(false)}
         />
       )}
-      <Noise fixed opacity={0.055} fps={0} blendMode="multiply" contrast={0.45} zIndex={1} />
 
       <header className="hud-header">
         <div className="hud-left">
           <div className="hud-brand-pill">
+            <img
+              className="hud-logo-svg"
+              src={`${BASE_URL}logo-tahantipu.svg`}
+              alt="Logo TahanTipu 2027"
+            />
             <span className="hud-logo">TAHANTIPU 2027</span>
-            <button
-              type="button"
-              className="case-switcher-btn"
-              onClick={() => setShowCaseDrawer((s) => !s)}
-            >
-              {activeCase.caseNumber} / {CASES.length}: {activeCase.title} ▾
-            </button>
+            <span className="case-shuffle-pill" title="Berkas masuk diacak secara otomatis">
+              BERKAS ACAK #{activeDeckPos + 1}/{CASES.length} · {activeCase.senderRole ?? "Umum"}
+            </span>
           </div>
         </div>
 
@@ -461,7 +853,7 @@ export const App: React.FC = () => {
             <span className="hud-stat-lbl">SFX</span>
             <SquishSwitch
               checked={!muted}
-              onChange={(on) => setMuted(!on)}
+              onChange={(on) => setSettings((s) => ({ ...s, muted: !on }))}
               trackColor="#CBD5E1"
               trackOnColor="#1E8E54"
               width={46}
@@ -472,15 +864,11 @@ export const App: React.FC = () => {
           <button
             type="button"
             className="hud-help-btn"
-            onClick={() => {
-              setCameraMode("overview");
-              setShowReport(false);
-              setShowGuide((g) => !g);
-            }}
-            aria-label="Panduan Cara Main"
-            title="Cara Main"
+            onClick={() => setScreen("menu")}
+            aria-label="Menu Utama"
+            title="Menu Utama & Settings"
           >
-            ?
+            ☰
           </button>
           <button
             type="button"
@@ -492,85 +880,18 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {showCaseDrawer && !showReport && (
-        <section className="case-drawer" aria-label={`Daftar ${CASES.length} Berkas Kasus`}>
-          <div className="drawer-top">
-            <div>
-              <h2>ARSIP {CASES.length} BERKAS KASUS MASUK (2027)</h2>
-              <p>
-                Pilih kasus mana saja — kasus berlabel <strong>METODE GANDA</strong> wajib diperiksa di 2 stasiun sebelum distempel!
-              </p>
-            </div>
-            <button type="button" className="drawer-close-btn" onClick={() => setShowCaseDrawer(false)}>
-              TUTUP ✕
-            </button>
-          </div>
-
-          <div className="drawer-filters">
-            {(
-              [
-                ["all", `Semua (${CASES.length})`],
-                ["dual", `Metode Ganda (${CASES.filter((c) => c.requiredStations.length > 1).length})`],
-                ["berita", `Berita AI & Timpaan (${CASES.filter((c) => Boolean(c.newsLab)).length})`],
-                ["file", "PDF & APK"],
-                ["link-qris", "Link & QRIS"],
-                ["audio", "Stiker Suara"],
-                ["aman", "Pesan Aman / Fakta"],
-              ] as [CaseFilter, string][]
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                className={`filter-pill ${caseFilter === id ? "active" : ""}`}
-                onClick={() => setCaseFilter(id)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
-
-          <div className="drawer-grid">
-            {filteredCases.map(({ item, index }) => {
-              const res = results[item.id];
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`drawer-case-card ${index === activeCaseIndex ? "is-current" : ""} ${res ? "is-solved" : ""}`}
-                  onClick={() => selectCase(index, true)}
-                >
-                  <div className="drawer-card-head">
-                    <span className="case-num-pill">{item.caseNumber}</span>
-                    <span className={`risk-tag tag-${item.tagTone}`}>{item.shortTag}</span>
-                  </div>
-                  <strong>{item.title}</strong>
-                  <span className="drawer-stations-row">
-                    Wajib: {item.requiredStations.map((s) => STATION_META[s].num + " " + STATION_META[s].short).join(" + ")}
-                  </span>
-                  {res && (
-                    <span className={res.isCorrect ? "res-ok" : "res-bad"}>
-                      {res.isCorrect ? "✓ Tepat" : "✕ Keliru"}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </section>
-      )}
-
       {showReport ? (
         <main className="report-stage">
           <ReportCard
             stats={stats}
-            onRestart={handleRestart}
+            onRestart={handleNewGame}
             onBackToDesk={() => setShowReport(false)}
           />
         </main>
       ) : (
         <main className={`workspace-stage ${cameraMode === "overview" ? "mode-overview" : "mode-zoomed"}`}>
-          {/* FNAF Night-Shift Telemetry & Controls Strip */}
-          <div className="fnaf-hud-strip" role="region" aria-label="Status Shift Malam FNAF">
+          {/* FNAF Security Control Strip: Doors, Lights, CCTV, Clock & Power */}
+          <div className="fnaf-hud-strip" role="region" aria-label="Panel Kontrol Keamanan FNAF">
             <div className="fnaf-strip-left">
               <div className="fnaf-chip fnaf-clock">
                 <span className="fnaf-lbl">SHIFT</span>
@@ -580,43 +901,87 @@ export const App: React.FC = () => {
                 <span className="fnaf-lbl">DAYA POS</span>
                 <strong>{Math.round(powerPct)}%</strong>
                 <span className="fnaf-usage" aria-label={`Pemakaian daya ${fnafUsageBars} bar`}>
-                  {Array.from({ length: 4 }).map((_, i) => (
+                  {Array.from({ length: 5 }).map((_, i) => (
                     <i key={i} className={i < fnafUsageBars ? "on" : ""} />
                   ))}
                 </span>
               </div>
             </div>
 
-            {activeThreat && (
-              <div className="fnaf-threat-inline" role="alert">
+            {intelAtDoor ? (
+              <div className="fnaf-threat-inline intel-danger" role="alert">
                 <span>
-                  ⚠ <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
+                  👁 <strong>SOSOK INTEL DI {intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!</strong> ({intelDoorTimer}d)
                 </span>
-                <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
-                  {activeThreat.actionLabel}
+                <button
+                  type="button"
+                  className="fnaf-defend-btn"
+                  onClick={intelSide === "left" ? handleToggleLeftDoor : handleToggleRightDoor}
+                >
+                  {(intelSide === "left" && leftDoorClosed) ||
+                  (intelSide === "right" && rightDoorClosed)
+                    ? "PINTU TERKUNCI ✓"
+                    : `KUNCI PINTU ${intelSide === "left" ? "[Q]" : "[E]"}!`}
                 </button>
               </div>
+            ) : (
+              activeThreat && (
+                <div className="fnaf-threat-inline" role="alert">
+                  <span>
+                    ⚠ <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
+                  </span>
+                  <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
+                    {activeThreat.actionLabel}
+                  </button>
+                </div>
+              )
             )}
 
             <div className="fnaf-strip-right">
               <button
                 type="button"
-                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
-                onClick={() => setLampOn((v) => !v)}
-                title="Matikan/nyalakan lampu meja untuk menghemat daya [L]"
+                className={`fnaf-toggle-btn ${leftDoorClosed ? "door-locked" : ""}`}
+                onClick={handleToggleLeftDoor}
               >
-                {lampOn ? "LAMPU: ON [L]" : "LAMPU: OFF [L]"}
+                {leftDoorClosed ? "🔒 KIRI [Q]" : "🔓 KIRI [Q]"}
               </button>
               <button
                 type="button"
-                className={`fnaf-toggle-btn ${fnafShiftMode ? "on" : ""}`}
-                onClick={() => {
-                  setFnafShiftMode((m) => !m);
-                  setActiveThreat(null);
-                }}
-                title="Aktif/Jeda serangan timer FNAF"
+                className={`fnaf-toggle-btn ${leftLightOn ? "on" : ""}`}
+                onClick={handleToggleLeftLight}
               >
-                {fnafShiftMode ? "FNAF: AKTIF" : "MODE SANTAI"}
+                🔦 [F]
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn cctv-btn ${cctvOpen ? "on" : ""}`}
+                onClick={handleToggleCctv}
+              >
+                📺 CCTV [C]
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${rightLightOn ? "on" : ""}`}
+                onClick={handleToggleRightLight}
+              >
+                🔦 [G]
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${rightDoorClosed ? "door-locked" : ""}`}
+                onClick={handleToggleRightDoor}
+              >
+                {rightDoorClosed ? "🔒 KANAN [E]" : "🔓 KANAN [E]"}
+              </button>
+              <button
+                type="button"
+                className={`fnaf-toggle-btn ${lampOn ? "on" : ""}`}
+                onClick={() => {
+                  playFlashlightClick(muted);
+                  setLampOn((v) => !v);
+                }}
+              >
+                {lampOn ? "💡 [L]" : "🌙 [L]"}
               </button>
             </div>
           </div>
@@ -631,26 +996,32 @@ export const App: React.FC = () => {
               speakerVolume={speakerVolume}
               earphoneOn={earphoneOn}
               lampOn={lampOn}
-              threatActive={Boolean(activeThreat)}
+              threatActive={Boolean(activeThreat) || intelAtDoor}
               powerBrownout={powerBrownout}
               shiftClockText={shiftClockText}
+              leftDoorClosed={leftDoorClosed}
+              rightDoorClosed={rightDoorClosed}
+              leftLightOn={leftLightOn}
+              rightLightOn={rightLightOn}
+              intelAtLeftDoor={intelAtDoor && intelSide === "left"}
+              intelAtRightDoor={intelAtDoor && intelSide === "right"}
               onSelectStation={(st) => moveCameraTo(st)}
             />
 
             {cameraMode === "overview" && showGuide && (
-              <div className="onboarding-banner" role="region" aria-label="Panduan Cepat 3 Langkah">
+              <div className="onboarding-banner" role="region" aria-label="Panduan Cepat Shift Malam">
                 <div className="onboarding-steps">
-                  <strong>CARA MAIN KILAT:</strong>
-                  <span>① Klik objek meja bertanda kuning <b>PERIKSA!</b></span>
-                  <span>② Putar kenop <b>Vol &le;20%</b> atau colok <b>Earphone [H]</b> sebelum uji stiker suara</span>
-                  <span>③ Banting stempel keputusanmu!</span>
+                  <strong>PROTOKOL SHIFT 2027:</strong>
+                  <span>① Kasus masuk <b>diacak</b> — klik objek kuning <b>PERIKSA!</b></span>
+                  <span>② Kecilkan <b>Vol &le;20%</b> sebelum tap stiker berang-berang</span>
+                  <span>③ Pantau <b>CCTV [C]</b> &amp; kunci <b>Pintu [Q/E]</b> jika Intel datang!</span>
                 </div>
                 <button
                   type="button"
                   className="onboarding-close"
                   onClick={() => setShowGuide(false)}
                 >
-                  MENGERTI ✓
+                  SIAP BERTUGAS ✓
                 </button>
               </div>
             )}
@@ -658,7 +1029,7 @@ export const App: React.FC = () => {
             {cameraMode === "overview" && (
               <div className="overview-sticker-prop" title="Kelupas stiker di meja kerja!">
                 <StickerPeel
-                  imageSrc={`${import.meta.env?.BASE_URL ?? "/"}stickers/awas-stiker.svg`}
+                  imageSrc={`${BASE_URL}stickers/awas-stiker.svg`}
                   width={136}
                   finish="matte"
                   peelBackHoverPct={28}
@@ -673,8 +1044,11 @@ export const App: React.FC = () => {
             <section className="overview-brief-bar" aria-label="Ringkasan Kasus Aktif">
               <div className="brief-left">
                 <div className="brief-tags">
-                  <span className="case-num-pill">{activeCase.caseNumber}</span>
+                  <span className="case-num-pill">BERKAS ACAK #{activeDeckPos + 1}</span>
                   <span className={`risk-tag tag-${activeCase.tagTone}`}>{activeCase.shortTag}</span>
+                  {activeCase.senderRole && (
+                    <span className="role-chip-pill">ROLE: {activeCase.senderRole}</span>
+                  )}
                   <span className="req-summary">
                     Wajib Periksa:{" "}
                     {activeCase.requiredStations
@@ -696,9 +1070,9 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   className="btn-secondary-desk"
-                  onClick={() => setShowCaseDrawer(true)}
+                  onClick={handleToggleCctv}
                 >
-                  PILIH DARI {CASES.length} KASUS
+                  PANTAU CCTV [C]
                 </button>
               </div>
             </section>
@@ -716,7 +1090,7 @@ export const App: React.FC = () => {
                     ← MUNDUR KE MEJA UTUH [0]
                   </button>
                   <div className="required-pills-bar">
-                    <span>Checklist {activeCase.caseNumber}:</span>
+                    <span>Checklist Berkas #{activeDeckPos + 1}:</span>
                     {activeCase.requiredStations.map((st) => {
                       const done = visitedStations.includes(st);
                       return (
@@ -772,7 +1146,7 @@ export const App: React.FC = () => {
               <aside className="station-verdict-col">
                 <div className="case-brief-mini">
                   <div className="drawer-card-head">
-                    <span className="case-num-pill">{activeCase.caseNumber}</span>
+                    <span className="case-num-pill">BERKAS ACAK #{activeDeckPos + 1}</span>
                     <span className={`risk-tag tag-${activeCase.tagTone}`}>{activeCase.shortTag}</span>
                   </div>
                   <h3>{activeCase.title}</h3>
@@ -858,7 +1232,7 @@ export const App: React.FC = () => {
                     <button type="button" className="next-case-btn" onClick={handleNextCase}>
                       {stats.completedCount === stats.totalCases
                         ? `LIHAT RAPOR ${stats.totalCases} KASUS →`
-                        : "LANJUT KASUS BERIKUTNYA →"}
+                        : "BERKAS ACAK BERIKUTNYA →"}
                     </button>
                   </div>
                 )}
