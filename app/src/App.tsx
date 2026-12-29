@@ -996,10 +996,9 @@ export const App: React.FC = () => {
                     className="zoom-out-btn"
                     onClick={() => moveCameraTo("overview")}
                   >
-                    ← KEMBALI KE KURSI [ESC]
+                    &lt; KEMBALI KE KURSI [ESC]
                   </button>
-                  <div className="required-pills-bar">
-                    <span>Wajib Berkas #{activeDeckPos + 1}:</span>
+                  <div className="required-tabs-row" role="navigation" aria-label="Pindah Perangkat Meja">
                     {(["file", "hp", "link", "audio"] as StationId[]).map((st, idx) => {
                       const isReq = activeCase.requiredStations.includes(st);
                       const done = visitedStations.includes(st);
@@ -1007,16 +1006,17 @@ export const App: React.FC = () => {
                         <button
                           key={st}
                           type="button"
-                          className={`req-chip ${done ? "done" : ""} ${isReq && !done ? "is-req" : ""} ${cameraMode === st ? "current" : ""}`}
+                          className={`tab-link-btn ${cameraMode === st ? "active" : ""} ${isReq && !done ? "is-req" : ""} ${isReq && done ? "done" : ""}`}
                           onClick={() => moveCameraTo(st)}
                         >
-                          {done ? "✓" : isReq ? "●" : ""} [{idx + 1}] {STATION_META[st].short}
+                          [{idx + 1}] {STATION_META[st].short}
+                          {isReq && !done ? " *" : ""}
                         </button>
                       );
                     })}
                     <button
                       type="button"
-                      className="req-chip"
+                      className="tab-link-btn"
                       onClick={handleToggleCctv}
                       title="Pantau CCTV [C]"
                     >
@@ -1063,9 +1063,9 @@ export const App: React.FC = () => {
 
               <aside className="station-verdict-col">
                 <div className="case-brief-mini">
-                  <div className="drawer-card-head">
-                    <span className="case-num-pill">BERKAS ACAK #{activeDeckPos + 1}</span>
-                    <span className={`risk-tag tag-${activeCase.tagTone}`}>{activeCase.shortTag}</span>
+                  <div className="case-meta-line">
+                    <span>BERKAS #{activeDeckPos + 1}</span>
+                    <span>{activeCase.shortTag}</span>
                   </div>
                   <h3>{activeCase.title}</h3>
                   <p>{activeCase.summary}</p>
@@ -1073,8 +1073,8 @@ export const App: React.FC = () => {
 
                 {!currentResult ? (
                   <>
-                    <div className="clues-sticky">
-                      <h4>JEJAK PEMERIKSAAN:</h4>
+                    <div className="clues-note-list">
+                      <h4>CATATAN FORENSIK:</h4>
                       <ul>
                         {activeCase.clues.map((c, idx) => (
                           <li key={idx}>{c}</li>
@@ -1086,7 +1086,7 @@ export const App: React.FC = () => {
                       {isDualLocked ? (
                         <div className="dual-gate-box">
                           <span>
-                            <strong>METODE GANDA TERKUNCI:</strong> Periksa stasiun wajib yang tersisa sebelum membanting stempel:
+                            <strong>PERLU METODE GANDA:</strong> Periksa stasiun bertanda <code>*</code> dulu:
                           </span>
                           <div className="station-jump-row">
                             {missingStations.map((st) => (
@@ -1096,14 +1096,14 @@ export const App: React.FC = () => {
                                 className="jump-btn"
                                 onClick={() => moveCameraTo(st)}
                               >
-                                CEK {STATION_META[st].num} {STATION_META[st].short.toUpperCase()} →
+                                CEK {STATION_META[st].short.toUpperCase()} →
                               </button>
                             ))}
                           </div>
                         </div>
                       ) : (
                         <div className="stamp-status-note">
-                          ✓ Pemeriksaan lengkap! Pilih stempel keputusanmu:
+                          Siap diputuskan — pilih stempel:
                         </div>
                       )}
 

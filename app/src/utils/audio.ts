@@ -1,7 +1,36 @@
-// Safe, offline-ready Web Audio synthesizer for horror ambience, tactile FNAF foley, and loud screaming beaver meme audio.
+// Real YouTube FNAF & screaming beaver MP3 audio engine using Web Audio API gain buses with instant HTMLAudio fallback.
 let sharedCtx: AudioContext | null = null;
+let sfxBus: GainNode | null = null;
+let ambienceBus: GainNode | null = null;
 let lastTickAt = 0;
-let ambientNodes: { osc1: OscillatorNode; osc2: OscillatorNode; gain: GainNode } | null = null;
+
+const BASE_URL =
+  (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.BASE_URL) || "/";
+
+type ClipKey =
+  | "beaver"
+  | "door"
+  | "cam"
+  | "light"
+  | "jumpscare"
+  | "ambience"
+  | "footsteps";
+
+const CLIP_FILES: Record<ClipKey, string> = {
+  beaver: `${BASE_URL}audio/beaver-scream.mp3`,
+  door: `${BASE_URL}audio/fnaf-door.mp3`,
+  cam: `${BASE_URL}audio/fnaf-cam.mp3`,
+  light: `${BASE_URL}audio/fnaf-light.mp3`,
+  jumpscare: `${BASE_URL}audio/fnaf-jumpscare.mp3`,
+  ambience: `${BASE_URL}audio/fnaf-ambience.mp3`,
+  footsteps: `${BASE_URL}audio/fnaf-footsteps.mp3`,
+};
+
+const decodedBuffers = new Map<ClipKey, AudioBuffer>();
+const pendingFetches = new Map<ClipKey, Promise<AudioBuffer | null>>();
+let activeAmbienceSource: AudioBufferSourceNode | null = null;
+let activeAmbienceEl: HTMLAudioElement | null = null;
+let activeBeaverSource: AudioBufferSourceNode | null = null;
 
 function getCtx(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -11,6 +40,13 @@ function getCtx(): AudioContext | null {
   if (!AudioCtx) return null;
   if (!sharedCtx) {
     sharedCtx = new AudioCtx();
+    sfxBus = sharedCtx.createGain();
+    sfxBus.gain.value = 0.9;
+    sfxBus.connect(sharedCtx.destination);
+
+    ambienceBus = sharedCtx.createGain();
+    ambienceBus.gain.value = 0.25;
+    ambienceBus.connect(sharedCtx.destination);
   }
   if (sharedCtx.state === "suspended") {
     void sharedCtx.resume();
@@ -18,73 +54,128 @@ function getCtx(): AudioContext | null {
   return sharedCtx;
 }
 
+async function loadClipBuffer(key: ClipKey): Promise<AudioBuffer | null> {
+  const existing = decodedBuffers.get(key);
+  if (existing) return existing;
+  const inflight = pendingFetches.get(key);
+  if (inflight) return inflight;
+
+  const ctx = getCtx();
+  if (!ctx || typeof fetch === "undefined") return null;
+
+  const task = fetch(CLIP_FILES[key])
+    .then((r) => (r.ok ? r.arrayBuffer() : null))
+    .then((ab) => (ab ? ctx.decodeAudioData(ab) : null))
+    .then((buf) => {
+      if (buf) decodedBuffers.set(key, buf);
+      return buf;
+    })
+    .catch(() => null);
+
+  pendingFetches.set(key, task);
+  return task;
+}
+
+export function preloadGameAudio(): void {
+  if (typeof window === "undefined") return;
+  (Object.keys(CLIP_FILES) as ClipKey[]).forEach((k) => {
+    void loadClipBuffer(k);
+  });
+}
+
+function playSample(
+  key: ClipKey,
+  gainAmount: number,
+  muted: boolean,
+  onSourceCreated?: (src: AudioBufferSourceNode) => void
+): boolean {
+  if (muted) return false;
+  const ctx = getCtx();
+  if (!ctx || !sfxBus) return false;
+
+  const cached = decodedBuffers.get(key);
+  if (cached) {
+    const src = ctx.createBufferSource();
+    src.buffer = cached;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(Math.max(0.02, Math.min(1.5, gainAmount)), ctx.currentTime);
+    src.connect(g);
+    g.connect(sfxBus);
+    src.start(0);
+    onSourceCreated?.(src);
+    return true;
+  }
+
+  // Kick off buffer decode for future calls and play directly via Audio element immediately
+  void loadClipBuffer(key);
+  if (typeof Audio !== "undefined") {
+    try {
+      const el = new Audio(CLIP_FILES[key]);
+      el.volume = Math.max(0.05, Math.min(1, gainAmount));
+      void el.play();
+      return true;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
 export function setHorrorAmbience(active: boolean, muted: boolean, intensity = 0.35): void {
   if (muted || !active) {
-    if (ambientNodes) {
+    if (activeAmbienceSource) {
       try {
-        ambientNodes.gain.gain.setTargetAtTime(0.0001, sharedCtx?.currentTime ?? 0, 0.15);
-        ambientNodes.osc1.stop((sharedCtx?.currentTime ?? 0) + 0.22);
-        ambientNodes.osc2.stop((sharedCtx?.currentTime ?? 0) + 0.22);
+        activeAmbienceSource.stop();
       } catch {
-        // ignore stopped oscillators
+        // ignore stopped source
       }
-      ambientNodes = null;
+      activeAmbienceSource = null;
+    }
+    if (activeAmbienceEl) {
+      activeAmbienceEl.pause();
+      activeAmbienceEl.currentTime = 0;
+      activeAmbienceEl = null;
     }
     return;
   }
 
   const ctx = getCtx();
-  if (!ctx) return;
-  if (ambientNodes) {
-    ambientNodes.gain.gain.setTargetAtTime(0.014 + intensity * 0.022, ctx.currentTime, 0.3);
-    return;
+  const targetVol = 0.14 + Math.min(1, Math.max(0, intensity)) * 0.18;
+
+  if (ctx && ambienceBus) {
+    ambienceBus.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.25);
   }
 
-  const now = ctx.currentTime;
-  const osc1 = ctx.createOscillator();
-  const osc2 = ctx.createOscillator();
-  const filter = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
+  if (activeAmbienceSource || activeAmbienceEl) return;
 
-  osc1.type = "sine";
-  osc1.frequency.setValueAtTime(52, now);
-  osc2.type = "triangle";
-  osc2.frequency.setValueAtTime(78.5, now);
-
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(160, now);
-
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.exponentialRampToValueAtTime(0.014 + intensity * 0.022, now + 0.6);
-
-  osc1.connect(filter);
-  osc2.connect(filter);
-  filter.connect(gain);
-  gain.connect(ctx.destination);
-
-  osc1.start(now);
-  osc2.start(now);
-  ambientNodes = { osc1, osc2, gain };
+  void loadClipBuffer("ambience").then((buf) => {
+    if (!buf || !sharedCtx || !ambienceBus || activeAmbienceSource) return;
+    const src = sharedCtx.createBufferSource();
+    src.buffer = buf;
+    src.loop = true;
+    src.connect(ambienceBus);
+    src.start(0);
+    activeAmbienceSource = src;
+  });
 }
 
 export function playChairSlide(muted: boolean): void {
   if (muted) return;
   const ctx = getCtx();
   if (!ctx) return;
-
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "sine";
   osc.frequency.setValueAtTime(140, now);
-  osc.frequency.exponentialRampToValueAtTime(240, now + 0.08);
-  osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
-  gain.gain.setValueAtTime(0.05, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+  osc.frequency.exponentialRampToValueAtTime(220, now + 0.07);
+  osc.frequency.exponentialRampToValueAtTime(105, now + 0.14);
+  gain.gain.setValueAtTime(0.04, now);
+  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.18);
+  osc.stop(now + 0.16);
 }
 
 export function playDialTick(muted: boolean): void {
@@ -113,17 +204,14 @@ export function playStampThud(muted: boolean): void {
   if (muted) return;
   const ctx = getCtx();
   if (!ctx) return;
-
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "triangle";
   osc.frequency.setValueAtTime(160, now);
   osc.frequency.exponentialRampToValueAtTime(48, now + 0.12);
-
   gain.gain.setValueAtTime(0.24, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
-
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
@@ -134,17 +222,14 @@ export function playXrayScan(muted: boolean): void {
   if (muted) return;
   const ctx = getCtx();
   if (!ctx) return;
-
   const now = ctx.currentTime;
   const osc = ctx.createOscillator();
   const gain = ctx.createGain();
   osc.type = "sine";
   osc.frequency.setValueAtTime(620, now);
   osc.frequency.exponentialRampToValueAtTime(1180, now + 0.09);
-
-  gain.gain.setValueAtTime(0.09, now);
+  gain.gain.setValueAtTime(0.08, now);
   gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
-
   osc.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
@@ -152,7 +237,8 @@ export function playXrayScan(muted: boolean): void {
 }
 
 /**
- * Multi-formant Loud Screaming Beaver / Marmot ("AAAUUUUGHHH!!") audio meme synthesizer.
+ * Plays the real YouTube Screaming Beaver audio clip (https://youtu.be/eEnZNGHQFNI from 0:02 to end),
+ * scaled by speaker volume or muted quietly down to headphone level.
  */
 export function playStickerPrankBlast(
   muted: boolean,
@@ -160,69 +246,24 @@ export function playStickerPrankBlast(
   _art: "cat" | "rooster" | "mic" | "beaver" = "beaver"
 ): void {
   if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-
+  if (activeBeaverSource) {
+    try {
+      activeBeaverSource.stop();
+    } catch {
+      // ignore
+    }
+    activeBeaverSource = null;
+  }
   const scale = Math.max(0.08, Math.min(1, volumePercent / 100));
-  const peakGain = 0.24 * scale;
-  const now = ctx.currentTime;
-
-  // Dual detuned vocal sawtooths shaped by a resonant mouth formant bandpass filter
-  const osc1 = ctx.createOscillator();
-  const osc2 = ctx.createOscillator();
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  const formant = ctx.createBiquadFilter();
-  const gain = ctx.createGain();
-
-  osc1.type = "sawtooth";
-  osc2.type = "sawtooth";
-
-  // Classic marmot/beaver "Aaa-AAAAUUUUGHHH!" pitch arc
-  osc1.frequency.setValueAtTime(340, now);
-  osc1.frequency.exponentialRampToValueAtTime(690, now + 0.12);
-  osc1.frequency.setValueAtTime(685, now + 0.55);
-  osc1.frequency.exponentialRampToValueAtTime(470, now + 0.92);
-
-  osc2.frequency.setValueAtTime(685, now);
-  osc2.frequency.exponentialRampToValueAtTime(1360, now + 0.12);
-  osc2.frequency.exponentialRampToValueAtTime(935, now + 0.92);
-
-  // Rapid throat vibrato
-  lfo.type = "sine";
-  lfo.frequency.setValueAtTime(28, now);
-  lfoGain.gain.setValueAtTime(22, now);
-  lfo.connect(lfoGain);
-  lfoGain.connect(osc1.frequency);
-
-  formant.type = "bandpass";
-  formant.frequency.setValueAtTime(1150, now);
-  formant.frequency.exponentialRampToValueAtTime(1480, now + 0.22);
-  formant.Q.setValueAtTime(2.6, now);
-
-  gain.gain.setValueAtTime(0.001, now);
-  gain.gain.linearRampToValueAtTime(peakGain, now + 0.04);
-  gain.gain.setValueAtTime(peakGain, now + 0.62);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.96);
-
-  osc1.connect(formant);
-  osc2.connect(formant);
-  formant.connect(gain);
-  gain.connect(ctx.destination);
-
-  lfo.start(now);
-  osc1.start(now);
-  osc2.start(now);
-  lfo.stop(now + 0.98);
-  osc1.stop(now + 0.98);
-  osc2.stop(now + 0.98);
+  playSample("beaver", 0.95 * scale, muted, (src) => {
+    activeBeaverSource = src;
+  });
 }
 
 export function playSafeChime(muted: boolean): void {
   if (muted) return;
   const ctx = getCtx();
   if (!ctx) return;
-
   const now = ctx.currentTime;
   [523.25, 659.25].forEach((f, i) => {
     const osc = ctx.createOscillator();
@@ -239,21 +280,9 @@ export function playSafeChime(muted: boolean): void {
 }
 
 export function playBootRelay(muted: boolean): void {
+  preloadGameAudio();
   if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(110, now);
-  osc.frequency.exponentialRampToValueAtTime(520, now + 0.12);
-  gain.gain.setValueAtTime(0.08, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.18);
+  playSample("cam", 0.45, muted);
 }
 
 export function playChatPop(muted: boolean): void {
@@ -292,98 +321,22 @@ export function playThreatBeep(muted: boolean): void {
   osc.stop(now + 0.16);
 }
 
-export function playDoorSlam(muted: boolean, closed: boolean): void {
-  if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "sawtooth";
-  osc.frequency.setValueAtTime(closed ? 145 : 95, now);
-  osc.frequency.exponentialRampToValueAtTime(closed ? 42 : 165, now + 0.16);
-  gain.gain.setValueAtTime(0.18, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.2);
+export function playDoorSlam(muted: boolean, _closed: boolean): void {
+  playSample("door", 0.72, muted);
 }
 
 export function playFlashlightClick(muted: boolean): void {
-  if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "square";
-  osc.frequency.setValueAtTime(1400, now);
-  osc.frequency.exponentialRampToValueAtTime(650, now + 0.025);
-  gain.gain.setValueAtTime(0.05, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.035);
+  playSample("light", 0.55, muted);
 }
 
 export function playCctvBlip(muted: boolean): void {
-  if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = "sine";
-  osc.frequency.setValueAtTime(1250, now);
-  osc.frequency.exponentialRampToValueAtTime(480, now + 0.06);
-  gain.gain.setValueAtTime(0.06, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(now);
-  osc.stop(now + 0.08);
+  playSample("cam", 0.62, muted);
 }
 
 export function playIntelFootsteps(muted: boolean): void {
-  if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-  [0, 0.26, 0.54].forEach((offset, idx) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(74 - idx * 6, now + offset);
-    osc.frequency.exponentialRampToValueAtTime(34, now + offset + 0.09);
-    gain.gain.setValueAtTime(0.14, now + offset);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.11);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now + offset);
-    osc.stop(now + offset + 0.12);
-  });
+  playSample("footsteps", 0.65, muted);
 }
 
 export function playIntelJumpscare(muted: boolean): void {
-  if (muted) return;
-  const ctx = getCtx();
-  if (!ctx) return;
-  const now = ctx.currentTime;
-
-  [118, 177, 295, 580, 890].forEach((freq, i) => {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = i % 2 === 0 ? "sawtooth" : "square";
-    osc.frequency.setValueAtTime(freq, now);
-    osc.frequency.linearRampToValueAtTime(freq * 1.18, now + 0.25);
-    osc.frequency.exponentialRampToValueAtTime(freq * 0.72, now + 0.72);
-    gain.gain.setValueAtTime(0.12, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.78);
-  });
+  playSample("jumpscare", 0.85, muted);
 }
