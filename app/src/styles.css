@@ -1458,6 +1458,11 @@ button:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.mon-decoded span {
+  white-space: normal !important;
+  word-break: break-all !important;
+}
+
 .qris-compare-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
