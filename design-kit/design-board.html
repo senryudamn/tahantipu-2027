@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TahanTipu 2027 — Tactile Forensic Zine Design Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=IBM+Plex+Mono:wght@400;700&family=Permanent+Marker&family=Plus+Jakarta+Sans:wght@400;600;700&family=Space+Grotesk:wght@600;700&family=Special+Elite&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #1B1D20;
+      color: #F4EFE6;
+      font-family: "IBM Plex Mono", monospace;
+      padding: 36px;
+    }
+    header {
+      border-bottom: 2px solid #353941;
+      padding-bottom: 20px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 {
+      font-family: "Archivo Black", sans-serif;
+      margin: 0;
+      font-size: 28px;
+      color: #F3DA64;
+    }
+    h2 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 18px;
+      margin: 36px 0 16px;
+      color: #DFC89E;
+    }
+    .grid-components {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #26292E;
+      border: 2px solid #161616;
+      border-radius: 10px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .card img {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+    .label {
+      font-size: 11px;
+      color: #DFC89E;
+    }
+    .screens {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+      gap: 24px;
+    }
+    .screen-card {
+      background: #26292E;
+      border: 2px solid #161616;
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .screen-card img {
+      width: 100%;
+      height: auto;
+      border-radius: 8px;
+      border: 2px solid #161616;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TAHANTIPU 2027 — SVG DESIGN KIT</h1>
+      <p style="margin:6px 0 0;color:#DFC89E;">Tactile Forensic Zine + Analog VU Meter Harga Diri · Siap Drag-and-Drop ke Affinity / Figma</p>
+    </div>
+    <div style="font-size:12px;color:#9CA3AF;">Folder: design-kit/components/*.svg &amp; design-kit/screens/*.svg</div>
+  </header>
+
+  <h2>1. Komponen Vektor Modular (components/*.svg)</h2>
+  <div class="grid-components">
+    <div class="card"><span class="label">vu-meter-safe.svg</span><img src="./components/vu-meter-safe.svg" alt="VU Meter Safe" /></div>
+    <div class="card"><span class="label">vu-meter-overload.svg</span><img src="./components/vu-meter-overload.svg" alt="VU Meter Overload" /></div>
+    <div class="card"><span class="label">sticker-audio-trap.svg</span><img src="./components/sticker-audio-trap.svg" alt="Sticker Audio Trap" /></div>
+    <div class="card"><span class="label">sticker-keep-silence.svg</span><img src="./components/sticker-keep-silence.svg" alt="Sticker Keep Silence" /></div>
+    <div class="card"><span class="label">xray-loupe.svg</span><img src="./components/xray-loupe.svg" alt="X-Ray Loupe" /></div>
+    <div class="card"><span class="label">stamp-penipu.svg</span><img src="./components/stamp-penipu.svg" alt="Stamp Penipu" /></div>
+    <div class="card"><span class="label">stamp-teman-iseng.svg</span><img src="./components/stamp-teman-iseng.svg" alt="Stamp Teman Iseng" /></div>
+    <div class="card"><span class="label">stamp-aman.svg</span><img src="./components/stamp-aman.svg" alt="Stamp Aman" /></div>
+  </div>
+
+  <h2>2. Mockup 4 Layar In-Game (screens/*.svg)</h2>
+  <div class="screens">
+    <div class="screen-card"><p class="label">01-meja-kasus.svg</p><img src="./screens/01-meja-kasus.svg" alt="Screen 01 Meja Kasus" /></div>
+    <div class="screen-card"><p class="label">02-ruang-inspeksi.svg</p><img src="./screens/02-ruang-inspeksi.svg" alt="Screen 02 Ruang Inspeksi" /></div>
+    <div class="screen-card"><p class="label">03-kena-jebakan-suara.svg</p><img src="./screens/03-kena-jebakan-suara.svg" alt="Screen 03 Kena Jebakan Suara" /></div>
+    <div class="screen-card"><p class="label">04-rapor-2027.svg</p><img src="./screens/04-rapor-2027.svg" alt="Screen 04 Rapor 2027" /></div>
+  </div>
+</body>
+</html>

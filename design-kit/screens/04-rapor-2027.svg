@@ -1,0 +1,63 @@
+<svg width="1280" height="800" viewBox="0 0 1280 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="screen-04-rapor-2027">
+    <rect width="1280" height="800" fill="#1B1D20"/>
+    <!-- Zine Report Card Sheet Centered on Desk -->
+    <g transform="translate(190, 48)">
+      <rect x="10" y="12" width="900" height="704" rx="12" fill="#0E1012" opacity="0.45"/>
+      <rect width="900" height="704" rx="12" fill="#F4EFE6" stroke="#161616" stroke-width="3.5"/>
+      <!-- Top Masking Tape -->
+      <rect x="340" y="-14" width="220" height="34" rx="3" fill="#F3DA64" stroke="#161616" stroke-width="2" transform="rotate(-1 450 3)"/>
+      <text x="450" y="8" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">RAPOR KETAHANAN DIGITAL 2027</text>
+
+      <!-- Header & Grade Stamp -->
+      <text x="56" y="84" font-family="Archivo Black, sans-serif" font-size="36" fill="#161616">SERTIFIKAT TAHAN TIPU</text>
+      <text x="56" y="114" font-family="IBM Plex Mono, monospace" font-size="14" fill="#5C5346">HASIL UJI FORENSIK KOMUNITAS · EDISI TAHUN BARU 2027</text>
+
+      <g transform="translate(650, 44) rotate(5 100 50)">
+        <rect width="200" height="96" rx="8" fill="#FAF7F2" stroke="#1E8E54" stroke-width="4"/>
+        <text x="100" y="48" text-anchor="middle" font-family="Archivo Black, sans-serif" font-size="34" fill="#1E8E54">GRADE A-</text>
+        <text x="100" y="76" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#1E8E54">DETEKTIF TAHAN BANTING</text>
+      </g>
+
+      <!-- Metrics Row -->
+      <g transform="translate(56, 160)">
+        <rect width="248" height="132" rx="8" fill="#DFC89E" stroke="#161616" stroke-width="2.5"/>
+        <text x="20" y="34" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">AKURASI ANTI-SCAM</text>
+        <text x="20" y="88" font-family="Archivo Black, sans-serif" font-size="40" fill="#161616">6 / 6</text>
+        <text x="20" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#1E8E54">Kebal .APK, OTP &amp; Phishing</text>
+      </g>
+
+      <g transform="translate(326, 160)">
+        <rect width="248" height="132" rx="8" fill="#21252B" stroke="#161616" stroke-width="2.5"/>
+        <text x="20" y="34" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#F2B44B">SISA HARGA DIRI (VU)</text>
+        <text x="20" y="88" font-family="Archivo Black, sans-serif" font-size="40" fill="#F2B44B">65%</text>
+        <text x="20" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#F25C19">1x Kepencet Stiker Bersuara!</text>
+      </g>
+
+      <g transform="translate(596, 160)">
+        <rect width="248" height="132" rx="8" fill="#F3DA64" stroke="#161616" stroke-width="2.5"/>
+        <text x="20" y="34" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">GELAR MEME 2027</text>
+        <text x="20" y="76" font-family="Permanent Marker, cursive, sans-serif" font-size="22" fill="#161616">Anti-Pinjol,</text>
+        <text x="20" y="106" font-family="Permanent Marker, cursive, sans-serif" font-size="22" fill="#B92622">Korban Kafe</text>
+      </g>
+
+      <!-- Diagnosis Breakdown -->
+      <rect x="56" y="324" width="788" height="232" rx="8" fill="#FAF7F2" stroke="#161616" stroke-width="2.5"/>
+      <text x="80" y="362" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20" fill="#161616">DIAGNOSIS KEBIASAAN DIGITALMU:</text>
+      <text x="80" y="400" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="13" fill="#1E8E54">[✓] Jago deteksi domain palsu &amp; file .APK kurir bodong</text>
+      <text x="80" y="434" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="13" fill="#1E8E54">[✓] Tidak pernah kasih kode OTP ke siapa pun termasuk "panitia"</text>
+      <text x="80" y="468" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="13" fill="#F25C19">[!] Titik lengah: masih penasaran menekan stiker bersuara dari teman</text>
+      <text x="80" y="516" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Bagikan kartu ini ke grup OC Koding untuk menantang skor temanmu!</text>
+
+      <!-- Bottom Actions -->
+      <g transform="translate(56, 594)">
+        <rect width="380" height="64" rx="8" fill="#1B55F5" stroke="#161616" stroke-width="3"/>
+        <text x="190" y="40" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="17" fill="#FAF7F2">UNDUH KARTU RAPOR (.PNG)</text>
+      </g>
+      <g transform="translate(464, 594)">
+        <rect width="380" height="64" rx="8" fill="#F3DA64" stroke="#161616" stroke-width="3"/>
+        <text x="190" y="40" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="17" fill="#161616">ULANGI UJIAN FORENSIK</text>
+      </g>
+    </g>
+  </g>
+</svg>

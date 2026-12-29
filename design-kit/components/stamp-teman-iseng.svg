@@ -1,0 +1,7 @@
+<svg width="240" height="76" viewBox="0 0 240 76" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="stamp-teman-iseng" transform="rotate(2 120 38)">
+    <rect x="8" y="8" width="224" height="58" rx="6" fill="#F4EFE6" fill-opacity="0.92" stroke="#F25C19" stroke-width="4"/>
+    <rect x="14" y="14" width="212" height="46" rx="3" stroke="#F25C19" stroke-width="1.5" stroke-dasharray="6 3"/>
+    <text x="120" y="45" text-anchor="middle" font-family="Special Elite, Courier Prime, monospace" font-weight="700" font-size="21" letter-spacing="1.5" fill="#F25C19">TEMAN ISENG!</text>
+  </g>
+</svg>

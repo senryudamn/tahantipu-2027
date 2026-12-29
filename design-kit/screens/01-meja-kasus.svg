@@ -1,0 +1,107 @@
+<svg width="1280" height="800" viewBox="0 0 1280 800" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g id="screen-01-meja-kasus">
+    <!-- Desk Walnut Background -->
+    <rect width="1280" height="800" fill="#1B1D20"/>
+    <!-- Subtle Desk Mat -->
+    <rect x="44" y="36" width="1192" height="728" rx="14" fill="#26292E" stroke="#161616" stroke-width="3"/>
+    <!-- Top Zine Header + Mini Hardware Strip -->
+    <g id="top-bar">
+      <rect x="76" y="64" width="470" height="92" rx="6" fill="#F4EFE6" stroke="#161616" stroke-width="3"/>
+      <rect x="86" y="54" width="116" height="24" rx="2" fill="#F3DA64" stroke="#161616" stroke-width="1.5" transform="rotate(-2 86 54)"/>
+      <text x="96" y="70" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">EDISI 2027 · VOL.01</text>
+      <text x="98" y="114" font-family="Archivo Black, sans-serif" font-size="32" fill="#161616">TAHANTIPU 2027</text>
+      <text x="98" y="138" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">MEJA FORENSIK ANTI-SCAM &amp; PRANK DIGITAL INDONESIA</text>
+      <!-- Hardware Status Strip -->
+      <rect x="790" y="64" width="414" height="92" rx="10" fill="#21252B" stroke="#161616" stroke-width="3"/>
+      <rect x="808" y="80" width="184" height="60" rx="6" fill="#F2B44B" stroke="#161616" stroke-width="2"/>
+      <path d="M824 122 A64 64 0 0 1 974 122" stroke="#161616" stroke-width="2"/>
+      <line x1="900" y1="132" x2="862" y2="92" stroke="#161616" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="900" cy="132" r="5" fill="#161616"/>
+      <text x="820" y="96" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="10" fill="#161616">VU HARGA DIRI: 100%</text>
+      <rect x="1008" y="80" width="178" height="28" rx="4" fill="#161616"/>
+      <text x="1018" y="99" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#F2B44B">KASUS SELESAI: 0 / 6</text>
+      <rect x="1008" y="114" width="178" height="26" rx="4" fill="#1E8E54" stroke="#161616" stroke-width="1.5"/>
+      <text x="1024" y="131" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#FAF7F2">SPEAKER: ON (AMAN)</text>
+    </g>
+
+    <!-- Manila Dossier Spread -->
+    <g id="dossier-board">
+      <rect x="76" y="182" width="1128" height="552" rx="10" fill="#DFC89E" stroke="#161616" stroke-width="3"/>
+      <text x="106" y="220" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20" fill="#161616">PILIH BERKAS KASUS MASUK HARI INI:</text>
+      <rect x="978" y="198" width="194" height="32" rx="4" fill="#FAF7F2" stroke="#B92622" stroke-width="2.5" transform="rotate(-2 978 198)"/>
+      <text x="994" y="219" font-family="Special Elite, monospace" font-size="14" fill="#B92622" transform="rotate(-2 978 198)">RAHASIA · 2027</text>
+
+      <!-- Case Card 1 -->
+      <g id="card-01" transform="translate(106, 248)">
+        <rect width="336" height="196" rx="8" fill="#F4EFE6" stroke="#161616" stroke-width="2.5"/>
+        <rect x="16" y="14" width="104" height="24" rx="4" fill="#DFC89E" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="30" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">KASUS #01</text>
+        <text x="16" y="68" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="19" fill="#161616">Kurir Paket COD</text>
+        <text x="16" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Chat nomor baru mengirim lampiran</text>
+        <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">"Foto_Resi_Paket.apk" (1.8 MB).</text>
+        <rect x="16" y="146" width="150" height="28" rx="4" fill="#B92622" stroke="#161616" stroke-width="1.5"/>
+        <text x="28" y="164" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#FAF7F2">ANCAMAN: MALWARE</text>
+      </g>
+
+      <!-- Case Card 2 (Featured Audio Trap) -->
+      <g id="card-02" transform="translate(472, 248)">
+        <rect width="336" height="196" rx="8" fill="#F4EFE6" stroke="#161616" stroke-width="3"/>
+        <rect x="16" y="14" width="104" height="24" rx="4" fill="#F3DA64" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="30" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">KASUS #02</text>
+        <rect x="206" y="12" width="114" height="24" rx="12" fill="#F25C19" stroke="#161616" stroke-width="1.5"/>
+        <text x="218" y="28" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="10" fill="#FAF7F2">MEME PRANK!</text>
+        <text x="16" y="68" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="19" fill="#161616">Stiker Kucing Bersuara</text>
+        <text x="16" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Budi kirim stiker lucu di grup kelas.</text>
+        <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Kamu lagi duduk di kafe sunyi...</text>
+        <rect x="16" y="146" width="186" height="28" rx="4" fill="#F3DA64" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="164" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">BUKA KASUS SEKARANG →</text>
+      </g>
+
+      <!-- Case Card 3 -->
+      <g id="card-03" transform="translate(838, 248)">
+        <rect width="336" height="196" rx="8" fill="#F4EFE6" stroke="#161616" stroke-width="2.5"/>
+        <rect x="16" y="14" width="104" height="24" rx="4" fill="#DFC89E" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="30" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">KASUS #03</text>
+        <text x="16" y="68" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="19" fill="#161616">Admin Lomba Minta OTP</text>
+        <text x="16" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Ngaku panitia hadiah Rp350rb,</text>
+        <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">minta 6 digit OTP untuk verifikasi.</text>
+        <rect x="16" y="146" width="154" height="28" rx="4" fill="#B92622" stroke="#161616" stroke-width="1.5"/>
+        <text x="28" y="164" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#FAF7F2">ANCAMAN: SOCIAL ENG</text>
+      </g>
+
+      <!-- Bottom Row Cards + Sticky Note -->
+      <g id="card-04" transform="translate(106, 472)">
+        <rect width="336" height="196" rx="8" fill="#F4EFE6" stroke="#161616" stroke-width="2.5"/>
+        <rect x="16" y="14" width="104" height="24" rx="4" fill="#DFC89E" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="30" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">KASUS #04</text>
+        <text x="16" y="68" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="19" fill="#161616">Link DANA Kaget 2027</text>
+        <text x="16" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">URL mirip asli: dana-kaget-2027.xyz</text>
+        <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">minta PIN untuk klaim saldo.</text>
+        <rect x="16" y="146" width="144" height="28" rx="4" fill="#1B55F5" stroke="#161616" stroke-width="1.5"/>
+        <text x="28" y="164" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#FAF7F2">CEK DOMAIN X-RAY</text>
+      </g>
+
+      <g id="card-05" transform="translate(472, 472)">
+        <rect width="336" height="196" rx="8" fill="#F4EFE6" stroke="#161616" stroke-width="2.5"/>
+        <rect x="16" y="14" width="104" height="24" rx="4" fill="#DFC89E" stroke="#161616" stroke-width="1.5"/>
+        <text x="26" y="30" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#161616">KASUS #05</text>
+        <text x="16" y="68" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="19" fill="#161616">Stiker Paket Meme VIP</text>
+        <text x="16" y="96" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">Tombol "Install Pack" mengarah ke</text>
+        <text x="16" y="114" font-family="IBM Plex Mono, monospace" font-size="12" fill="#5C5346">file APK penyedot notifikasi SMS.</text>
+        <rect x="16" y="146" width="150" height="28" rx="4" fill="#B92622" stroke="#161616" stroke-width="1.5"/>
+        <text x="28" y="164" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="11" fill="#FAF7F2">ANCAMAN: TROJAN</text>
+      </g>
+
+      <!-- Sticky Note Tip -->
+      <g id="sticky-tip" transform="translate(838, 472) rotate(-1.5 168 98)">
+        <rect x="6" y="6" width="336" height="196" rx="4" fill="#161616" opacity="0.25"/>
+        <rect width="336" height="196" rx="4" fill="#F3DA64" stroke="#161616" stroke-width="2"/>
+        <text x="22" y="42" font-family="Permanent Marker, cursive, sans-serif" font-size="18" fill="#161616">CATATAN DETEKTIF 2027:</text>
+        <text x="22" y="76" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">1. Aktifkan Lensa X-Ray sebelum klik.</text>
+        <text x="22" y="102" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">2. Waspada stiker bersuara teman</text>
+        <text x="22" y="120" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">   iseng — jaga Harga Diri di kafe!</text>
+        <text x="22" y="146" font-family="IBM Plex Mono, monospace" font-weight="700" font-size="12" fill="#161616">3. Bedakan PRANK vs PENIPU!</text>
+      </g>
+    </g>
+  </g>
+</svg>
