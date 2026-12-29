@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { CaseItem, DeskCameraMode, StationId } from "../types";
+import { createIntelCharacter3D } from "../utils/intelModel3d";
 
 interface DeskScene3DProps {
   activeCase: CaseItem;
@@ -25,6 +26,7 @@ interface DeskScene3DProps {
   onToggleRightDoor?: () => void;
   onToggleLeftLight?: () => void;
   onToggleRightLight?: () => void;
+  onPosterHonk?: () => void;
 }
 
 type WorldActionId =
@@ -32,7 +34,8 @@ type WorldActionId =
   | "left-door"
   | "left-light"
   | "right-door"
-  | "right-light";
+  | "right-light"
+  | "poster-honk";
 
 const ACTION_HINTS: Record<WorldActionId, string> = {
   file: "KLIK · LAPTOP BEDAH FILE [1]",
@@ -43,6 +46,7 @@ const ACTION_HINTS: Record<WorldActionId, string> = {
   "left-light": "KLIK · SENTER LORONG KIRI [F]",
   "right-door": "KLIK · KUNCI / BUKA PINTU KANAN [E]",
   "right-light": "KLIK · SENTER LORONG KANAN [G]",
+  "poster-honk": "POS JAGA · BOOP",
 };
 
 const CAMERA_PRESETS: Record<
@@ -59,8 +63,6 @@ const CAMERA_PRESETS: Record<
   link: { pos: [0.58, 1.16, 0.44], target: [0.76, 0.96, -0.24], lampX: 0.76 },
   audio: { pos: [1.04, 1.12, 0.82], target: [1.56, 0.90, 0.18], lampX: 1.56 },
 };
-
-const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 function createWalnutWoodTextures(): { map: THREE.CanvasTexture; bump: THREE.CanvasTexture } {
   const colorCanvas = document.createElement("canvas");
@@ -410,6 +412,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   onToggleRightDoor,
   onToggleLeftLight,
   onToggleRightLight,
+  onPosterHonk,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const cameraModeRef = useRef<DeskCameraMode>(cameraMode);
@@ -443,6 +446,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     onToggleRightDoor,
     onToggleLeftLight,
     onToggleRightLight,
+    onPosterHonk,
   });
   callbacksRef.current = {
     onSelectStation,
@@ -450,6 +454,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     onToggleRightDoor,
     onToggleLeftLight,
     onToggleRightLight,
+    onPosterHonk,
   };
 
   const panBiasRef = useRef(0);
@@ -624,7 +629,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     addBox(scene, 0.68, 0.88, 0.03, darkMetalMat, 0.06, 1.58, -1.39);
     const posterTex = track(createCelebratePosterTexture());
     const posterMat = track(new THREE.MeshStandardMaterial({ map: posterTex, roughness: 0.78 }));
-    addBox(scene, 0.62, 0.82, 0.02, posterMat, 0.06, 1.58, -1.37);
+    const posterMesh = addBox(scene, 0.62, 0.82, 0.02, posterMat, 0.06, 1.58, -1.37);
 
     addBox(scene, 0.50, 0.32, 0.03, darkMetalMat, 1.18, 1.74, -1.39);
     for (let s = 0; s < 5; s++) {
@@ -649,6 +654,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     addBox(scene, 0.065, 0.66, 0.065, darkMetalMat, 1.96, 0.33, -0.36);
 
     const interactiveEntries: Array<{ action: WorldActionId; group: THREE.Object3D }> = [];
+    interactiveEntries.push({ action: "poster-honk", group: posterMesh });
 
     // Diegetic Station Beacon Lights (pulse amber when required & unvisited, steady green when visited)
     const beaconMats: Record<StationId, THREE.MeshStandardMaterial> = {
@@ -868,33 +874,18 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     rightHallLight.position.set(rightWallX + 0.26, 1.45, -0.35);
     scene.add(rightHallLight);
 
-    // 3D Blurred-Face Intel Silhouette outside windows
-    const intelLoader = new THREE.TextureLoader();
-    const intelPhotoTex = track(intelLoader.load(`${BASE_URL}intel/intel-blurred.jpg`));
-    intelPhotoTex.colorSpace = THREE.SRGBColorSpace;
-    const intelCutoutMat = track(
-      new THREE.MeshStandardMaterial({
-        map: intelPhotoTex,
-        roughness: 0.55,
-        metalness: 0.05,
-        side: THREE.DoubleSide,
-      })
-    );
+    // Full Articulated 3D Intel Stalker Figures outside left & right observation windows
+    const leftIntelRig = createIntelCharacter3D();
+    leftIntelRig.root.position.set(leftWallX - 0.42, 0, -0.52);
+    leftIntelRig.root.rotation.y = Math.PI / 2;
+    leftIntelRig.root.visible = false;
+    scene.add(leftIntelRig.root);
 
-    const buildIntelFigure = (xPos: number, zPos: number, rotY: number) => {
-      const grp = new THREE.Group();
-      grp.position.set(xPos, 0.92, zPos);
-      grp.rotation.y = rotY;
-      addBox(grp, 0.54, 0.68, 0.04, leatherMat, 0, 0.42, -0.02, false, false);
-      const photoPlane = new THREE.Mesh(track(new THREE.PlaneGeometry(0.52, 0.64)), intelCutoutMat);
-      photoPlane.position.set(0, 0.42, 0.005);
-      grp.add(photoPlane);
-      grp.visible = false;
-      scene.add(grp);
-      return grp;
-    };
-    const leftIntelGroup = buildIntelFigure(leftWallX - 0.36, -0.52, Math.PI / 2);
-    const rightIntelGroup = buildIntelFigure(rightWallX + 0.36, -0.50, -Math.PI / 2);
+    const rightIntelRig = createIntelCharacter3D();
+    rightIntelRig.root.position.set(rightWallX + 0.42, 0, -0.50);
+    rightIntelRig.root.rotation.y = -Math.PI / 2;
+    rightIntelRig.root.visible = false;
+    scene.add(rightIntelRig.root);
 
     const updateAllScreens = (
       item: CaseItem,
@@ -1015,6 +1006,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
           else if (act === "right-door") callbacksRef.current.onToggleRightDoor?.();
           else if (act === "left-light") callbacksRef.current.onToggleLeftLight?.();
           else if (act === "right-light") callbacksRef.current.onToggleRightLight?.();
+          else if (act === "poster-honk") callbacksRef.current.onPosterHonk?.();
           else callbacksRef.current.onSelectStation(act);
           return;
         }
@@ -1132,8 +1124,14 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       leftHallLight.intensity += ((llOn ? 4.4 : 0) - leftHallLight.intensity) * Math.min(1, smooth * 2.4);
       rightHallLight.intensity += ((rlOn ? 4.4 : 0) - rightHallLight.intensity) * Math.min(1, smooth * 2.4);
 
-      leftIntelGroup.visible = intelLeftRef.current && (llOn || !leftDoorRef.current);
-      rightIntelGroup.visible = intelRightRef.current && (rlOn || !rightDoorRef.current);
+      leftIntelRig.root.visible = intelLeftRef.current && (llOn || !leftDoorRef.current);
+      rightIntelRig.root.visible = intelRightRef.current && (rlOn || !rightDoorRef.current);
+      if (leftIntelRig.root.visible) {
+        leftIntelRig.updatePose(now * 0.001, "door");
+      }
+      if (rightIntelRig.root.visible) {
+        rightIntelRig.updatePose(now * 0.001, "door");
+      }
 
       renderer.render(scene, camera);
     };
@@ -1146,6 +1144,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       renderer.domElement.removeEventListener("pointermove", onPointerMove);
       renderer.domElement.removeEventListener("pointerdown", onPointerDown);
       renderer.domElement.removeEventListener("pointerup", onPointerUp);
+      leftIntelRig.dispose();
+      rightIntelRig.dispose();
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {

@@ -3278,6 +3278,41 @@ button:focus-visible {
   margin-left: 4px;
 }
 
+.fnaf-diff-list {
+  gap: 8px;
+}
+
+.fnaf-diff-heading {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  margin-bottom: 4px;
+}
+
+.fnaf-diff-item {
+  align-items: flex-start;
+}
+
+.fnaf-diff-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.fnaf-diff-desc {
+  font-size: 11px;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.fnaf-diff-back {
+  margin-top: 6px;
+  font-size: 15px;
+  color: #94a3b8;
+}
+
 .fnaf-settings-clean {
   width: 100%;
   max-width: 440px;

@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import type { GameSettings } from "../types";
+import type { DifficultyLevel, GameSettings } from "../types";
+import { DIFFICULTY_PRESETS } from "../utils/engine";
 import GlitchText from "./reactbits/GlitchText";
 
 interface MainMenuProps {
@@ -7,7 +8,7 @@ interface MainMenuProps {
   savedProgressText?: string;
   settings: GameSettings;
   onUpdateSettings: (next: GameSettings) => void;
-  onNewGame: () => void;
+  onNewGame: (difficulty: DifficultyLevel) => void;
   onContinue: () => void;
   onExit: () => void;
   onClearSave: () => void;
@@ -25,7 +26,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   onExit,
   onClearSave,
 }) => {
-  const [showSettings, setShowSettings] = useState(false);
+  const [panel, setPanel] = useState<"main" | "difficulty" | "settings">("main");
 
   return (
     <div className="fnaf-menu-stage" role="main" aria-label="Menu Utama TahanTipu 2027">
@@ -59,9 +60,13 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           </span>
         </h1>
 
-        {!showSettings ? (
+        {panel === "main" && (
           <nav className="fnaf-menu-nav" aria-label="Navigasi Utama">
-            <button type="button" className="fnaf-nav-item primary" onClick={onNewGame}>
+            <button
+              type="button"
+              className="fnaf-nav-item primary"
+              onClick={() => setPanel("difficulty")}
+            >
               <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
               <span>New Game</span>
             </button>
@@ -82,7 +87,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
             <button
               type="button"
               className="fnaf-nav-item"
-              onClick={() => setShowSettings(true)}
+              onClick={() => setPanel("settings")}
             >
               <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
               <span>Settings</span>
@@ -97,14 +102,46 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               <span>Exit</span>
             </button>
           </nav>
-        ) : (
+        )}
+
+        {panel === "difficulty" && (
+          <nav className="fnaf-menu-nav fnaf-diff-list" aria-label="Pilih Tingkat Kesulitan">
+            <div className="fnaf-diff-heading">PILIH TINGKAT KESULITAN SHIFT:</div>
+            {(["magang", "standar", "siaga"] as DifficultyLevel[]).map((lvl) => {
+              const cfg = DIFFICULTY_PRESETS[lvl];
+              return (
+                <button
+                  key={lvl}
+                  type="button"
+                  className={`fnaf-nav-item fnaf-diff-item ${lvl === "siaga" ? "danger" : lvl === "standar" ? "primary" : ""}`}
+                  onClick={() => onNewGame(lvl)}
+                >
+                  <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+                  <div className="fnaf-diff-text">
+                    <span>{cfg.label}</span>
+                    <small className="fnaf-diff-desc">{cfg.tagline}</small>
+                  </div>
+                </button>
+              );
+            })}
+            <button
+              type="button"
+              className="fnaf-nav-item fnaf-diff-back"
+              onClick={() => setPanel("main")}
+            >
+              <span>← Kembali</span>
+            </button>
+          </nav>
+        )}
+
+        {panel === "settings" && (
           <section className="menu-settings-box fnaf-settings-clean" aria-label="Pengaturan Game">
             <div className="menu-settings-head">
               <h2>SETTINGS</h2>
               <button
                 type="button"
                 className="settings-back-btn"
-                onClick={() => setShowSettings(false)}
+                onClick={() => setPanel("main")}
               >
                 ← KEMBALI
               </button>

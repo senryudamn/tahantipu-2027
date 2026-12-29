@@ -8,6 +8,19 @@ export type ScreenRoute = "menu" | "boot" | "game" | "exit" | "kidnapped";
 
 export type CctvCameraId = "cam1" | "cam2" | "cam3" | "cam4";
 
+export type DifficultyLevel = "magang" | "standar" | "siaga";
+
+export interface DifficultyConfig {
+  id: DifficultyLevel;
+  label: string;
+  tagline: string;
+  intelDelayMult: number;
+  doorGraceSec: number;
+  powerDrainPerTick: number;
+  threatSpawnMs: number;
+  threatDurationSec: number;
+}
+
 export interface GameSettings {
   muted: boolean;
   ambienceEnabled: boolean;

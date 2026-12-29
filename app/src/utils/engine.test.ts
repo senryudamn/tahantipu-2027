@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CASES } from "../data/cases";
 import { getChatScriptForCase } from "../data/chatScripts";
 import {
+  DIFFICULTY_PRESETS,
   computeRunStats,
   evaluateStickerTap,
   evaluateVerdict,
@@ -68,10 +69,24 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     const scam = getChatScriptForCase(CASES.find((c) => c.id === "kasus-01")!);
     const prank = getChatScriptForCase(CASES.find((c) => c.id === "kasus-02")!);
     const safe = getChatScriptForCase(CASES.find((c) => c.id === "kasus-14")!);
-
     expect(scam.replyOptions[0].tone).toBe("scam-panic");
     expect(prank.replyOptions[0].tone).toBe("prank-tease");
     expect(safe.replyOptions[0].tone).toBe("verified-calm");
     expect(CASES.every((c) => getChatScriptForCase(c).replyOptions.length >= 2)).toBe(true);
+    expect(scam.replyOptions.length).toBeGreaterThanOrEqual(2);
+    expect(prank.incomingAlert?.kind).toBe("sticker-countdown");
+    expect(safe.incomingAlert?.kind).toBe("verified-notice");
+  });
+
+  it("scales FNAF intel pressure and power drain monotonically across difficulty levels", () => {
+    expect(DIFFICULTY_PRESETS.magang.intelDelayMult).toBeGreaterThan(
+      DIFFICULTY_PRESETS.standar.intelDelayMult
+    );
+    expect(DIFFICULTY_PRESETS.standar.intelDelayMult).toBeGreaterThan(
+      DIFFICULTY_PRESETS.siaga.intelDelayMult
+    );
+    expect(DIFFICULTY_PRESETS.siaga.powerDrainPerTick).toBeGreaterThan(
+      DIFFICULTY_PRESETS.magang.powerDrainPerTick
+    );
   });
 });

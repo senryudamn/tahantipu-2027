@@ -1,4 +1,37 @@
-import type { CaseItem, CaseResult, StationId, VerdictType } from "../types";
+import type { CaseItem, CaseResult, DifficultyConfig, DifficultyLevel, StationId, VerdictType } from "../types";
+
+export const DIFFICULTY_PRESETS: Record<DifficultyLevel, DifficultyConfig> = {
+  magang: {
+    id: "magang",
+    label: "MAGANG",
+    tagline: "Intel lambat · Daya pos hemat · Cocok untuk latihan",
+    intelDelayMult: 1.55,
+    doorGraceSec: 16,
+    powerDrainPerTick: 0.28,
+    threatSpawnMs: 32000,
+    threatDurationSec: 18,
+  },
+  standar: {
+    id: "standar",
+    label: "STANDAR",
+    tagline: "Ritme pos jaga FNAF seimbang · Direkomendasikan",
+    intelDelayMult: 1.0,
+    doorGraceSec: 12,
+    powerDrainPerTick: 0.42,
+    threatSpawnMs: 24000,
+    threatDurationSec: 14,
+  },
+  siaga: {
+    id: "siaga",
+    label: "SIAGA 2027",
+    tagline: "Intel agresif · Daya cepat terkuras · Pengawasan ketat",
+    intelDelayMult: 0.62,
+    doorGraceSec: 7,
+    powerDrainPerTick: 0.66,
+    threatSpawnMs: 15000,
+    threatDurationSec: 10,
+  },
+};
 
 export const INITIAL_HARGA_DIRI = 100;
 export const AUDIO_TRAP_PENALTY = 35;

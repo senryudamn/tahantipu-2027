@@ -4,12 +4,14 @@ import type {
   CaseResult,
   CctvCameraId,
   DeskCameraMode,
+  DifficultyLevel,
   GameSettings,
   ScreenRoute,
   StationId,
   VerdictType,
 } from "./types";
 import {
+  DIFFICULTY_PRESETS,
   computeRunStats,
   evaluateStickerTap,
   evaluateVerdict,
@@ -26,10 +28,13 @@ import {
   playFlashlightClick,
   playIntelFootsteps,
   playIntelJumpscare,
+  playPosterHonk,
+  playPowerDown,
   playSafeChime,
   playStampThud,
   playStickerPrankBlast,
   playThreatBeep,
+  playWindowScare,
   setHorrorAmbience,
 } from "./utils/audio";
 import { MainMenu } from "./components/MainMenu";
@@ -55,6 +60,7 @@ const SETTINGS_KEY = "tahantipu_2027_settings_v1";
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 interface SavedState {
+  difficulty?: DifficultyLevel;
   deckOrder: string[];
   activeDeckPos: number;
   powerPct: number;
@@ -93,6 +99,12 @@ function loadSavedState(): SavedState | null {
     const missing = CASES.map((c) => c.id).filter((id) => !deck.includes(id));
     const mergedDeck = [...deck, ...missing];
     return {
+      difficulty:
+        parsed.difficulty === "magang" ||
+        parsed.difficulty === "standar" ||
+        parsed.difficulty === "siaga"
+          ? parsed.difficulty
+          : "standar",
       deckOrder: mergedDeck.length > 0 ? mergedDeck : shuffleCaseIds(CASES),
       activeDeckPos: Math.min(
         Math.max(0, parsed.activeDeckPos ?? 0),
@@ -122,9 +134,13 @@ export const App: React.FC = () => {
   const initialSave = useMemo(() => loadSavedState(), []);
 
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
+  const [difficulty, setDifficulty] = useState<DifficultyLevel>(
+    initialSave?.difficulty ?? "standar"
+  );
   const [screen, setScreen] = useState<ScreenRoute>("menu");
   const [showReport, setShowReport] = useState(false);
   const [showGuide, setShowGuide] = useState(!(initialSave?.guideDismissed ?? false));
+  const [blackoutSecLeft, setBlackoutSecLeft] = useState<number | null>(null);
 
   const [deckOrder, setDeckOrder] = useState<string[]>(
     () => initialSave?.deckOrder ?? shuffleCaseIds(CASES)
@@ -202,6 +218,7 @@ export const App: React.FC = () => {
     if (screen !== "game") return;
     try {
       const payload: SavedState = {
+        difficulty,
         deckOrder,
         activeDeckPos,
         powerPct,
@@ -219,6 +236,7 @@ export const App: React.FC = () => {
     }
   }, [
     screen,
+    difficulty,
     deckOrder,
     activeDeckPos,
     powerPct,
@@ -256,15 +274,17 @@ export const App: React.FC = () => {
     (cctvOpen ? 1 : 0) +
     (leftLightOn || rightLightOn ? 1 : 0);
 
+  const diffConfig = DIFFICULTY_PRESETS[difficulty];
   const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / CASES.length) * 6));
   const shiftClockText = shiftHourNum === 0 ? "12:00 AM" : `0${shiftHourNum}:00 AM`;
-  const powerBrownout = settings.horrorMode && powerPct <= 10;
+  const powerBrownout = settings.horrorMode && powerPct <= 0;
 
   const resetShiftThreats = () => {
     setIntelStage("none");
     setIntelCam(null);
     setIntelDoorTimer(0);
     setIntelHoldBlockedSec(0);
+    setBlackoutSecLeft(null);
     setActiveThreat(null);
     setLeftDoorClosed(false);
     setRightDoorClosed(false);
@@ -273,8 +293,9 @@ export const App: React.FC = () => {
     setCctvOpen(false);
   };
 
-  const handleNewGame = () => {
+  const handleNewGame = (chosenDiff: DifficultyLevel = difficulty) => {
     playBootRelay(muted);
+    setDifficulty(chosenDiff);
     const shuffled = shuffleCaseIds(CASES);
     setDeckOrder(shuffled);
     setActiveDeckPos(0);
@@ -343,14 +364,26 @@ export const App: React.FC = () => {
   const handleToggleLeftLight = () => {
     if (powerBrownout) return;
     playFlashlightClick(muted);
-    setLeftLightOn((v) => !v);
+    setLeftLightOn((v) => {
+      const next = !v;
+      if (next && intelStage === "door" && intelSide === "left") {
+        playWindowScare(muted);
+      }
+      return next;
+    });
     setRightLightOn(false);
   };
 
   const handleToggleRightLight = () => {
     if (powerBrownout) return;
     playFlashlightClick(muted);
-    setRightLightOn((v) => !v);
+    setRightLightOn((v) => {
+      const next = !v;
+      if (next && intelStage === "door" && intelSide === "right") {
+        playWindowScare(muted);
+      }
+      return next;
+    });
     setLeftLightOn(false);
   };
 
@@ -456,36 +489,59 @@ export const App: React.FC = () => {
     setShowReport(true);
   };
 
-  // FNAF Power Drain & Brownout auto-unlock
+  // FNAF Power Drain & Iconic Total Blackout Outage Sequence at 0%
   useEffect(() => {
     if (screen !== "game" || !settings.horrorMode || showReport) return;
     const timer = window.setInterval(() => {
       setPowerPct((prev) => {
-        const next = Math.max(0, Number((prev - fnafUsageBars * 0.42).toFixed(1)));
-        if (next <= 10) {
+        if (prev <= 0) return 0;
+        const next = Math.max(0, Number((prev - fnafUsageBars * diffConfig.powerDrainPerTick).toFixed(1)));
+        if (next <= 0) {
+          playPowerDown(muted);
           setLeftDoorClosed(false);
           setRightDoorClosed(false);
           setLeftLightOn(false);
           setRightLightOn(false);
           setLampOn(false);
+          setCctvOpen(false);
+          setBlackoutSecLeft(6);
         }
         return next;
       });
     }, 2200);
     return () => window.clearInterval(timer);
-  }, [screen, settings.horrorMode, showReport, fnafUsageBars]);
+  }, [screen, settings.horrorMode, showReport, fnafUsageBars, diffConfig.powerDrainPerTick, muted]);
+
+  // FNAF 0% Total Blackout Countdown -> Jumpscare
+  useEffect(() => {
+    if (screen !== "game" || blackoutSecLeft === null || showReport) return;
+    if (blackoutSecLeft <= 0) {
+      playIntelJumpscare(muted);
+      setHorrorAmbience(false, true);
+      setKidnapReason(
+        `Daya Pos habis total (0%) pada mode ${diffConfig.label} — pintu terbuka otomatis dan Oknum Intel masuk dalam kegelapan!`
+      );
+      setScreen("kidnapped");
+      return;
+    }
+    const t = window.setTimeout(() => {
+      setBlackoutSecLeft((s) => (s === null ? null : s - 1));
+    }, 1000);
+    return () => window.clearTimeout(t);
+  }, [screen, blackoutSecLeft, showReport, diffConfig.label, muted]);
 
   // Horror Intel Stalker Progression & Kidnapping Check
   useEffect(() => {
     if (screen !== "game" || !settings.horrorMode || showReport || currentResult) return;
 
     if (intelStage === "none") {
-      const delayMs =
+      const baseMs =
         activeCase.intelRisk === "high"
           ? 9000
           : activeCase.intelRisk === "medium"
             ? 16000
             : 26000;
+      const delayMs = Math.round(baseMs * diffConfig.intelDelayMult);
       const t = window.setTimeout(() => {
         const side: "left" | "right" = Math.random() > 0.5 ? "left" : "right";
         setIntelSide(side);
@@ -500,7 +556,7 @@ export const App: React.FC = () => {
         playIntelFootsteps(muted);
         setIntelStage("near");
         setIntelCam(intelSide === "left" ? "cam1" : "cam2");
-      }, 6500);
+      }, Math.round(6500 * diffConfig.intelDelayMult));
       return () => window.clearTimeout(t);
     }
 
@@ -510,9 +566,9 @@ export const App: React.FC = () => {
         playThreatBeep(muted);
         setIntelStage("door");
         setIntelCam(intelSide === "left" ? "cam1" : "cam2");
-        setIntelDoorTimer(12);
+        setIntelDoorTimer(diffConfig.doorGraceSec);
         setIntelHoldBlockedSec(0);
-      }, 6000);
+      }, Math.round(6000 * diffConfig.intelDelayMult));
       return () => window.clearTimeout(t);
     }
 
@@ -605,9 +661,9 @@ export const App: React.FC = () => {
           ? `SERANGAN STIKER BERANG-BERANG (${activeCase.senderName})`
           : `PANGGILAN SPOOF / PANIK (${activeCase.senderName})`,
         actionLabel: isPrank ? "BUNGKAM STIKER [B]" : "TOLAK & BLOKIR [B]",
-        secondsLeft: 14,
+        secondsLeft: diffConfig.threatDurationSec,
       });
-    }, 24000);
+    }, diffConfig.threatSpawnMs);
 
     return () => window.clearTimeout(spawnTimer);
   }, [
@@ -670,10 +726,10 @@ export const App: React.FC = () => {
         )}
         <MainMenu
           hasSavedRun={hasSavedRun}
-          savedProgressText={`Selesai ${stats.completedCount}/${CASES.length} · Daya ${Math.round(powerPct)}% · ${shiftClockText}`}
+          savedProgressText={`Selesai ${stats.completedCount}/${CASES.length} · ${diffConfig.label} · ${shiftClockText}`}
           settings={settings}
           onUpdateSettings={setSettings}
-          onNewGame={handleNewGame}
+          onNewGame={(chosen) => handleNewGame(chosen)}
           onContinue={handleContinueGame}
           onExit={() => {
             setHorrorAmbience(false, true);
@@ -688,7 +744,7 @@ export const App: React.FC = () => {
   if (screen === "boot") {
     return (
       <div className="workspace-app dark-shell">
-        <BootSequence onComplete={() => setScreen("game")} />
+        <BootSequence difficulty={difficulty} onComplete={() => setScreen("game")} />
       </div>
     );
   }
@@ -750,8 +806,8 @@ export const App: React.FC = () => {
               </ul>
             </div>
             <div className="kidnap-actions">
-              <button type="button" className="boot-enter-btn" onClick={handleNewGame}>
-                ULANGI SHIFT ACAK BARU ▸
+              <button type="button" className="boot-enter-btn" onClick={() => handleNewGame(difficulty)}>
+                ULANGI SHIFT ({diffConfig.label}) ▸
               </button>
               <button
                 type="button"
@@ -818,7 +874,7 @@ export const App: React.FC = () => {
           <main className="report-stage">
             <ReportCard
               stats={stats}
-              onRestart={handleNewGame}
+              onRestart={() => handleNewGame(difficulty)}
               onBackToDesk={() => setShowReport(false)}
             />
           </main>
@@ -849,6 +905,7 @@ export const App: React.FC = () => {
               onToggleRightDoor={handleToggleRightDoor}
               onToggleLeftLight={handleToggleLeftLight}
               onToggleRightLight={handleToggleRightLight}
+              onPosterHonk={() => playPosterHonk(muted)}
             />
           </div>
 
@@ -891,7 +948,7 @@ export const App: React.FC = () => {
               <div className="fnaf-hud-tr" aria-label="Waktu Shift dan Harga Diri">
                 <div className="fnaf-time-big">{shiftClockText}</div>
                 <div className="fnaf-night-sub">
-                  NIGHT SHIFT 2027 · HARGA DIRI{" "}
+                  MODE {diffConfig.label} · HARGA DIRI{" "}
                   <strong className={liveHargaDiri < 70 ? "txt-bad" : "txt-ok"}>
                     <Counter
                       value={liveHargaDiri}
@@ -924,7 +981,14 @@ export const App: React.FC = () => {
 
           {/* Crisp Single-Line Alert & FNAF Bottom Flip Bar */}
           <div className="fnaf-bottom-center">
-            {intelAtDoor ? (
+            {blackoutSecLeft !== null ? (
+              <div className="fnaf-threat-inline intel-danger" role="alert">
+                <AlertIcon size={15} />
+                <span>
+                  <strong>DAYA HABIS TOTAL (0%)!</strong> Intel mendekat dalam gelap... ({blackoutSecLeft}d)
+                </span>
+              </div>
+            ) : intelAtDoor ? (
               <div className="fnaf-threat-inline intel-danger" role="alert">
                 <EyeIcon size={15} />
                 <span>

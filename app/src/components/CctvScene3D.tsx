@@ -1,14 +1,13 @@
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import type { CctvCameraId } from "../types";
+import { createIntelCharacter3D } from "../utils/intelModel3d";
 
 interface CctvScene3DProps {
   activeCam: CctvCameraId;
   intelSpotted: boolean;
   intelStage: "none" | "far" | "near" | "door";
 }
-
-const BASE_URL = import.meta.env?.BASE_URL ?? "/";
 
 function createNvCheckFloor(): THREE.CanvasTexture {
   const c = document.createElement("canvas");
@@ -184,25 +183,9 @@ export const CctvScene3D: React.FC<CctvScene3DProps> = ({
     makeBox(cam4Group, 0.24, 0.09, 0.18, streetLampMat, -1.08, 2.76, -2.2);
     scene.add(cam4Group);
 
-    // Real Blurred Portrait 3D Intel Entity inside CCTV Rooms
-    const loader = new THREE.TextureLoader();
-    const intelTex = track(loader.load(`${BASE_URL}intel/intel-blurred.jpg`));
-    intelTex.colorSpace = THREE.SRGBColorSpace;
-    const intelMat = track(
-      new THREE.MeshStandardMaterial({
-        map: intelTex,
-        emissive: "#052e16",
-        emissiveIntensity: 0.45,
-        roughness: 0.65,
-      })
-    );
-    const intelGroup = new THREE.Group();
-    makeBox(intelGroup, 0.72, 0.96, 0.06, wallMat, 0, 1.12, -0.04);
-    const facePlane = new THREE.Mesh(track(new THREE.PlaneGeometry(0.68, 0.92)), intelMat);
-    facePlane.position.set(0, 1.12, 0.005);
-    intelGroup.add(facePlane);
-    makeBox(intelGroup, 0.56, 0.64, 0.22, metalMat, 0, 0.34, 0);
-    scene.add(intelGroup);
+    // Full Articulated 3D Intel Entity inside CCTV Rooms
+    const intelRig = createIntelCharacter3D({ nightVision: true });
+    scene.add(intelRig.root);
 
     let rafId = 0;
     let resizeRaf = 0;
@@ -244,12 +227,13 @@ export const CctvScene3D: React.FC<CctvScene3DProps> = ({
         led.visible = Math.sin(t * 5 + idx * 1.7) > -0.35;
       });
 
-      intelGroup.visible = spotted && stage !== "none";
-      if (intelGroup.visible) {
+      intelRig.root.visible = spotted && stage !== "none";
+      if (intelRig.root.visible) {
         const zDepth = stage === "door" ? 0.65 : stage === "near" ? -1.05 : -2.55;
         const xShift = stage === "door" ? 0.06 : stage === "near" ? -0.22 : 0.28;
-        intelGroup.position.set(xShift + Math.sin(t * 1.4) * 0.03, 0, zDepth);
-        intelGroup.rotation.y = Math.sin(t * 0.9) * 0.08;
+        intelRig.root.position.set(xShift + Math.sin(t * 1.4) * 0.03, 0, zDepth);
+        intelRig.root.rotation.y = Math.sin(t * 0.9) * 0.08;
+        intelRig.updatePose(t, stage);
       }
 
       renderer.render(scene, camera);
@@ -260,6 +244,7 @@ export const CctvScene3D: React.FC<CctvScene3DProps> = ({
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(resizeRaf);
       ro.disconnect();
+      intelRig.dispose();
       disposables.forEach((d) => d.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === container) {
