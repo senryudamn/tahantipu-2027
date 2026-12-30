@@ -183,6 +183,26 @@ export function computeRunStats(cases: CaseItem[], results: Record<string, CaseR
   };
 }
 
+export function stepStationLoading(
+  loadingMap: Partial<Record<StationId, number>>,
+  delta = 12
+): {
+  nextMap: Partial<Record<StationId, number>>;
+  completed: StationId[];
+} {
+  const nextMap: Partial<Record<StationId, number>> = {};
+  const completed: StationId[] = [];
+  for (const key of Object.keys(loadingMap) as StationId[]) {
+    const val = (loadingMap[key] ?? 0) + delta;
+    if (val >= 100) {
+      completed.push(key);
+    } else {
+      nextMap[key] = val;
+    }
+  }
+  return { nextMap, completed };
+}
+
 export function shuffleCaseIds(cases: CaseItem[]): string[] {
   const ids = cases.map((c) => c.id);
   for (let i = ids.length - 1; i > 0; i--) {

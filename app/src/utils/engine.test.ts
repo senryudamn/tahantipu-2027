@@ -9,6 +9,7 @@ import {
   evaluateVerdict,
   hasCompletedRequiredStations,
   shuffleCaseIds,
+  stepStationLoading,
 } from "./engine";
 
 describe("TahanTipu 2027 Multi-Station Game Engine", () => {
@@ -18,7 +19,9 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(dualCases.length).toBeGreaterThanOrEqual(12);
     const newsCases = CASES.filter((c) => Boolean(c.newsLab));
     expect(newsCases.length).toBe(6);
-    const govCyberCases = CASES.filter((c) => c.senderRole === "Bumbu Pemerintah" || c.senderRole === "Hacker 2026");
+    const govCyberCases = CASES.filter(
+      (c) => c.senderRole === "Bumbu Pemerintah" || c.senderRole === "Hacker 2026"
+    );
     expect(govCyberCases.length).toBeGreaterThanOrEqual(6);
   });
 
@@ -117,5 +120,15 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(DIFFICULTY_PRESETS.siaga.powerDrainPerTick).toBeGreaterThan(
       DIFFICULTY_PRESETS.magang.powerDrainPerTick
     );
+  });
+
+  it("steps station loading synchronously and reports completed stations at 100%", () => {
+    const step1 = stepStationLoading({ link: 80, hp: 90 }, 12);
+    expect(step1.nextMap).toEqual({ link: 92 });
+    expect(step1.completed).toEqual(["hp"]);
+
+    const step2 = stepStationLoading(step1.nextMap, 12);
+    expect(step2.nextMap).toEqual({});
+    expect(step2.completed).toEqual(["link"]);
   });
 });

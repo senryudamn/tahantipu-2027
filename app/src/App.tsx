@@ -18,6 +18,7 @@ import {
   evaluateVerdict,
   hasCompletedRequiredStations,
   shuffleCaseIds,
+  stepStationLoading,
 } from "./utils/engine";
 import { loadCustomCases, saveCustomCases } from "./utils/customCases";
 import {
@@ -512,31 +513,20 @@ export const App: React.FC = () => {
     setShowReport(true);
   };
 
-  // Drive Station Loading Bars (cancels immediately on blackout!)
+  // Drive Station Loading Bars (pure deterministic step; cancels immediately on blackout!)
   useEffect(() => {
     if (blackoutActive || screen !== "game" || showReport) return;
     const loadingKeys = Object.keys(stationLoadingMap) as StationId[];
     if (loadingKeys.length === 0) return;
 
     const tick = window.setTimeout(() => {
-      const finished: StationId[] = [];
-      setStationLoadingMap((prev) => {
-        const next: Partial<Record<StationId, number>> = {};
-        for (const k of Object.keys(prev) as StationId[]) {
-          const val = (prev[k] ?? 0) + 12;
-          if (val >= 100) {
-            finished.push(k);
-          } else {
-            next[k] = val;
-          }
-        }
-        return next;
-      });
-      if (finished.length > 0) {
+      const { nextMap, completed } = stepStationLoading(stationLoadingMap, 12);
+      setStationLoadingMap(nextMap);
+      if (completed.length > 0) {
         playScanComplete(muted);
         setVisitedMap((prev) => {
           const curr = prev[activeCase.id] ?? [];
-          const merged = Array.from(new Set([...curr, ...finished]));
+          const merged = Array.from(new Set([...curr, ...completed]));
           return { ...prev, [activeCase.id]: merged };
         });
       }
@@ -550,15 +540,17 @@ export const App: React.FC = () => {
     const timer = window.setInterval(() => {
       setPowerPct((prev) => {
         if (prev <= 0) return 0;
-        const next = Math.max(0, Number((prev - fnafUsageBars * diffConfig.powerDrainPerTick).toFixed(1)));
-        if (next <= 0) {
-          triggerBlackout();
-        }
-        return next;
+        return Math.max(0, Number((prev - fnafUsageBars * diffConfig.powerDrainPerTick).toFixed(1)));
       });
     }, 2200);
     return () => window.clearInterval(timer);
-  }, [screen, settings.horrorMode, showReport, blackoutActive, fnafUsageBars, diffConfig.powerDrainPerTick, triggerBlackout]);
+  }, [screen, settings.horrorMode, showReport, blackoutActive, fnafUsageBars, diffConfig.powerDrainPerTick]);
+
+  useEffect(() => {
+    if (screen === "game" && settings.horrorMode && !showReport && !blackoutActive && powerPct <= 0) {
+      triggerBlackout();
+    }
+  }, [screen, settings.horrorMode, showReport, blackoutActive, powerPct, triggerBlackout]);
 
   // Periodic MCB Grid Surge Trip ("Jeglek") when heavy electrical usage or grid spike occurs
   useEffect(() => {
