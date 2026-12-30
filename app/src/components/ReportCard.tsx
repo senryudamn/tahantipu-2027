@@ -41,7 +41,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
     ctx.fillText("SERTIFIKAT TAHAN TIPU", 72, 118);
     ctx.font = "15px monospace";
     ctx.fillStyle = "#5C5346";
-    ctx.fillText("TahanTipu 2027 · Lab Forensik 15 Kasus · OC Koding", 72, 146);
+    ctx.fillText("TahanTipu 2027 · Arsip Lab Forensik Shift Malam · OC Koding", 72, 146);
 
     ctx.save();
     ctx.translate(770, 112);
@@ -60,9 +60,9 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
     ctx.restore();
 
     const boxes = [
-      { x: 72, bg: "#DFC89E", fg: "#161616", title: "AKURASI ANTI-SCAM", val: `${stats.correctCount} / ${stats.totalCases}` },
+      { x: 72, bg: "#DFC89E", fg: "#161616", title: "AKURASI ANTI-SCAM", val: `${stats.correctCount} TEPAT` },
       { x: 356, bg: "#21252B", fg: "#F2B44B", title: "SISA HARGA DIRI (VU)", val: `${stats.hargaDiri}%` },
-      { x: 640, bg: "#2D74DA", fg: "#FAF7F2", title: "METODE GANDA", val: `${stats.dualMethodCompleteCount} / ${stats.dualMethodTotalCount}` },
+      { x: 640, bg: "#2D74DA", fg: "#FAF7F2", title: "METODE GANDA", val: `${stats.dualMethodCompleteCount} TUNTAS` },
     ];
     for (const b of boxes) {
       ctx.fillStyle = b.bg;
@@ -100,7 +100,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
   };
 
   const handleCopyChallenge = () => {
-    const shareText = `Skor Lab Forensik TahanTipu 2027-ku: GRADE ${stats.grade} ("${stats.memeTitle}") | ${stats.correctCount}/${stats.totalCases} Kasus | Metode Ganda ${stats.dualMethodCompleteCount}/${stats.dualMethodTotalCount} | Harga Diri ${stats.hargaDiri}%. Berani uji telitimu?`;
+    const shareText = `Skor Lab Forensik TahanTipu 2027-ku: GRADE ${stats.grade} ("${stats.memeTitle}") | ${stats.correctCount} Berkas Tepat | Integritas ${stats.integrity}% | Harga Diri ${stats.hargaDiri}%. Berani uji telitimu?`;
     if (navigator.clipboard?.writeText) {
       void navigator.clipboard.writeText(shareText);
     }
@@ -117,7 +117,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
         <div>
           <h2 className="report-title">LAPORAN AKHIR SHIFT FORENSIK</h2>
           <p className="report-sub">
-            Audit {stats.totalCases} Berkas Multi-Stasiun (APK, PDF, Link, QRIS, Audio, Berita AI &amp; Timpaan)
+            Audit Berkas Multi-Stasiun (APK, PDF, Link, QRIS, Audio, Berita AI &amp; Timpaan)
           </p>
         </div>
 
@@ -142,11 +142,11 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
 
       <div className="report-metrics">
         <div className="metric-box">
-          <span className="metric-lbl">AKURASI ANTI-SCAM</span>
+          <span className="metric-lbl">BERKAS TERSELESAIKAN</span>
           <strong className="metric-val">
-            {stats.correctCount} / {stats.totalCases}
+            {stats.correctCount} TEPAT
           </strong>
-          <span className="metric-note">Integritas Keamanan: {stats.integrity}%</span>
+          <span className="metric-note">Integritas Keamanan: {stats.integrity}% · Diperiksa: {stats.completedCount}</span>
         </div>
 
         <div className="metric-box">
@@ -162,7 +162,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
         <div className="metric-box">
           <span className="metric-lbl">METODE GANDA TUNTAS</span>
           <strong className="metric-val">
-            {stats.dualMethodCompleteCount} / {stats.dualMethodTotalCount}
+            {stats.dualMethodCompleteCount} TUNTAS
           </strong>
           <span className="metric-note">Predikat: {stats.memeTitle}</span>
         </div>

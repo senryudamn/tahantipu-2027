@@ -6,13 +6,17 @@ import { playChatPop } from "../../utils/audio";
 interface StationPhoneProps {
   item: CaseItem;
   muted: boolean;
+  isProcessed: boolean;
+  loadingPct?: number;
+  blackoutActive: boolean;
   stampedVerdict: VerdictType | null;
   audioTriggered: boolean;
   safeWhispered: boolean;
   earphoneSaved: boolean;
+  onStartProcess: () => void;
+  onFlipBreaker?: () => void;
   onTriggerAudioTrap: () => void;
   onJumpStation: (station: StationId) => void;
-  onDefendAlert?: () => void;
 }
 
 const BASE_URL = import.meta.env?.BASE_URL ?? "/";
@@ -36,13 +40,17 @@ const MutedBadgeIcon: React.FC = () => (
 export const StationPhone: React.FC<StationPhoneProps> = ({
   item,
   muted,
+  isProcessed,
+  loadingPct,
+  blackoutActive,
   stampedVerdict,
   audioTriggered,
   safeWhispered,
   earphoneSaved,
+  onStartProcess,
+  onFlipBreaker,
   onTriggerAudioTrap,
   onJumpStation,
-  onDefendAlert,
 }) => {
   const deck = item.audioDeck;
   const news = item.newsLab;
@@ -51,12 +59,10 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
     ? deck.stickerImage ?? FALLBACK_STICKER_BY_ART[deck.stickerArt]
     : undefined;
 
-  const [alertDismissed, setAlertDismissed] = useState(false);
   const [selectedReplyId, setSelectedReplyId] = useState<string | null>(null);
   const [isTyping, setIsTyping] = useState(false);
 
   useEffect(() => {
-    setAlertDismissed(false);
     setSelectedReplyId(null);
     setIsTyping(false);
   }, [item.id]);
@@ -66,7 +72,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
     : null;
 
   const handleSelectReply = (replyId: string) => {
-    if (isTyping || selectedReplyId === replyId) return;
+    if (blackoutActive || isTyping || selectedReplyId === replyId) return;
     playChatPop(muted);
     setSelectedReplyId(replyId);
     setIsTyping(true);
@@ -74,12 +80,6 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
       setIsTyping(false);
       playChatPop(muted);
     }, 320);
-  };
-
-  const handleResolveAlert = () => {
-    playChatPop(muted);
-    setAlertDismissed(true);
-    onDefendAlert?.();
   };
 
   return (
@@ -99,53 +99,63 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
 
         {/* Live Dark WhatsApp Screen Inside Bezel */}
         <div className="hw-phone-screen">
-          <div className={`wa-header ${audioTriggered ? "wa-header-alert" : ""}`}>
-            <div className="wa-avatar" aria-hidden="true">
-              {item.senderName.slice(0, 2).toUpperCase()}
+          {blackoutActive ? (
+            <div className="station-blackout-screen phone-blackout" role="alert">
+              <div className="blackout-code">HP OFFLINE // DAYA MATI</div>
+              <strong>Listrik Pos Padam (Jeglek)</strong>
+              <p>Router &amp; pengisi daya HP terputus. Seluruh proses loading HP ter-reset.</p>
+              {onFlipBreaker && (
+                <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
+                  NAIKKAN JEGLEKAN LISTRIK [J]
+                </button>
+              )}
             </div>
-            <div className="wa-meta">
-              <div className="wa-title">{item.chatAppHeader}</div>
-              <div className="wa-sub">
-                {isTyping ? "sedang mengetik..." : `${item.senderName} · ${item.senderBadge}`}
-              </div>
-            </div>
-            <span className="wa-context-pill">{item.timestamp}</span>
-          </div>
-
-          <div className="wa-body">
-            <div className="wa-day-chip">KONTEKS: {item.roomContext}</div>
-
-            {/* Distinct Incoming Alert Banner (Scam Call / Urgency OTP / Prank Countdown / Verified) */}
-            {chatScript.incomingAlert && (
-              <div className={`wa-alert-banner kind-${chatScript.incomingAlert.kind}`}>
-                <div>
-                  <strong>{chatScript.incomingAlert.title}</strong>
-                  <span>
-                    {alertDismissed
-                      ? chatScript.incomingAlert.resolvedNote
-                      : chatScript.incomingAlert.subtitle}
-                  </span>
+          ) : (
+            <>
+              <div className={`wa-header ${audioTriggered ? "wa-header-alert" : ""}`}>
+                <div className="wa-avatar" aria-hidden="true">
+                  {item.senderName.slice(0, 2).toUpperCase()}
                 </div>
-                {!alertDismissed && (
-                  <button
-                    type="button"
-                    className="wa-alert-btn"
-                    onClick={handleResolveAlert}
-                  >
-                    {chatScript.incomingAlert.actionLabel}
-                  </button>
-                )}
+                <div className="wa-meta">
+                  <div className="wa-title">{item.chatAppHeader}</div>
+                  <div className="wa-sub">
+                    {isTyping ? "sedang mengetik..." : `${item.senderName} · ${item.senderBadge}`}
+                  </div>
+                </div>
+                <span className="wa-context-pill">{item.timestamp}</span>
               </div>
-            )}
 
-            <div className="wa-bubble">
-              <div className="wa-sender-row">
-                <span className="wa-sender-name">{item.senderName}</span>
-                <span className="wa-sender-badge">{item.senderBadge}</span>
-              </div>
-              <p className="wa-text">{item.messageText}</p>
-              <span className="wa-msg-time">{item.timestamp}</span>
-            </div>
+              <div className="wa-body">
+                <div className="wa-day-chip">KONTEKS: {item.roomContext}</div>
+
+                <div className="wa-bubble">
+                  <div className="wa-sender-row">
+                    <span className="wa-sender-name">{item.senderName}</span>
+                    <span className="wa-sender-badge">{item.senderBadge}</span>
+                  </div>
+                  <p className="wa-text">{item.messageText}</p>
+                  <span className="wa-msg-time">{item.timestamp}</span>
+                </div>
+
+                {!isProcessed && (
+                  <div className="station-process-gate phone-gate">
+                    {loadingPct !== undefined ? (
+                      <div className="forensic-loading-box" role="progressbar" aria-valuenow={loadingPct} aria-valuemin={0} aria-valuemax={100}>
+                        <div className="forensic-loading-meta">
+                          <span>MEMERIKSA IDENTITAS PENGIRIM &amp; LAMPIRAN...</span>
+                          <strong>{loadingPct}%</strong>
+                        </div>
+                        <div className="forensic-loading-track">
+                          <div className="forensic-loading-fill" style={{ width: `${loadingPct}%` }} />
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" className="station-process-btn" onClick={onStartProcess}>
+                        PROSES VERIFIKASI KONTAK &amp; CHAT
+                      </button>
+                    )}
+                  </div>
+                )}
 
             {/* Authentic WhatsApp Square Meme Sticker Tile with top-right muted badge */}
             {deck && stickerSrc && !audioTriggered && !safeWhispered && (
@@ -263,22 +273,23 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
               </>
             )}
 
-            {/* Interactive Quick Reply Prompts */}
-            <div className="wa-quick-replies">
-              <span className="wa-quick-lbl">TES BALAS CHAT (PANCING REAKSI PENGIRIM):</span>
-              <div className="wa-quick-grid">
-                {chatScript.replyOptions.map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    className={`wa-reply-chip ${selectedReplyId === opt.id ? "active" : ""}`}
-                    onClick={() => handleSelectReply(opt.id)}
-                  >
-                    “{opt.playerText}”
-                  </button>
-                ))}
+            {isProcessed && (
+              <div className="wa-quick-replies">
+                <span className="wa-quick-lbl">TES BALAS CHAT (PANCING REAKSI PENGIRIM):</span>
+                <div className="wa-quick-grid">
+                  {chatScript.replyOptions.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      className={`wa-reply-chip ${selectedReplyId === opt.id ? "active" : ""}`}
+                      onClick={() => handleSelectReply(opt.id)}
+                    >
+                      “{opt.playerText}”
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="station-jump-row">
               {(item.fileLab || news) && (
@@ -316,7 +327,9 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
                       : "AMAN / LANJUT")}
               </div>
             )}
-          </div>
+              </div>
+            </>
+          )}
         </div>
 
         {/* Bottom Home Gesture Bar */}

@@ -5,10 +5,23 @@ import DecryptedText from "../reactbits/DecryptedText";
 
 interface StationLinkQrisProps {
   item: CaseItem;
+  isProcessed: boolean;
+  loadingPct?: number;
+  blackoutActive: boolean;
+  onStartProcess: () => void;
+  onFlipBreaker?: () => void;
   onJumpStation: (station: StationId) => void;
 }
 
-export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpStation }) => {
+export const StationLinkQris: React.FC<StationLinkQrisProps> = ({
+  item,
+  isProcessed,
+  loadingPct,
+  blackoutActive,
+  onStartProcess,
+  onFlipBreaker,
+  onJumpStation,
+}) => {
   const monitorRef = useRef<HTMLDivElement>(null);
   const info = item.linkQris;
   const news = item.newsLab;
@@ -21,7 +34,18 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
   return (
     <div className="hw-monitor-assembly">
       <div className="hw-monitor-bezel">
-        {!info ? (
+        {blackoutActive ? (
+          <div className="xray-monitor-screen station-blackout-screen" role="alert">
+            <div className="blackout-code">MONITOR NO SIGNAL // POWER CUT</div>
+            <strong>Aliran Listrik Pos Padam (Jeglek)</strong>
+            <p>Monitor X-Ray Sandbox mati total &amp; proses pelacakan link ter-reset.</p>
+            {onFlipBreaker && (
+              <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
+                NAIKKAN JEGLEKAN LISTRIK [J]
+              </button>
+            )}
+          </div>
+        ) : !info ? (
           <div className="xray-monitor-screen xray-standby">
             <div className="monitor-top-bar">
               <span>③ MONITOR X-RAY SANDBOX · STANDBY</span>
@@ -70,82 +94,104 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
               <code className="mon-url">{info.displayUrl}</code>
             </div>
 
-            <div className="monitor-url-row highlight">
-              <span className="mon-lbl">
-                {news ? "HASIL PENCARIAN SUMBER & CEK FAKTA:" : "TUJUAN / HASIL DEKODE ASLI:"}
-              </span>
-              <div className="mon-decoded">
-                <DecryptedText
-                  key={`${item.id}-url`}
-                  text={info.realDestination}
-                  animateOn="view"
-                  effect="scramble"
-                  sequential
-                  speed={22}
-                  scrambleColor="#F3DA64"
-                />
-              </div>
-            </div>
-
-            {news && (
-              <div className="news-archive-check-box">
-                <div className="news-archive-head">
-                  <span className="mon-lbl">VERIFIKASI ARSIP REDAKSI ({news.crossCheckPortal})</span>
-                  {!archiveChecked && (
-                    <button
-                      type="button"
-                      className="archive-check-btn"
-                      onClick={() => setArchiveChecked(true)}
-                    >
-                      UJI INDEKS BERITA RESMI ▸
-                    </button>
-                  )}
-                </div>
-                {archiveChecked ? (
-                  <div className="news-archive-result">
-                    <p>{news.crossCheckResult}</p>
-                    <a
-                      className="archive-source-link"
-                      href={news.verifiedReferenceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      BUKA HALAMAN RUJUKAN ASLI ↗
-                    </a>
+            {!isProcessed ? (
+              <div className="station-process-gate">
+                {loadingPct !== undefined ? (
+                  <div className="forensic-loading-box" role="progressbar" aria-valuenow={loadingPct} aria-valuemin={0} aria-valuemax={100}>
+                    <div className="forensic-loading-meta">
+                      <span>MENDEKODE REDIRECT, SSL, QRIS &amp; ARSIP...</span>
+                      <strong>{loadingPct}%</strong>
+                    </div>
+                    <div className="forensic-loading-track">
+                      <div className="forensic-loading-fill" style={{ width: `${loadingPct}%` }} />
+                    </div>
                   </div>
                 ) : (
-                  <p className="news-archive-hint">
-                    Klik tombol di atas untuk mencocokkan judul berita dengan indeks portal resmi &amp; CekFakta.
-                  </p>
+                  <button type="button" className="station-process-btn" onClick={onStartProcess}>
+                    {news ? "JALANKAN CEK ARSIP & DOMAIN RESMI" : "JALANKAN X-RAY URL & DECODE QRIS"}
+                  </button>
                 )}
               </div>
-            )}
-
-            {info.qrisMerchantShown && (
-              <div className="qris-compare-grid">
-                <div className="qris-box">
-                  <span className="mon-lbl">NAMA DI STIKER PAPAN:</span>
-                  <strong>{info.qrisMerchantShown}</strong>
-                </div>
-                <div className="qris-box real">
-                  <span className="mon-lbl">MERCHANT ASLI DI QR:</span>
-                  <strong>{info.qrisMerchantReal}</strong>
-                </div>
-              </div>
-            )}
-
-            <div className="monitor-ssl">
-              <span className="mon-lbl">AUDIT KEAMANAN &amp; JEJAK:</span>
-              <p>{info.sslStatus}</p>
-              <div className="hop-chain">
-                {info.redirectHops.map((hop, i) => (
-                  <span key={i} className="hop-pill">
-                    {i > 0 ? "→ " : ""}
-                    {hop}
+            ) : (
+              <>
+                <div className="monitor-url-row highlight">
+                  <span className="mon-lbl">
+                    {news ? "HASIL PENCARIAN SUMBER & CEK FAKTA:" : "TUJUAN / HASIL DEKODE ASLI:"}
                   </span>
-                ))}
-              </div>
-            </div>
+                  <div className="mon-decoded">
+                    <DecryptedText
+                      key={`${item.id}-url`}
+                      text={info.realDestination}
+                      animateOn="view"
+                      effect="scramble"
+                      sequential
+                      speed={22}
+                      scrambleColor="#F3DA64"
+                    />
+                  </div>
+                </div>
+
+                {news && (
+                  <div className="news-archive-check-box">
+                    <div className="news-archive-head">
+                      <span className="mon-lbl">VERIFIKASI ARSIP REDAKSI ({news.crossCheckPortal})</span>
+                      {!archiveChecked && (
+                        <button
+                          type="button"
+                          className="archive-check-btn"
+                          onClick={() => setArchiveChecked(true)}
+                        >
+                          UJI INDEKS BERITA RESMI ▸
+                        </button>
+                      )}
+                    </div>
+                    {archiveChecked ? (
+                      <div className="news-archive-result">
+                        <p>{news.crossCheckResult}</p>
+                        <a
+                          className="archive-source-link"
+                          href={news.verifiedReferenceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          BUKA HALAMAN RUJUKAN ASLI ↗
+                        </a>
+                      </div>
+                    ) : (
+                      <p className="news-archive-hint">
+                        Klik tombol di atas untuk mencocokkan judul berita dengan indeks portal resmi &amp; CekFakta.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                {info.qrisMerchantShown && (
+                  <div className="qris-compare-grid">
+                    <div className="qris-box">
+                      <span className="mon-lbl">NAMA DI STIKER PAPAN:</span>
+                      <strong>{info.qrisMerchantShown}</strong>
+                    </div>
+                    <div className="qris-box real">
+                      <span className="mon-lbl">MERCHANT ASLI DI QR:</span>
+                      <strong>{info.qrisMerchantReal}</strong>
+                    </div>
+                  </div>
+                )}
+
+                <div className="monitor-ssl">
+                  <span className="mon-lbl">AUDIT KEAMANAN &amp; JEJAK:</span>
+                  <p>{info.sslStatus}</p>
+                  <div className="hop-chain">
+                    {info.redirectHops.map((hop, i) => (
+                      <span key={i} className="hop-pill">
+                        {i > 0 ? "→ " : ""}
+                        {hop}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
         )}
 

@@ -1,6 +1,7 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { CASES } from "./data/cases";
 import type {
+  CaseItem,
   CaseResult,
   CctvCameraId,
   DeskCameraMode,
@@ -18,11 +19,12 @@ import {
   hasCompletedRequiredStations,
   shuffleCaseIds,
 } from "./utils/engine";
+import { loadCustomCases, saveCustomCases } from "./utils/customCases";
 import {
   playBootRelay,
+  playBreakerClack,
   playCctvBlip,
   playChairSlide,
-  playChatPop,
   playDialTick,
   playDoorSlam,
   playFlashlightClick,
@@ -31,9 +33,9 @@ import {
   playPosterHonk,
   playPowerDown,
   playSafeChime,
+  playScanComplete,
   playStampThud,
   playStickerPrankBlast,
-  playThreatBeep,
   playWindowScare,
   setHorrorAmbience,
 } from "./utils/audio";
@@ -47,10 +49,7 @@ import { StationPhone } from "./components/stations/StationPhone";
 import { StationLinkQris } from "./components/stations/StationLinkQris";
 import { StationAudioDeck } from "./components/stations/StationAudioDeck";
 import { ReportCard } from "./components/ReportCard";
-import {
-  AlertIcon,
-  CctvIcon,
-} from "./components/Icons";
+import { CctvIcon } from "./components/Icons";
 import Noise from "./components/reactbits/Noise";
 import Counter from "./components/reactbits/Counter";
 
@@ -87,14 +86,14 @@ function loadSettings(): GameSettings {
   }
 }
 
-function loadSavedState(): SavedState | null {
+function loadSavedState(allCases: CaseItem[]): SavedState | null {
   try {
     const raw = localStorage.getItem(SAVE_KEY);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as Partial<SavedState>;
-    const validIds = new Set(CASES.map((c) => c.id));
+    const validIds = new Set(allCases.map((c) => c.id));
     const deck = (parsed.deckOrder ?? []).filter((id) => validIds.has(id));
-    const missing = CASES.map((c) => c.id).filter((id) => !deck.includes(id));
+    const missing = allCases.map((c) => c.id).filter((id) => !deck.includes(id));
     const mergedDeck = [...deck, ...missing];
     return {
       difficulty:
@@ -103,7 +102,7 @@ function loadSavedState(): SavedState | null {
         parsed.difficulty === "siaga"
           ? parsed.difficulty
           : "standar",
-      deckOrder: mergedDeck.length > 0 ? mergedDeck : shuffleCaseIds(CASES),
+      deckOrder: mergedDeck.length > 0 ? mergedDeck : shuffleCaseIds(allCases),
       activeDeckPos: Math.min(
         Math.max(0, parsed.activeDeckPos ?? 0),
         Math.max(0, mergedDeck.length - 1)
@@ -128,7 +127,9 @@ const STATION_META: Record<StationId, { num: string; short: string; full: string
 };
 
 export const App: React.FC = () => {
-  const initialSave = useMemo(() => loadSavedState(), []);
+  const [customCases, setCustomCases] = useState<CaseItem[]>(() => loadCustomCases());
+  const allCases = useMemo(() => [...CASES, ...customCases], [customCases]);
+  const initialSave = useMemo(() => loadSavedState(allCases), []);
 
   const [settings, setSettings] = useState<GameSettings>(() => loadSettings());
   const [difficulty, setDifficulty] = useState<DifficultyLevel>(
@@ -136,10 +137,11 @@ export const App: React.FC = () => {
   );
   const [screen, setScreen] = useState<ScreenRoute>("menu");
   const [showReport, setShowReport] = useState(false);
-  const [blackoutSecLeft, setBlackoutSecLeft] = useState<number | null>(null);
+  const [blackoutActive, setBlackoutActive] = useState(false);
+  const [stationLoadingMap, setStationLoadingMap] = useState<Partial<Record<StationId, number>>>({});
 
   const [deckOrder, setDeckOrder] = useState<string[]>(
-    () => initialSave?.deckOrder ?? shuffleCaseIds(CASES)
+    () => initialSave?.deckOrder ?? shuffleCaseIds(allCases)
   );
   const [activeDeckPos, setActiveDeckPos] = useState<number>(initialSave?.activeDeckPos ?? 0);
   const [cameraMode, setCameraMode] = useState<DeskCameraMode>("overview");
@@ -179,13 +181,6 @@ export const App: React.FC = () => {
   const [intelHoldBlockedSec, setIntelHoldBlockedSec] = useState(0);
   const [kidnapReason, setKidnapReason] = useState<string>("");
 
-  const [activeThreat, setActiveThreat] = useState<{
-    kind: "scam-call" | "prank-bomb";
-    title: string;
-    actionLabel: string;
-    secondsLeft: number;
-  } | null>(null);
-
   const muted = settings.muted;
 
   useEffect(() => {
@@ -199,15 +194,14 @@ export const App: React.FC = () => {
   // Ambient suspense drone while inside Night Shift game
   useEffect(() => {
     const active = screen === "game" && !showReport && settings.ambienceEnabled;
-    const danger =
-      intelStage === "door" ? 1 : intelStage === "near" ? 0.72 : activeThreat ? 0.65 : 0.25;
+    const danger = blackoutActive ? 0.9 : intelStage === "door" ? 1 : intelStage === "near" ? 0.72 : 0.25;
     setHorrorAmbience(active, muted, danger);
     return () => {
       if (screen !== "game") {
         setHorrorAmbience(false, true);
       }
     };
-  }, [screen, showReport, settings.ambienceEnabled, muted, intelStage, activeThreat]);
+  }, [screen, showReport, settings.ambienceEnabled, muted, intelStage, blackoutActive]);
 
   // Persist current shuffled run whenever playing
   useEffect(() => {
@@ -244,10 +238,10 @@ export const App: React.FC = () => {
 
   const activeCase = useMemo(() => {
     const id = deckOrder[activeDeckPos];
-    return CASES.find((c) => c.id === id) ?? CASES[0];
-  }, [deckOrder, activeDeckPos]);
+    return allCases.find((c) => c.id === id) ?? allCases[0];
+  }, [deckOrder, activeDeckPos, allCases]);
 
-  const stats = useMemo(() => computeRunStats(CASES, results), [results]);
+  const stats = useMemo(() => computeRunStats(allCases, results), [allCases, results]);
   const currentResult = results[activeCase.id] ?? null;
   const visitedStations = visitedMap[activeCase.id] ?? [];
   const currentAudioTriggered = Boolean(audioTriggeredMap[activeCase.id]);
@@ -258,28 +252,75 @@ export const App: React.FC = () => {
   const missingStations = activeCase.requiredStations.filter(
     (s) => !visitedStations.includes(s)
   );
-  const isDualLocked = activeCase.requiredStations.length > 1 && !requiredDone;
+  const isDualLocked = !requiredDone;
 
-  const fnafUsageBars =
-    1 +
-    (lampOn ? 1 : 0) +
-    (leftDoorClosed ? 1 : 0) +
-    (rightDoorClosed ? 1 : 0) +
-    (cctvOpen ? 1 : 0) +
-    (leftLightOn || rightLightOn ? 1 : 0);
+  const fnafUsageBars = blackoutActive
+    ? 0
+    : 1 +
+      (lampOn ? 1 : 0) +
+      (leftDoorClosed ? 1 : 0) +
+      (rightDoorClosed ? 1 : 0) +
+      (cctvOpen ? 1 : 0) +
+      (leftLightOn || rightLightOn ? 1 : 0);
 
   const diffConfig = DIFFICULTY_PRESETS[difficulty];
-  const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / CASES.length) * 6));
+  const shiftHourNum = Math.min(6, Math.floor((stats.completedCount / Math.max(1, allCases.length)) * 6));
   const shiftClockText = shiftHourNum === 0 ? "12:00 AM" : `0${shiftHourNum}:00 AM`;
-  const powerBrownout = settings.horrorMode && powerPct <= 0;
+  const powerBrownout = blackoutActive || (settings.horrorMode && powerPct <= 0);
+
+  const triggerBlackout = useCallback(() => {
+    playPowerDown(muted);
+    setBlackoutActive(true);
+    setLeftDoorClosed(false);
+    setRightDoorClosed(false);
+    setLeftLightOn(false);
+    setRightLightOn(false);
+    setLampOn(false);
+    setCctvOpen(false);
+    // Wipe EVERY active loading progress immediately when blackout strikes!
+    setStationLoadingMap({});
+  }, [muted]);
+
+  const handleFlipBreaker = useCallback(() => {
+    if (!blackoutActive) return;
+    playBreakerClack(muted, true);
+    setBlackoutActive(false);
+    setLampOn(true);
+    setPowerPct((p) => (p < 35 ? 35 : p));
+  }, [blackoutActive, muted]);
+
+  const startStationProcess = useCallback(
+    (st: StationId) => {
+      if (blackoutActive || visitedStations.includes(st)) return;
+      setStationLoadingMap((prev) => {
+        if (prev[st] !== undefined) return prev;
+        return { ...prev, [st]: 6 };
+      });
+    },
+    [blackoutActive, visitedStations]
+  );
+
+  const handleAddCustomCase = (newCase: CaseItem) => {
+    const next = [...customCases, newCase];
+    setCustomCases(next);
+    saveCustomCases(next);
+    setDeckOrder((prev) => [...prev, newCase.id]);
+  };
+
+  const handleRemoveCustomCase = (caseId: string) => {
+    const next = customCases.filter((c) => c.id !== caseId);
+    setCustomCases(next);
+    saveCustomCases(next);
+    setDeckOrder((prev) => prev.filter((id) => id !== caseId));
+  };
 
   const resetShiftThreats = () => {
     setIntelStage("none");
     setIntelCam(null);
     setIntelDoorTimer(0);
     setIntelHoldBlockedSec(0);
-    setBlackoutSecLeft(null);
-    setActiveThreat(null);
+    setBlackoutActive(false);
+    setStationLoadingMap({});
     setLeftDoorClosed(false);
     setRightDoorClosed(false);
     setLeftLightOn(false);
@@ -290,7 +331,7 @@ export const App: React.FC = () => {
   const handleNewGame = (chosenDiff: DifficultyLevel = difficulty) => {
     playBootRelay(muted);
     setDifficulty(chosenDiff);
-    const shuffled = shuffleCaseIds(CASES);
+    const shuffled = shuffleCaseIds(allCases);
     setDeckOrder(shuffled);
     setActiveDeckPos(0);
     setResults({});
@@ -326,21 +367,15 @@ export const App: React.FC = () => {
   };
 
   const moveCameraTo = (mode: DeskCameraMode) => {
+    if (mode !== "overview" && blackoutActive) return;
     if (mode !== cameraMode) {
       playChairSlide(muted);
       setCameraMode(mode);
     }
-    if (mode !== "overview") {
-      setVisitedMap((prev) => {
-        const list = prev[activeCase.id] ?? [];
-        if (list.includes(mode)) return prev;
-        return { ...prev, [activeCase.id]: [...list, mode] };
-      });
-    }
   };
 
   const handleToggleLeftDoor = () => {
-    if (powerBrownout && !leftDoorClosed) return;
+    if (blackoutActive || powerBrownout) return;
     setLeftDoorClosed((v) => {
       playDoorSlam(muted, !v);
       return !v;
@@ -348,7 +383,7 @@ export const App: React.FC = () => {
   };
 
   const handleToggleRightDoor = () => {
-    if (powerBrownout && !rightDoorClosed) return;
+    if (blackoutActive || powerBrownout) return;
     setRightDoorClosed((v) => {
       playDoorSlam(muted, !v);
       return !v;
@@ -356,7 +391,7 @@ export const App: React.FC = () => {
   };
 
   const handleToggleLeftLight = () => {
-    if (powerBrownout) return;
+    if (blackoutActive || powerBrownout) return;
     playFlashlightClick(muted);
     setLeftLightOn((v) => {
       const next = !v;
@@ -369,7 +404,7 @@ export const App: React.FC = () => {
   };
 
   const handleToggleRightLight = () => {
-    if (powerBrownout) return;
+    if (blackoutActive || powerBrownout) return;
     playFlashlightClick(muted);
     setRightLightOn((v) => {
       const next = !v;
@@ -382,28 +417,30 @@ export const App: React.FC = () => {
   };
 
   const handleToggleCctv = () => {
+    if (blackoutActive || powerBrownout) return;
     playCctvBlip(muted);
     setCctvOpen((v) => !v);
   };
 
   const handleVolumeChange = (val: number) => {
+    if (blackoutActive) return;
     setSpeakerVolume(val);
     playDialTick(muted);
   };
 
   const handleToggleEarphone = (on: boolean) => {
+    if (blackoutActive) return;
     setEarphoneOn(on);
     playDialTick(muted);
   };
 
   const handleTriggerAudioTrap = () => {
-    if (currentAudioTriggered || currentSafeWhispered) return;
+    if (blackoutActive || currentAudioTriggered || currentSafeWhispered) return;
     const outcome = evaluateStickerTap(speakerVolume, earphoneOn);
 
     if (outcome.isOverload) {
       setAudioTriggeredMap((prev) => ({ ...prev, [activeCase.id]: true }));
       playStickerPrankBlast(muted, speakerVolume, "beaver");
-      // Loud 100dB beaver scream can attract Intel faster!
       if (settings.horrorMode && intelStage === "none") {
         setIntelStage("near");
         const side = Math.random() > 0.5 ? "left" : "right";
@@ -428,17 +465,15 @@ export const App: React.FC = () => {
         moveCameraTo("audio");
       }
     }
-  };
-
-  const handleDefendThreat = () => {
-    if (!activeThreat) return;
-    playChatPop(muted);
-    setActiveThreat(null);
-    setPowerPct((p) => Math.min(100, p + 4));
+    setVisitedMap((prev) => {
+      const list = prev[activeCase.id] ?? [];
+      if (list.includes("audio")) return prev;
+      return { ...prev, [activeCase.id]: [...list, "audio"] };
+    });
   };
 
   const handleStampVerdict = (verdict: VerdictType) => {
-    if (currentResult || isDualLocked) return;
+    if (blackoutActive || currentResult || isDualLocked) return;
     playStampThud(muted);
     const res = evaluateVerdict(
       activeCase,
@@ -450,10 +485,9 @@ export const App: React.FC = () => {
     );
     setResults((prev) => ({ ...prev, [activeCase.id]: res }));
     if (res.isCorrect) {
-      setPowerPct((p) => Math.min(100, Math.round(p + 15)));
+      setPowerPct((p) => Math.min(100, Math.round(p + 12)));
       setTimeout(() => playSafeChime(muted), 120);
     }
-    setActiveThreat(null);
   };
 
   const handleNextCase = () => {
@@ -468,61 +502,78 @@ export const App: React.FC = () => {
       setLeftLightOn(false);
       setRightLightOn(false);
       setCctvOpen(false);
-      setActiveThreat(null);
-      const nextCase = CASES.find((c) => c.id === deckOrder[targetIdx]) ?? CASES[0];
+      setStationLoadingMap({});
+      const nextCase = allCases.find((c) => c.id === deckOrder[targetIdx]) ?? allCases[0];
       const firstSt = nextCase.requiredStations[0] ?? "hp";
       playChairSlide(muted);
       setCameraMode(firstSt);
-      setVisitedMap((prev) => {
-        const list = prev[nextCase.id] ?? [];
-        if (list.includes(firstSt)) return prev;
-        return { ...prev, [nextCase.id]: [...list, firstSt] };
-      });
       return;
     }
     setShowReport(true);
   };
 
-  // FNAF Power Drain & Iconic Total Blackout Outage Sequence at 0%
+  // Drive Station Loading Bars (cancels immediately on blackout!)
   useEffect(() => {
-    if (screen !== "game" || !settings.horrorMode || showReport) return;
+    if (blackoutActive || screen !== "game" || showReport) return;
+    const loadingKeys = Object.keys(stationLoadingMap) as StationId[];
+    if (loadingKeys.length === 0) return;
+
+    const tick = window.setTimeout(() => {
+      const finished: StationId[] = [];
+      setStationLoadingMap((prev) => {
+        const next: Partial<Record<StationId, number>> = {};
+        for (const k of Object.keys(prev) as StationId[]) {
+          const val = (prev[k] ?? 0) + 12;
+          if (val >= 100) {
+            finished.push(k);
+          } else {
+            next[k] = val;
+          }
+        }
+        return next;
+      });
+      if (finished.length > 0) {
+        playScanComplete(muted);
+        setVisitedMap((prev) => {
+          const curr = prev[activeCase.id] ?? [];
+          const merged = Array.from(new Set([...curr, ...finished]));
+          return { ...prev, [activeCase.id]: merged };
+        });
+      }
+    }, 150);
+    return () => window.clearTimeout(tick);
+  }, [stationLoadingMap, blackoutActive, screen, showReport, activeCase.id, muted]);
+
+  // FNAF Power Drain & Blackout Trigger on 0%
+  useEffect(() => {
+    if (screen !== "game" || !settings.horrorMode || showReport || blackoutActive) return;
     const timer = window.setInterval(() => {
       setPowerPct((prev) => {
         if (prev <= 0) return 0;
         const next = Math.max(0, Number((prev - fnafUsageBars * diffConfig.powerDrainPerTick).toFixed(1)));
         if (next <= 0) {
-          playPowerDown(muted);
-          setLeftDoorClosed(false);
-          setRightDoorClosed(false);
-          setLeftLightOn(false);
-          setRightLightOn(false);
-          setLampOn(false);
-          setCctvOpen(false);
-          setBlackoutSecLeft(6);
+          triggerBlackout();
         }
         return next;
       });
     }, 2200);
     return () => window.clearInterval(timer);
-  }, [screen, settings.horrorMode, showReport, fnafUsageBars, diffConfig.powerDrainPerTick, muted]);
+  }, [screen, settings.horrorMode, showReport, blackoutActive, fnafUsageBars, diffConfig.powerDrainPerTick, triggerBlackout]);
 
-  // FNAF 0% Total Blackout Countdown -> Jumpscare
+  // Periodic MCB Grid Surge Trip ("Jeglek") when heavy electrical usage or grid spike occurs
   useEffect(() => {
-    if (screen !== "game" || blackoutSecLeft === null || showReport) return;
-    if (blackoutSecLeft <= 0) {
-      playIntelJumpscare(muted);
-      setHorrorAmbience(false, true);
-      setKidnapReason(
-        `Daya Pos habis total (0%) pada mode ${diffConfig.label} — pintu terbuka otomatis dan Oknum Intel masuk dalam kegelapan!`
-      );
-      setScreen("kidnapped");
-      return;
-    }
+    if (screen !== "game" || !settings.horrorMode || showReport || blackoutActive) return;
+    const surgeIntervalMs =
+      fnafUsageBars >= 4
+        ? Math.round(18000 * diffConfig.intelDelayMult)
+        : Math.round(34000 * diffConfig.intelDelayMult);
     const t = window.setTimeout(() => {
-      setBlackoutSecLeft((s) => (s === null ? null : s - 1));
-    }, 1000);
+      if (fnafUsageBars >= 2) {
+        triggerBlackout();
+      }
+    }, surgeIntervalMs);
     return () => window.clearTimeout(t);
-  }, [screen, blackoutSecLeft, showReport, diffConfig.label, muted]);
+  }, [screen, settings.horrorMode, showReport, blackoutActive, fnafUsageBars, diffConfig.intelDelayMult, triggerBlackout]);
 
   // Horror Intel Stalker Progression & Kidnapping Check
   useEffect(() => {
@@ -623,55 +674,6 @@ export const App: React.FC = () => {
     muted,
   ]);
 
-  // Active Chat Threat Raid Timer
-  useEffect(() => {
-    if (screen !== "game" || !settings.horrorMode || showReport || currentResult) return;
-    if (activeThreat) {
-      const tick = window.setTimeout(() => {
-        if (activeThreat.secondsLeft <= 1) {
-          if (activeThreat.kind === "prank-bomb" && !earphoneOn && speakerVolume > 20) {
-            playStickerPrankBlast(muted, speakerVolume, "beaver");
-            setAudioTriggeredMap((prev) => ({ ...prev, [activeCase.id]: true }));
-          } else {
-            playThreatBeep(muted);
-            setPowerPct((p) => Math.max(0, Math.round(p - 10)));
-          }
-          setActiveThreat(null);
-        } else {
-          setActiveThreat((prev) =>
-            prev ? { ...prev, secondsLeft: prev.secondsLeft - 1 } : null
-          );
-        }
-      }, 1000);
-      return () => window.clearTimeout(tick);
-    }
-
-    const spawnTimer = window.setTimeout(() => {
-      const isPrank = activeCase.correctVerdict === "teman-iseng";
-      playThreatBeep(muted);
-      setActiveThreat({
-        kind: isPrank ? "prank-bomb" : "scam-call",
-        title: isPrank
-          ? `SERANGAN STIKER BERANG-BERANG (${activeCase.senderName})`
-          : `PANGGILAN SPOOF / PANIK (${activeCase.senderName})`,
-        actionLabel: isPrank ? "BUNGKAM STIKER [B]" : "TOLAK & BLOKIR [B]",
-        secondsLeft: diffConfig.threatDurationSec,
-      });
-    }, diffConfig.threatSpawnMs);
-
-    return () => window.clearTimeout(spawnTimer);
-  }, [
-    screen,
-    settings.horrorMode,
-    showReport,
-    currentResult,
-    activeThreat,
-    activeCase,
-    earphoneOn,
-    speakerVolume,
-    muted,
-  ]);
-
   // Keyboard shortcuts during active gameplay
   useEffect(() => {
     if (screen !== "game" || showReport) return;
@@ -679,6 +681,8 @@ export const App: React.FC = () => {
       if (e.key === "Escape") {
         if (cctvOpen) setCctvOpen(false);
         else moveCameraTo("overview");
+      } else if (e.key === "j" || e.key === "J") {
+        handleFlipBreaker();
       } else if (e.key === "0") {
         moveCameraTo("overview");
       } else if (e.key === "1") {
@@ -700,12 +704,12 @@ export const App: React.FC = () => {
       } else if (e.key === "g" || e.key === "G") {
         handleToggleRightLight();
       } else if (e.key === "h" || e.key === "H") {
-        setEarphoneOn((prev) => !prev);
+        if (!blackoutActive) setEarphoneOn((prev) => !prev);
       } else if (e.key === "l" || e.key === "L") {
-        playFlashlightClick(muted);
-        setLampOn((prev) => !prev);
-      } else if ((e.key === "b" || e.key === "B") && activeThreat) {
-        handleDefendThreat();
+        if (!blackoutActive) {
+          playFlashlightClick(muted);
+          setLampOn((prev) => !prev);
+        }
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -720,8 +724,11 @@ export const App: React.FC = () => {
         )}
         <MainMenu
           hasSavedRun={hasSavedRun}
-          savedProgressText={`Selesai ${stats.completedCount}/${CASES.length} · ${diffConfig.label} · ${shiftClockText}`}
+          savedProgressText={`${diffConfig.label} · ${shiftClockText}`}
           settings={settings}
+          customCases={customCases}
+          onAddCustomCase={handleAddCustomCase}
+          onRemoveCustomCase={handleRemoveCustomCase}
           onUpdateSettings={setSettings}
           onNewGame={(chosen) => handleNewGame(chosen)}
           onContinue={handleContinueGame}
@@ -851,8 +858,9 @@ export const App: React.FC = () => {
               speakerVolume={speakerVolume}
               earphoneOn={earphoneOn}
               lampOn={lampOn}
-              threatActive={Boolean(activeThreat)}
+              threatActive={false}
               powerBrownout={powerBrownout}
+              blackoutActive={blackoutActive}
               shiftClockText={shiftClockText}
               leftDoorClosed={leftDoorClosed}
               rightDoorClosed={rightDoorClosed}
@@ -865,16 +873,17 @@ export const App: React.FC = () => {
               onToggleRightDoor={handleToggleRightDoor}
               onToggleLeftLight={handleToggleLeftLight}
               onToggleRightLight={handleToggleRightLight}
+              onFlipBreaker={handleFlipBreaker}
               onPosterHonk={() => playPosterHonk(muted)}
             />
           </div>
 
-          {/* PURE FNAF DIEGETIC HUD: Top-Left Case/Actions, Top-Right Clock, Bottom-Left Power, Bottom-Center CCTV Bar */}
+          {/* PURE FNAF DIEGETIC HUD: Top-Left Case/Actions, Top-Right Clock, Bottom-Left Power, Bottom-Center CCTV / Jeglekan Bar */}
           {cameraMode === "overview" && (
             <>
               <div className="fnaf-hud-tl">
                 <div className="fnaf-hud-case-line">
-                  <span className="fnaf-case-idx">BERKAS #{activeDeckPos + 1}/{CASES.length}</span>
+                  <span className="fnaf-case-idx">BERKAS AKTIF</span>
                   <span className="fnaf-case-sep">·</span>
                   <strong className="fnaf-case-name">{activeCase.title}</strong>
                 </div>
@@ -883,7 +892,7 @@ export const App: React.FC = () => {
                     MENU
                   </button>
                   <button type="button" className="fnaf-link-btn" onClick={() => setShowReport(true)}>
-                    RAPOR ({stats.completedCount})
+                    RAPOR
                   </button>
                   <button
                     type="button"
@@ -895,12 +904,13 @@ export const App: React.FC = () => {
                   <button
                     type="button"
                     className="fnaf-link-btn"
+                    disabled={blackoutActive}
                     onClick={() => {
                       playFlashlightClick(muted);
                       setLampOn((v) => !v);
                     }}
                   >
-                    LAMPU [L]: {lampOn ? "ON" : "OFF"}
+                    LAMPU [L]: {blackoutActive ? "PADAM" : lampOn ? "ON" : "OFF"}
                   </button>
                 </div>
               </div>
@@ -939,21 +949,20 @@ export const App: React.FC = () => {
             </>
           )}
 
-          {/* Clean Bottom Bar: Non-Intel Call/Bomb Threat & FNAF CCTV Flip Trigger */}
+          {/* Clean Bottom Bar: FNAF CCTV Flip Trigger or MCB Breaker Lever during Blackout */}
           <div className="fnaf-bottom-center">
-            {activeThreat && (
-              <div className="fnaf-threat-inline" role="alert">
-                <AlertIcon size={14} />
-                <span>
-                  <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
-                </span>
-                <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
-                  {activeThreat.actionLabel}
-                </button>
-              </div>
+            {cameraMode === "overview" && blackoutActive && (
+              <button
+                type="button"
+                className="fnaf-flip-bar is-blackout-breaker"
+                onClick={handleFlipBreaker}
+                aria-label="Naikkan Jeglekan Listrik [J]"
+              >
+                <span>LISTRIK PADAM (PINTU TERBUKA) · NAIKKAN JEGLEKAN MCB [J]</span>
+              </button>
             )}
 
-            {cameraMode === "overview" && (
+            {cameraMode === "overview" && !blackoutActive && (
               <button
                 type="button"
                 className="fnaf-flip-bar"
@@ -990,6 +999,7 @@ export const App: React.FC = () => {
                         <button
                           key={st}
                           type="button"
+                          disabled={blackoutActive}
                           className={`tab-link-btn ${cameraMode === st ? "active" : ""} ${isReq && !done ? "is-req" : ""} ${isReq && done ? "done" : ""}`}
                           onClick={() => moveCameraTo(st)}
                         >
@@ -1000,6 +1010,7 @@ export const App: React.FC = () => {
                     })}
                     <button
                       type="button"
+                      disabled={blackoutActive}
                       className="tab-link-btn"
                       onClick={handleToggleCctv}
                       title="Pantau CCTV [C]"
@@ -1010,23 +1021,43 @@ export const App: React.FC = () => {
                 </div>
 
                 {cameraMode === "file" && (
-                  <StationFileLab item={activeCase} onJumpStation={(st) => moveCameraTo(st)} />
+                  <StationFileLab
+                    item={activeCase}
+                    isProcessed={visitedStations.includes("file")}
+                    loadingPct={stationLoadingMap.file}
+                    blackoutActive={blackoutActive}
+                    onStartProcess={() => startStationProcess("file")}
+                    onFlipBreaker={handleFlipBreaker}
+                    onJumpStation={(st) => moveCameraTo(st)}
+                  />
                 )}
                 {cameraMode === "hp" && (
                   <StationPhone
                     item={activeCase}
                     muted={muted}
+                    isProcessed={visitedStations.includes("hp")}
+                    loadingPct={stationLoadingMap.hp}
+                    blackoutActive={blackoutActive}
                     stampedVerdict={currentResult?.chosenVerdict ?? null}
                     audioTriggered={currentAudioTriggered}
                     safeWhispered={currentSafeWhispered}
                     earphoneSaved={currentEarphoneSaved}
+                    onStartProcess={() => startStationProcess("hp")}
+                    onFlipBreaker={handleFlipBreaker}
                     onTriggerAudioTrap={handleTriggerAudioTrap}
                     onJumpStation={(st) => moveCameraTo(st)}
-                    onDefendAlert={handleDefendThreat}
                   />
                 )}
                 {cameraMode === "link" && (
-                  <StationLinkQris item={activeCase} onJumpStation={(st) => moveCameraTo(st)} />
+                  <StationLinkQris
+                    item={activeCase}
+                    isProcessed={visitedStations.includes("link")}
+                    loadingPct={stationLoadingMap.link}
+                    blackoutActive={blackoutActive}
+                    onStartProcess={() => startStationProcess("link")}
+                    onFlipBreaker={handleFlipBreaker}
+                    onJumpStation={(st) => moveCameraTo(st)}
+                  />
                 )}
                 {cameraMode === "audio" && (
                   <StationAudioDeck
@@ -1034,9 +1065,14 @@ export const App: React.FC = () => {
                     hargaDiri={liveHargaDiri}
                     speakerVolume={speakerVolume}
                     earphoneOn={earphoneOn}
+                    isProcessed={visitedStations.includes("audio")}
+                    loadingPct={stationLoadingMap.audio}
+                    blackoutActive={blackoutActive}
                     audioTriggered={currentAudioTriggered}
                     safeWhispered={currentSafeWhispered}
                     earphoneSaved={currentEarphoneSaved}
+                    onStartProcess={() => startStationProcess("audio")}
+                    onFlipBreaker={handleFlipBreaker}
                     onVolumeChange={handleVolumeChange}
                     onToggleEarphone={handleToggleEarphone}
                     onTriggerAudioTrap={handleTriggerAudioTrap}
@@ -1048,7 +1084,7 @@ export const App: React.FC = () => {
               <aside className="station-verdict-col">
                 <div className="case-brief-mini">
                   <div className="case-meta-line">
-                    <span>BERKAS #{activeDeckPos + 1}</span>
+                    <span>BERKAS AKTIF</span>
                     <span>{activeCase.shortTag}</span>
                   </div>
                   <h3>{activeCase.title}</h3>
@@ -1067,10 +1103,19 @@ export const App: React.FC = () => {
                     </div>
 
                     <div className="stamp-dock">
-                      {isDualLocked ? (
+                      {blackoutActive ? (
                         <div className="dual-gate-box">
                           <span>
-                            <strong>PERLU METODE GANDA:</strong> Periksa stasiun bertanda <code>*</code> dulu:
+                            <strong>LISTRIK POS PADAM:</strong> Perangkat dan stempel terkunci sementara.
+                          </span>
+                          <button type="button" className="breaker-quick-btn" onClick={handleFlipBreaker}>
+                            NAIKKAN JEGLEKAN LISTRIK [J]
+                          </button>
+                        </div>
+                      ) : isDualLocked ? (
+                        <div className="dual-gate-box">
+                          <span>
+                            <strong>WAJIB PROSES PEMERIKSAAN:</strong> Jalankan loading verifikasi di stasiun bertanda <code>*</code> dulu:
                           </span>
                           <div className="station-jump-row">
                             {missingStations.map((st) => (
@@ -1080,20 +1125,20 @@ export const App: React.FC = () => {
                                 className="jump-btn"
                                 onClick={() => moveCameraTo(st)}
                               >
-                                CEK {STATION_META[st].short.toUpperCase()} →
+                                CEK {STATION_META[st].short.toUpperCase()}
                               </button>
                             ))}
                           </div>
                         </div>
                       ) : (
                         <div className="stamp-status-note">
-                          Siap diputuskan — pilih stempel:
+                          Pemeriksaan tuntas — pilih stempel keputusan:
                         </div>
                       )}
 
                       <button
                         type="button"
-                        disabled={isDualLocked}
+                        disabled={blackoutActive || isDualLocked}
                         className="stamp-btn stamp-btn-red"
                         onClick={() => handleStampVerdict("penipu")}
                       >
@@ -1101,7 +1146,7 @@ export const App: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        disabled={isDualLocked}
+                        disabled={blackoutActive || isDualLocked}
                         className="stamp-btn stamp-btn-orange"
                         onClick={() => handleStampVerdict("teman-iseng")}
                       >
@@ -1109,7 +1154,7 @@ export const App: React.FC = () => {
                       </button>
                       <button
                         type="button"
-                        disabled={isDualLocked}
+                        disabled={blackoutActive || isDualLocked}
                         className="stamp-btn stamp-btn-green"
                         onClick={() => handleStampVerdict("aman")}
                       >
@@ -1133,8 +1178,8 @@ export const App: React.FC = () => {
                     <div className="lesson-tip">{activeCase.tip2027}</div>
                     <button type="button" className="next-case-btn" onClick={handleNextCase}>
                       {stats.completedCount === stats.totalCases
-                        ? `LIHAT RAPOR ${stats.totalCases} KASUS →`
-                        : "BERKAS ACAK BERIKUTNYA →"}
+                        ? "LIHAT RAPOR SHIFT"
+                        : "BERKAS ACAK BERIKUTNYA"}
                     </button>
                   </div>
                 )}

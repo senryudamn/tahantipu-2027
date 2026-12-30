@@ -14,6 +14,7 @@ interface DeskScene3DProps {
   lampOn?: boolean;
   threatActive?: boolean;
   powerBrownout?: boolean;
+  blackoutActive?: boolean;
   shiftClockText?: string;
   leftDoorClosed?: boolean;
   rightDoorClosed?: boolean;
@@ -26,6 +27,7 @@ interface DeskScene3DProps {
   onToggleRightDoor?: () => void;
   onToggleLeftLight?: () => void;
   onToggleRightLight?: () => void;
+  onFlipBreaker?: () => void;
   onPosterHonk?: () => void;
 }
 
@@ -35,6 +37,7 @@ type WorldActionId =
   | "left-light"
   | "right-door"
   | "right-light"
+  | "breaker"
   | "poster-honk";
 
 const ACTION_HINTS: Record<WorldActionId, string> = {
@@ -46,6 +49,7 @@ const ACTION_HINTS: Record<WorldActionId, string> = {
   "left-light": "KLIK · SENTER LORONG KIRI [F]",
   "right-door": "KLIK · KUNCI / BUKA PINTU KANAN [E]",
   "right-light": "KLIK · SENTER LORONG KANAN [G]",
+  breaker: "KLIK · NAIKKAN JEGLEKAN LISTRIK [J]",
   "poster-honk": "POS JAGA · BOOP",
 };
 
@@ -295,6 +299,38 @@ function createSwitchPlateTexture(sideLabel: string): THREE.CanvasTexture {
   return tex;
 }
 
+function createBreakerPlateTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 220;
+  canvas.height = 320;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#1E242E";
+  ctx.fillRect(0, 0, 220, 320);
+
+  // Hazard header stripe
+  ctx.fillStyle = "#EAB308";
+  ctx.fillRect(10, 10, 200, 44);
+  ctx.fillStyle = "#111827";
+  ctx.font = "bold 20px monospace";
+  ctx.fillText("MCB LISTRIK", 38, 39);
+
+  ctx.strokeStyle = "#475569";
+  ctx.lineWidth = 6;
+  ctx.strokeRect(10, 10, 200, 300);
+
+  ctx.fillStyle = "#94A3B8";
+  ctx.font = "bold 16px monospace";
+  ctx.fillText("ON  [ATAS]", 58, 92);
+  ctx.fillText("OFF [JEGLEK]", 46, 265);
+  ctx.fillStyle = "#F3DA64";
+  ctx.font = "bold 15px monospace";
+  ctx.fillText("TOMBOL [J]", 56, 294);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 function drawScreenCanvas(
   ctx: CanvasRenderingContext2D,
   bg: string,
@@ -400,6 +436,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   lampOn = true,
   threatActive = false,
   powerBrownout = false,
+  blackoutActive = false,
   shiftClockText = "12:00 AM",
   leftDoorClosed = false,
   rightDoorClosed = false,
@@ -412,6 +449,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   onToggleRightDoor,
   onToggleLeftLight,
   onToggleRightLight,
+  onFlipBreaker,
   onPosterHonk,
 }) => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -423,6 +461,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   threatActiveRef.current = threatActive;
   const brownoutRef = useRef<boolean>(powerBrownout);
   brownoutRef.current = powerBrownout;
+  const blackoutRef = useRef<boolean>(blackoutActive);
+  blackoutRef.current = blackoutActive;
   const leftDoorRef = useRef<boolean>(leftDoorClosed);
   leftDoorRef.current = leftDoorClosed;
   const rightDoorRef = useRef<boolean>(rightDoorClosed);
@@ -446,6 +486,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     onToggleRightDoor,
     onToggleLeftLight,
     onToggleRightLight,
+    onFlipBreaker,
     onPosterHonk,
   });
   callbacksRef.current = {
@@ -454,13 +495,14 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     onToggleRightDoor,
     onToggleLeftLight,
     onToggleRightLight,
+    onFlipBreaker,
     onPosterHonk,
   };
 
   const panBiasRef = useRef(0);
 
   const screensUpdateRef = useRef<
-    ((item: CaseItem, overload: boolean, vol: number, ear: boolean, clk: string, alert: boolean) => void) | null
+    ((item: CaseItem, overload: boolean, vol: number, ear: boolean, clk: string, alert: boolean, off: boolean) => void) | null
   >(null);
   const [webglFailed, setWebglFailed] = useState(false);
   const [hoveredAction, setHoveredAction] = useState<WorldActionId | null>(null);
@@ -472,9 +514,10 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       speakerVolume,
       earphoneOn,
       shiftClockText,
-      threatActive || audioTriggered
+      threatActive || audioTriggered,
+      blackoutActive
     );
-  }, [activeCase, audioTriggered, speakerVolume, earphoneOn, shiftClockText, threatActive]);
+  }, [activeCase, audioTriggered, speakerVolume, earphoneOn, shiftClockText, threatActive, blackoutActive]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -867,6 +910,25 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     interactiveEntries.push({ action: "right-door", group: rightDoorBtnMesh });
     interactiveEntries.push({ action: "right-light", group: rightLightBtnMesh });
 
+    // MCB BREAKER PANEL ("JEGLEKAN LISTRIK [J]") ON BACK WALL LEFT OF DESK
+    const breakerTex = track(createBreakerPlateTexture());
+    const breakerPlateMat = track(new THREE.MeshStandardMaterial({ map: breakerTex, roughness: 0.45 }));
+    const breakerBox = addBox(scene, 0.30, 0.44, 0.08, breakerPlateMat, -1.66, 1.24, -1.39);
+    const breakerLedMat = track(
+      new THREE.MeshStandardMaterial({ color: "#22C55E", emissive: "#22C55E", emissiveIntensity: 1.0 })
+    );
+    addBox(scene, 0.04, 0.04, 0.03, breakerLedMat, -1.66, 1.41, -1.34, false, false);
+    const breakerPivot = new THREE.Group();
+    breakerPivot.position.set(-1.66, 1.22, -1.34);
+    addBox(breakerPivot, 0.14, 0.045, 0.075, darkMetalMat, 0, 0, 0.03);
+    addBox(breakerPivot, 0.16, 0.032, 0.032, redStripeMat, 0, 0, 0.07);
+    scene.add(breakerPivot);
+    const breakerGlowLight = new THREE.PointLight("#EF4444", 0, 2.2, 1.8);
+    breakerGlowLight.position.set(-1.66, 1.32, -1.16);
+    scene.add(breakerGlowLight);
+    interactiveEntries.push({ action: "breaker", group: breakerBox });
+    interactiveEntries.push({ action: "breaker", group: breakerPivot });
+
     const leftHallLight = new THREE.PointLight("#F8FAFC", 0, 3.8, 1.4);
     leftHallLight.position.set(leftWallX - 0.26, 1.45, -0.35);
     scene.add(leftHallLight);
@@ -893,8 +955,41 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       vol: number,
       ear: boolean,
       clk: string,
-      alert: boolean
+      alert: boolean,
+      off: boolean
     ) => {
+      if (off) {
+        drawScreenCanvas(lapScr.ctx, "#05070A", "POWER OFF // JEGLEK", ["LISTRIK POS PADAM", "Naikkan jeglekan [J]!"], "#1E293B");
+        lapScr.tex.needsUpdate = true;
+        lapMat.emissiveIntensity = 0.05;
+
+        drawScreenCanvas(hpScr.ctx, "#05070A", "POWER OFF", ["DAYA CHARGER PADAM", "Naikkan jeglekan [J]!"], "#1E293B");
+        hpScr.tex.needsUpdate = true;
+        hpMat.emissiveIntensity = 0.05;
+
+        drawScreenCanvas(linkScr.ctx, "#05070A", "NO SIGNAL // OFF", ["MONITOR MATI", "Naikkan jeglekan [J]!"], "#1E293B");
+        linkScr.tex.needsUpdate = true;
+        linkMat.emissiveIntensity = 0.05;
+
+        auxScr.ctx.fillStyle = "#040608";
+        auxScr.ctx.fillRect(0, 0, 256, 192);
+        auxScr.tex.needsUpdate = true;
+        auxMat.emissiveIntensity = 0.02;
+
+        vuCtx.fillStyle = "#12151B";
+        vuCtx.fillRect(0, 0, 320, 200);
+        vuTex.needsUpdate = true;
+        vuMat.emissiveIntensity = 0.04;
+        earLed.visible = false;
+        return;
+      }
+
+      lapMat.emissiveIntensity = 0.68;
+      hpMat.emissiveIntensity = 0.62;
+      linkMat.emissiveIntensity = 0.76;
+      auxMat.emissiveIntensity = 0.68;
+      vuMat.emissiveIntensity = 0.68;
+
       drawScreenCanvas(
         lapScr.ctx,
         "#0E141F",
@@ -944,7 +1039,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       speakerVolume,
       earphoneOn,
       shiftClockText,
-      threatActive || audioTriggered
+      threatActive || audioTriggered,
+      blackoutActive
     );
 
     const raycaster = new THREE.Raycaster();
@@ -1002,11 +1098,13 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       for (const entry of interactiveEntries) {
         if (raycaster.intersectObject(entry.group, true).length > 0) {
           const act = entry.action;
-          if (act === "left-door") callbacksRef.current.onToggleLeftDoor?.();
+          if (act === "breaker") callbacksRef.current.onFlipBreaker?.();
+          else if (act === "poster-honk") callbacksRef.current.onPosterHonk?.();
+          else if (blackoutRef.current) return;
+          else if (act === "left-door") callbacksRef.current.onToggleLeftDoor?.();
           else if (act === "right-door") callbacksRef.current.onToggleRightDoor?.();
           else if (act === "left-light") callbacksRef.current.onToggleLeftLight?.();
           else if (act === "right-light") callbacksRef.current.onToggleRightLight?.();
-          else if (act === "poster-honk") callbacksRef.current.onPosterHonk?.();
           else callbacksRef.current.onSelectStation(act);
           return;
         }
@@ -1067,14 +1165,20 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       currentTarget.lerp(goalTarget, smooth);
       camera.lookAt(currentTarget);
 
-      if (!reducedMotion && !brownoutRef.current) {
+      if (!reducedMotion && !brownoutRef.current && !blackoutRef.current) {
         fanBlades.rotation.z += dt * 16;
         fanHead.rotation.y = Math.sin(now * 0.00095) * 0.34;
       }
 
-      // Pulse diegetic station beacons cleanly
+      // Pulse diegetic station beacons cleanly (all dark when blackout!)
       (["file", "hp", "link", "audio"] as StationId[]).forEach((st) => {
         const mat = beaconMats[st];
+        if (blackoutRef.current) {
+          mat.color.set("#111827");
+          mat.emissive.set("#000000");
+          mat.emissiveIntensity = 0;
+          return;
+        }
         const isReq = reqStationsRef.current.includes(st);
         const isDone = visitedStationsRef.current.includes(st);
         if (isDone) {
@@ -1092,12 +1196,29 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
         }
       });
 
-      const lampActive = lampOnRef.current && !brownoutRef.current;
-      ceilingSpot.intensity += ((lampActive ? 3.8 : 0.16) - ceilingSpot.intensity) * smooth;
-      ceilingDomeMat.emissiveIntensity = lampActive ? 1.5 : 0.05;
-      hemi.intensity += ((brownoutRef.current ? 0.16 : 0.56) - hemi.intensity) * smooth;
+      const lampActive = lampOnRef.current && !brownoutRef.current && !blackoutRef.current;
+      ceilingSpot.intensity += ((lampActive ? 3.8 : blackoutRef.current ? 0.03 : 0.16) - ceilingSpot.intensity) * smooth;
+      ceilingDomeMat.emissiveIntensity = lampActive ? 1.5 : 0.02;
+      crtBounceLight.intensity += ((blackoutRef.current ? 0.0 : 1.15) - crtBounceLight.intensity) * smooth;
+      hemi.intensity += ((blackoutRef.current ? 0.06 : brownoutRef.current ? 0.16 : 0.56) - hemi.intensity) * smooth;
       const targetLampX = mode === "overview" ? panBiasRef.current * 0.6 : CAMERA_PRESETS[mode].lampX;
       ceilingSpot.target.position.x += (targetLampX - ceilingSpot.target.position.x) * smooth;
+
+      // Animate 3D MCB Breaker Lever & Emergency Red Trip LED
+      const breakerTargetRotX = blackoutRef.current ? 0.62 : -0.48;
+      breakerPivot.rotation.x += (breakerTargetRotX - breakerPivot.rotation.x) * Math.min(1, smooth * 2.5);
+      if (blackoutRef.current) {
+        const pulse = 0.9 + Math.sin(now * 0.008) * 0.6;
+        breakerLedMat.color.set("#EF4444");
+        breakerLedMat.emissive.set("#EF4444");
+        breakerLedMat.emissiveIntensity = pulse;
+        breakerGlowLight.intensity = 1.2 + Math.sin(now * 0.008) * 0.55;
+      } else {
+        breakerLedMat.color.set("#22C55E");
+        breakerLedMat.emissive.set("#22C55E");
+        breakerLedMat.emissiveIntensity = 0.85;
+        breakerGlowLight.intensity = 0;
+      }
 
       const panicTarget = threatActiveRef.current ? 1.9 + Math.sin(now * 0.011) * 1.2 : 0;
       panicBeacon.intensity += (panicTarget - panicBeacon.intensity) * smooth;
@@ -1112,8 +1233,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       rightDoorBtnMat.color.set(rightDoorRef.current ? "#22C55E" : "#EF4444");
       rightDoorBtnMat.emissive.set(rightDoorRef.current ? "#22C55E" : "#EF4444");
 
-      const llOn = leftLightRef.current && !brownoutRef.current;
-      const rlOn = rightLightRef.current && !brownoutRef.current;
+      const llOn = leftLightRef.current && !brownoutRef.current && !blackoutRef.current;
+      const rlOn = rightLightRef.current && !brownoutRef.current && !blackoutRef.current;
       leftLightBtnMat.color.set(llOn ? "#FDE047" : "#CBD5E1");
       leftLightBtnMat.emissive.set(llOn ? "#FDE047" : "#64748B");
       leftLightBtnMat.emissiveIntensity = llOn ? 1.2 : 0.25;
@@ -1203,7 +1324,9 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       {/* Clean single-line hover reticle label inside 3D view */}
       {cameraMode === "overview" && hoveredAction && (
         <div className="fnaf-hover-reticle" aria-live="polite">
-          {ACTION_HINTS[hoveredAction]}
+          {blackoutActive && hoveredAction !== "breaker" && hoveredAction !== "poster-honk"
+            ? "LISTRIK JEGLEK · NAIKKAN JEGLEKAN MCB [J] DULU"
+            : ACTION_HINTS[hoveredAction]}
         </div>
       )}
     </div>

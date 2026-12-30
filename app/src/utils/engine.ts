@@ -137,23 +137,23 @@ export function computeRunStats(cases: CaseItem[], results: Record<string, CaseR
   }
 
   const summaryDiagnosis: string[] = [];
-  if (correctCount === totalCases) {
+  if (completedCount > 0 && correctCount === completedCount) {
     summaryDiagnosis.push(
-      `Menuntaskan seluruh ${totalCases} kasus (APK, PDF, Link, QRIS, OTP & Audio) dengan tepat!`
+      `Menuntaskan ${correctCount} berkas teraudit (APK, PDF, Link, QRIS, OTP & Audio) dengan presisi penuh.`
     );
-  } else if (correctCount >= Math.ceil(totalCases * 0.7)) {
+  } else if (completedCount > 0 && correctCount >= Math.ceil(completedCount * 0.7)) {
     summaryDiagnosis.push(
-      `Benar ${correctCount} dari ${totalCases} kasus — cukup teliti, tinggal perkuat analisis format ganda.`
+      `Tepat pada ${correctCount} dari ${completedCount} berkas yang sudah diperiksa — perkuat pengecekan stasiun ganda.`
     );
   } else {
     summaryDiagnosis.push(
-      `Baru benar ${correctCount} dari ${totalCases} kasus — biasakan memeriksa setiap stasiun meja.`
+      `Tepat pada ${correctCount} berkas sejauh ini — biasakan menuntaskan scanning setiap perangkat sebelum memberi stempel.`
     );
   }
 
   if (dualMethodTotalCount > 0) {
     summaryDiagnosis.push(
-      `Pemeriksaan Metode Ganda tuntas: ${dualMethodCompleteCount}/${dualMethodTotalCount} kasus multi-stasiun.`
+      `Berkas Metode Ganda tuntas diperiksa: ${dualMethodCompleteCount} berkas.`
     );
   }
 

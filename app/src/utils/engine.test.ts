@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CASES } from "../data/cases";
 import { getChatScriptForCase } from "../data/chatScripts";
+import { buildCustomCaseItem } from "./customCases";
 import {
   DIFFICULTY_PRESETS,
   computeRunStats,
@@ -11,14 +12,14 @@ import {
 } from "./engine";
 
 describe("TahanTipu 2027 Multi-Station Game Engine", () => {
-  it("contains 22 diverse cases including cyber 2026, government, dual-method, and news verification cases", () => {
-    expect(CASES.length).toBe(22);
+  it("contains 28 diverse cases including cyber 2026, government, dual-method, and news verification cases", () => {
+    expect(CASES.length).toBe(28);
     const dualCases = CASES.filter((c) => c.requiredStations.length > 1);
-    expect(dualCases.length).toBeGreaterThanOrEqual(10);
+    expect(dualCases.length).toBeGreaterThanOrEqual(12);
     const newsCases = CASES.filter((c) => Boolean(c.newsLab));
-    expect(newsCases.length).toBe(5);
+    expect(newsCases.length).toBe(6);
     const govCyberCases = CASES.filter((c) => c.senderRole === "Bumbu Pemerintah" || c.senderRole === "Hacker 2026");
-    expect(govCyberCases.length).toBeGreaterThanOrEqual(4);
+    expect(govCyberCases.length).toBeGreaterThanOrEqual(6);
   });
 
   it("protects Harga Diri when either volume <= 20% OR earphone mode is active", () => {
@@ -44,7 +45,7 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     expect(hasCompletedRequiredStations(hybridPdfLink, ["file", "link"])).toBe(true);
   });
 
-  it("awards S+ Kepala Lab Forensik 2027 when all 22 cases & dual-method stations pass safely", () => {
+  it("awards S+ Kepala Lab Forensik 2027 when all 28 cases & dual-method stations pass safely", () => {
     const results = Object.fromEntries(
       CASES.map((c) => [
         c.id,
@@ -52,11 +53,39 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
       ])
     );
     const stats = computeRunStats(CASES, results);
-    expect(stats.correctCount).toBe(22);
+    expect(stats.correctCount).toBe(28);
     expect(stats.dualMethodCompleteCount).toBe(stats.dualMethodTotalCount);
     expect(stats.hargaDiri).toBe(100);
     expect(stats.grade).toBe("S+");
     expect(stats.memeTitle).toBe("Kepala Lab Forensik 2027");
+  });
+
+  it("builds valid custom cases across apk, link, qris, and audio-sticker formats", () => {
+    const apkCase = buildCustomCaseItem({
+      title: "APK Undangan Nikah Palsu",
+      senderName: "+62 812-0000",
+      roomContext: "Pos Malam",
+      messageText: "Cek undangan apk",
+      format: "apk",
+      attachmentValue: "undangan.apk",
+      correctVerdict: "penipu",
+      clueNote: "APK mencuri OTP",
+    });
+    expect(apkCase.requiredStations).toEqual(["hp", "file"]);
+    expect(apkCase.fileLab?.fileName).toBe("undangan.apk");
+
+    const prankCase = buildCustomCaseItem({
+      title: "Stiker Kaget Grup",
+      senderName: "Budi",
+      roomContext: "Kelas",
+      messageText: "Cek ini",
+      format: "audio-sticker",
+      attachmentValue: "Berang2.webp",
+      correctVerdict: "teman-iseng",
+      clueNote: "Volume keras",
+    });
+    expect(prankCase.requiredStations).toEqual(["hp", "audio"]);
+    expect(prankCase.audioDeck?.stickerArt).toBe("beaver");
   });
 
   it("shuffles the deck cleanly without dropping or duplicating cases", () => {

@@ -4451,3 +4451,238 @@ button:focus-visible {
   .hw-pvm-grille { display: none; }
   .wa-sticker-tile { width: 152px; height: 152px; }
 }
+
+
+/* =================================================== */
+/* BLACKOUT, MCB JEGLEKAN, LOADING BARS & CUSTOM CASES */
+/* =================================================== */
+.station-process-gate {
+  margin-top: 10px;
+  padding: 12px;
+  background: #0b111a;
+  border: 1px dashed #3b82f6;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.station-process-gate.phone-gate {
+  background: #101b22;
+  border-color: #22c55e;
+  margin-top: 2px;
+}
+
+.station-process-btn {
+  width: 100%;
+  background: #f3da64;
+  color: #111827;
+  border: 1.5px solid #111827;
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.station-process-btn:hover {
+  filter: brightness(1.05);
+}
+
+.forensic-loading-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.forensic-loading-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  color: #e2e8f0;
+}
+
+.forensic-loading-meta strong {
+  color: #f3da64;
+}
+
+.forensic-loading-track {
+  height: 10px;
+  background: #04070c;
+  border: 1px solid #334155;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.forensic-loading-fill {
+  height: 100%;
+  background: #38bdf8;
+  transition: width 0.14s linear;
+}
+
+.station-blackout-screen {
+  min-height: 240px;
+  background: #05070a;
+  color: #cbd5e1;
+  border: 1.5px solid #7f1d1d;
+  border-radius: 4px;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+}
+
+.station-blackout-screen.phone-blackout {
+  min-height: 360px;
+}
+
+.blackout-code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ef4444;
+  letter-spacing: 0.08em;
+}
+
+.station-blackout-screen strong {
+  font-family: "Archivo Black", sans-serif;
+  font-size: 16px;
+  color: #f8fafc;
+}
+
+.station-blackout-screen p {
+  margin: 0;
+  font-size: 12px;
+  color: #94a3b8;
+  max-width: 360px;
+}
+
+.breaker-quick-btn {
+  margin-top: 6px;
+  background: #dc2626;
+  color: #ffffff;
+  border: 1.5px solid #fca5a5;
+  border-radius: 4px;
+  padding: 9px 14px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.fnaf-flip-bar.is-blackout-breaker {
+  background: rgba(127, 29, 29, 0.88);
+  border-color: #f87171;
+  color: #fef2f2;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.fnaf-custom-case-box {
+  max-width: 560px;
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+}
+
+.custom-case-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.custom-field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.custom-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.custom-field span {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.custom-field input,
+.custom-field select,
+.custom-field textarea {
+  background: #090d14;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 8px 10px;
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 12.5px;
+}
+
+.custom-form-actions {
+  margin-top: 4px;
+}
+
+.custom-cases-list {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed #334155;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.custom-list-title {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 11px;
+  color: #f3da64;
+}
+
+.custom-case-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #090d14;
+  border: 1px solid #2b3445;
+  border-radius: 4px;
+  padding: 8px 10px;
+}
+
+.custom-case-item strong {
+  display: block;
+  font-size: 12px;
+  color: #f8fafc;
+}
+
+.custom-case-item span {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.custom-del-btn {
+  background: #7f1d1d;
+  color: #fee2e2;
+  border: 1px solid #ef4444;
+  border-radius: 3px;
+  padding: 4px 8px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+@media (max-width: 600px) {
+  .custom-field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -9,9 +9,14 @@ interface StationAudioDeckProps {
   hargaDiri: number;
   speakerVolume: number;
   earphoneOn: boolean;
+  isProcessed: boolean;
+  loadingPct?: number;
+  blackoutActive: boolean;
   audioTriggered: boolean;
   safeWhispered: boolean;
   earphoneSaved: boolean;
+  onStartProcess: () => void;
+  onFlipBreaker?: () => void;
   onVolumeChange: (val: number) => void;
   onToggleEarphone: (on: boolean) => void;
   onTriggerAudioTrap: () => void;
@@ -33,9 +38,14 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
   hargaDiri,
   speakerVolume,
   earphoneOn,
+  isProcessed,
+  loadingPct,
+  blackoutActive,
   audioTriggered,
   safeWhispered,
   earphoneSaved,
+  onStartProcess,
+  onFlipBreaker,
   onVolumeChange,
   onToggleEarphone,
   onTriggerAudioTrap,
@@ -57,16 +67,30 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
 
       <div className="hw-pvm-topbar">
         <span className="hw-pvm-title">④ RAK AUDIO PVM · MONITOR HARGA DIRI</span>
-        <span className={`hw-pvm-status ${isAudioSafe ? "safe" : "hot"}`}>
-          {earphoneOn
-            ? "HEADSET TERPASANG"
-            : speakerVolume <= 20
-              ? `SPEAKER SENYAP (${speakerVolume}%)`
-              : `SPEAKER TERBUKA (${speakerVolume}%)`}
+        <span className={`hw-pvm-status ${blackoutActive ? "hot" : isAudioSafe ? "safe" : "hot"}`}>
+          {blackoutActive
+            ? "PVM OFFLINE (JEGLEK)"
+            : earphoneOn
+              ? "HEADSET TERPASANG"
+              : speakerVolume <= 20
+                ? `SPEAKER SENYAP (${speakerVolume}%)`
+                : `SPEAKER TERBUKA (${speakerVolume}%)`}
         </span>
       </div>
 
-      <div className="hw-pvm-body">
+      {blackoutActive ? (
+        <div className="station-blackout-screen" role="alert">
+          <div className="blackout-code">PVM AUDIO OFF // DAYA MATI</div>
+          <strong>Rak Audio &amp; Pengukur VU Tidak Aktif</strong>
+          <p>Aliran listrik terputus; seluruh kalibrasi audio yang sedang berjalan ter-reset.</p>
+          {onFlipBreaker && (
+            <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
+              NAIKKAN JEGLEKAN LISTRIK [J]
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="hw-pvm-body">
         {/* Left Broadcast Speaker Grille Louvers */}
         <aside className="hw-pvm-grille" aria-hidden="true">
           <div className="grille-slots">
@@ -146,21 +170,42 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
                 <span className="gain-alert">{deck.rawGainDb}</span>
               </div>
 
-              {!audioTriggered && !safeWhispered && (
-                <button type="button" className="pvm-sticker-deck-btn" onClick={onTriggerAudioTrap}>
-                  {stickerSrc && (
-                    <img
-                      className="pvm-sticker-square"
-                      src={stickerSrc}
-                      alt={deck.memeCaption}
-                    />
+              {!isProcessed ? (
+                <div className="station-process-gate">
+                  {loadingPct !== undefined ? (
+                    <div className="forensic-loading-box" role="progressbar" aria-valuenow={loadingPct} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="forensic-loading-meta">
+                        <span>MENGANALISIS GAIN dB &amp; SPEKTRUM AUDIO...</span>
+                        <strong>{loadingPct}%</strong>
+                      </div>
+                      <div className="forensic-loading-track">
+                        <div className="forensic-loading-fill" style={{ width: `${loadingPct}%` }} />
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" className="station-process-btn" onClick={onStartProcess}>
+                      PROSES KALIBRASI &amp; CEK SPEKTRUM AUDIO
+                    </button>
                   )}
-                  <div className="pvm-sticker-info">
-                    <div className="pvm-sticker-caption">{deck.memeCaption}</div>
-                    <div className="pvm-sticker-freq">{deck.frequencyNote}</div>
-                    <span className="sticker-play-pill">▶ UJI PUTAR ({deck.playLabel})</span>
-                  </div>
-                </button>
+                </div>
+              ) : (
+                !audioTriggered &&
+                !safeWhispered && (
+                  <button type="button" className="pvm-sticker-deck-btn" onClick={onTriggerAudioTrap}>
+                    {stickerSrc && (
+                      <img
+                        className="pvm-sticker-square"
+                        src={stickerSrc}
+                        alt={deck.memeCaption}
+                      />
+                    )}
+                    <div className="pvm-sticker-info">
+                      <div className="pvm-sticker-caption">{deck.memeCaption}</div>
+                      <div className="pvm-sticker-freq">{deck.frequencyNote}</div>
+                      <span className="sticker-play-pill">▶ UJI PUTAR ({deck.playLabel})</span>
+                    </div>
+                  </button>
+                )
               )}
 
               {audioTriggered && (
@@ -214,6 +259,7 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
           )}
         </div>
       </div>
+      )}
     </div>
   );
 };

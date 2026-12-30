@@ -4,12 +4,25 @@ import DecryptedText from "../reactbits/DecryptedText";
 
 interface StationFileLabProps {
   item: CaseItem;
+  isProcessed: boolean;
+  loadingPct?: number;
+  blackoutActive: boolean;
+  onStartProcess: () => void;
+  onFlipBreaker?: () => void;
   onJumpStation: (station: StationId) => void;
 }
 
 type NewsScanMode = "normal" | "ela" | "ai";
 
-export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStation }) => {
+export const StationFileLab: React.FC<StationFileLabProps> = ({
+  item,
+  isProcessed,
+  loadingPct,
+  blackoutActive,
+  onStartProcess,
+  onFlipBreaker,
+  onJumpStation,
+}) => {
   const lab = item.fileLab;
   const news = item.newsLab;
 
@@ -50,9 +63,47 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
 
         {/* Live Recessed Laptop Screen */}
         <div className="hw-laptop-screen">
-          {news ? (
+          {blackoutActive ? (
+            <div className="station-blackout-screen" role="alert">
+              <div className="blackout-code">POWER LOSS // LAPTOP MATI TOTAL</div>
+              <strong>Aliran Listrik Pos Terputus (Jeglek)</strong>
+              <p>Semua proses pemeriksaan di laptop terhenti dan progress ter-reset.</p>
+              {onFlipBreaker && (
+                <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
+                  KEMBALI &amp; NAIKKAN JEGLEKAN LISTRIK [J]
+                </button>
+              )}
+            </div>
+          ) : news ? (
             <div className="news-forensic-lab">
-              {/* Interactive 3-Mode Scanner Gimmick Bar */}
+              {!isProcessed ? (
+                <div className="station-process-gate">
+                  <div className="news-viewport-frame">
+                    <img className="news-base-img" src={news.imageUrl} alt={news.headlineShown} />
+                  </div>
+                  <div className="news-readout-card">
+                    <span className="lab-lbl">{news.sourceDisplay} · {news.publishedDateShown}</span>
+                    <strong className="news-readout-headline">{news.headlineShown}</strong>
+                    {loadingPct !== undefined ? (
+                      <div className="forensic-loading-box" role="progressbar" aria-valuenow={loadingPct} aria-valuemin={0} aria-valuemax={100}>
+                        <div className="forensic-loading-meta">
+                          <span>MEMINDAI PIKSEL ELA &amp; DETEKTOR AI (HIVE)...</span>
+                          <strong>{loadingPct}%</strong>
+                        </div>
+                        <div className="forensic-loading-track">
+                          <div className="forensic-loading-fill" style={{ width: `${loadingPct}%` }} />
+                        </div>
+                      </div>
+                    ) : (
+                      <button type="button" className="station-process-btn" onClick={onStartProcess}>
+                        JALANKAN SCAN PIKSEL ELA &amp; DETEKTOR AI
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <>
+                  {/* Interactive 3-Mode Scanner Gimmick Bar */}
               <div className="news-mode-bar" role="tablist" aria-label="Mode Pemindaian Berita">
                 <button
                   type="button"
@@ -212,6 +263,8 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
                   </button>
                 </div>
               )}
+                </>
+              )}
             </div>
           ) : !lab ? (
             <div className="hw-laptop-idle">
@@ -254,46 +307,68 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
                 <span>{lab.declaredType}</span>
               </div>
 
-              <div className="lab-magic-box">
-                <span className="lab-lbl">MAGIC BYTES / HEADER ASLI (X-RAY):</span>
-                <div className="lab-magic-val">
-                  <DecryptedText
-                    key={`${item.id}-magic`}
-                    text={lab.realMagicBytes}
-                    animateOn="view"
-                    effect="scramble"
-                    sequential
-                    speed={22}
-                    scrambleColor="#F3DA64"
-                  />
+              {!isProcessed ? (
+                <div className="station-process-gate">
+                  {loadingPct !== undefined ? (
+                    <div className="forensic-loading-box" role="progressbar" aria-valuenow={loadingPct} aria-valuemin={0} aria-valuemax={100}>
+                      <div className="forensic-loading-meta">
+                        <span>MEMBEDAH MAGIC BYTES &amp; IZIN MANIFEST...</span>
+                        <strong>{loadingPct}%</strong>
+                      </div>
+                      <div className="forensic-loading-track">
+                        <div className="forensic-loading-fill" style={{ width: `${loadingPct}%` }} />
+                      </div>
+                    </div>
+                  ) : (
+                    <button type="button" className="station-process-btn" onClick={onStartProcess}>
+                      JALANKAN BEDAH FILE DI SANDBOX
+                    </button>
+                  )}
                 </div>
-              </div>
-
-              <div className="lab-flags dark-term">
-                <span className="lab-lbl">TEMUAN IZIN / STRUKTUR BERBAHAYA:</span>
-                <ul>
-                  {lab.riskFlags.map((flag, idx) => (
-                    <li key={idx}>{flag}</li>
-                  ))}
-                </ul>
-              </div>
-
-              {lab.embeddedUrl && (
-                <div className="dual-handoff-box">
-                  <div>
-                    <strong>METODE GANDA TERDETEKSI!</strong>
-                    <p>
-                      Dokumen PDF ini menyembunyikan URL: <code>{lab.embeddedUrl}</code>
-                    </p>
+              ) : (
+                <>
+                  <div className="lab-magic-box">
+                    <span className="lab-lbl">MAGIC BYTES / HEADER ASLI (X-RAY):</span>
+                    <div className="lab-magic-val">
+                      <DecryptedText
+                        key={`${item.id}-magic`}
+                        text={lab.realMagicBytes}
+                        animateOn="view"
+                        effect="scramble"
+                        sequential
+                        speed={22}
+                        scrambleColor="#F3DA64"
+                      />
+                    </div>
                   </div>
-                  <button
-                    type="button"
-                    className="handoff-btn"
-                    onClick={() => onJumpStation("link")}
-                  >
-                    LEMPAR URL KE MONITOR ③
-                  </button>
-                </div>
+
+                  <div className="lab-flags dark-term">
+                    <span className="lab-lbl">TEMUAN IZIN / STRUKTUR BERBAHAYA:</span>
+                    <ul>
+                      {lab.riskFlags.map((flag, idx) => (
+                        <li key={idx}>{flag}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  {lab.embeddedUrl && (
+                    <div className="dual-handoff-box">
+                      <div>
+                        <strong>METODE GANDA TERDETEKSI!</strong>
+                        <p>
+                          Dokumen PDF ini menyembunyikan URL: <code>{lab.embeddedUrl}</code>
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="handoff-btn"
+                        onClick={() => onJumpStation("link")}
+                      >
+                        LEMPAR URL KE MONITOR ③
+                      </button>
+                    </div>
+                  )}
+                </>
               )}
             </div>
           )}
