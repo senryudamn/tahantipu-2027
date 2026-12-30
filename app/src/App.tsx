@@ -41,12 +41,12 @@ import { MainMenu } from "./components/MainMenu";
 import { BootSequence } from "./components/BootSequence";
 import { CctvOverlay } from "./components/CctvOverlay";
 import { DeskScene3D } from "./components/DeskScene3D";
+import { JumpscareOverlay } from "./components/JumpscareOverlay";
 import { StationFileLab } from "./components/stations/StationFileLab";
 import { StationPhone } from "./components/stations/StationPhone";
 import { StationLinkQris } from "./components/stations/StationLinkQris";
 import { StationAudioDeck } from "./components/stations/StationAudioDeck";
 import { ReportCard } from "./components/ReportCard";
-import GlitchText from "./components/reactbits/GlitchText";
 import {
   AlertIcon,
   CctvIcon,
@@ -778,47 +778,13 @@ export const App: React.FC = () => {
   if (screen === "kidnapped") {
     return (
       <div className="workspace-app dark-shell">
-        <div className="kidnap-jumpscare-screen" role="alertdialog" aria-modal="true">
-          <div className="kidnap-glitch-bg" aria-hidden="true" />
-          <div className="kidnap-card">
-            <div className="kidnap-head-row">
-              <img
-                src={`${BASE_URL}intel/intel-blurred.jpg`}
-                alt="Sosok Intel Wajah Diblur"
-                className="kidnap-intel-photo"
-              />
-              <div>
-                <span className="kidnap-badge">● CAM 00 // SINKRONISASI TERPUTUS</span>
-                <h1 className="kidnap-title">
-                  <GlitchText mode="rgb" intensity={0.85} speed={0.8} color="#EF4444">
-                    KAMU DICULIK INTEL!!
-                  </GlitchText>
-                </h1>
-              </div>
-            </div>
-            <p className="kidnap-reason">{kidnapReason}</p>
-            <div className="kidnap-tips">
-              <strong>PANDUAN BERTAHAN FNAF:</strong>
-              <ul>
-                <li>Pantau <b>CCTV [C]</b> atau nyalakan <b>Senter [F]/[G]</b> saat mendengar langkah kaki.</li>
-                <li>Segera <b>Kunci Pintu Kiri [Q]</b> atau <b>Pintu Kanan [E]</b> bila Intel berdiri di depan pintu!</li>
-                <li>Matikan <b>Lampu [L]</b> dan jaga volume stiker <b>&le; 20%</b> agar tidak mencolok.</li>
-              </ul>
-            </div>
-            <div className="kidnap-actions">
-              <button type="button" className="boot-enter-btn" onClick={() => handleNewGame(difficulty)}>
-                ULANGI SHIFT ({diffConfig.label}) ▸
-              </button>
-              <button
-                type="button"
-                className="settings-back-btn"
-                onClick={() => setScreen("menu")}
-              >
-                KE MENU UTAMA
-              </button>
-            </div>
-          </div>
-        </div>
+        <JumpscareOverlay
+          kidnapReason={kidnapReason}
+          difficulty={difficulty}
+          muted={muted}
+          onRetry={() => handleNewGame(difficulty)}
+          onMenu={() => setScreen("menu")}
+        />
       </div>
     );
   }

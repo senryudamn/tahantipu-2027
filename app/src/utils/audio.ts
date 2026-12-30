@@ -341,6 +341,46 @@ export function playIntelJumpscare(muted: boolean): void {
   playSample("jumpscare", 0.85, muted);
 }
 
+/**
+ * Synthesizes loud close-mic black plastic bag crinkling & muffled breathing struggle
+ * as the Intel abducts the player by pulling a plastic sack over the camera.
+ */
+export function playPlasticBagRustle(muted: boolean): void {
+  if (muted) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+
+  const duration = 1.65;
+  const sampleCount = Math.floor(ctx.sampleRate * duration);
+  const buffer = ctx.createBuffer(1, sampleCount, ctx.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < sampleCount; i++) {
+    const t = i / ctx.sampleRate;
+    const burst =
+      Math.sin(t * 28) * 0.4 + Math.sin(t * 63) * 0.35 + (Math.random() * 2 - 1) * 0.65;
+    const env = Math.min(1, t * 8) * Math.max(0.15, 1 - t / duration);
+    data[i] = burst * env * (Math.random() > 0.35 ? 1 : 0.3);
+  }
+
+  const src = ctx.createBufferSource();
+  src.buffer = buffer;
+
+  const bandpass = ctx.createBiquadFilter();
+  bandpass.type = "bandpass";
+  bandpass.frequency.setValueAtTime(2400, ctx.currentTime);
+  bandpass.frequency.exponentialRampToValueAtTime(1100, ctx.currentTime + duration);
+  bandpass.Q.setValueAtTime(1.4, ctx.currentTime);
+
+  const gain = ctx.createGain();
+  gain.gain.setValueAtTime(0.42, ctx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.02, ctx.currentTime + duration);
+
+  src.connect(bandpass);
+  bandpass.connect(gain);
+  gain.connect(ctx.destination);
+  src.start();
+}
+
 export function playPosterHonk(muted: boolean): void {
   if (muted) return;
   const ctx = getCtx();

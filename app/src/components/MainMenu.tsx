@@ -32,7 +32,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
     <div className="fnaf-menu-stage" role="main" aria-label="Menu Utama TahanTipu 2027">
       <div className="fnaf-menu-backdrop" aria-hidden="true">
         <img
-          src={`${BASE_URL}intel/intel-blurred.jpg`}
+          src={`${BASE_URL}intel/intel-face-cutout.png`}
           alt=""
           className="fnaf-menu-entity"
         />
