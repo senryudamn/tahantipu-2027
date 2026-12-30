@@ -3770,67 +3770,49 @@ button:focus-visible {
   height: 100%;
 }
 
-/* Phase 2: Black LDPE Plastic Sack Pulling Down Over Eyes */
+/* Phase 2: Black LDPE Plastic Sack Pulling Down Over 3D Lens */
 .plastic-bag-pov {
   position: absolute;
   inset: 0;
   z-index: 5;
   pointer-events: none;
-  animation: bagPullOverHead 1.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: bagPullOverHead 1.95s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes bagPullOverHead {
   0% {
-    transform: translateY(-92%) scale(1.18);
-    opacity: 0.4;
+    transform: translateY(-45%) scale(1.1);
+    opacity: 0.25;
   }
-  28% {
-    transform: translateY(-4%) scale(1.06) rotate(-1.2deg);
-    opacity: 0.96;
-  }
-  58% {
-    transform: translateY(2%) scale(0.98) rotate(1.4deg);
-    opacity: 0.99;
+  25% {
+    transform: translateY(0%) scale(1.02) rotate(-0.8deg);
+    opacity: 0.88;
   }
   100% {
-    transform: translateY(0%) scale(1.02);
+    transform: translateY(0%) scale(1.05);
     opacity: 1;
   }
-}
-
-.plastic-bag-creases {
-  position: absolute;
-  inset: -4%;
-  width: 108%;
-  height: 108%;
-  animation: bagBreatheTwist 0.42s ease-in-out infinite alternate;
-}
-
-@keyframes bagBreatheTwist {
-  from { transform: scale(1) skewX(-0.8deg); }
-  to { transform: scale(1.04) skewX(1.1deg); }
 }
 
 .plastic-bag-sheen {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse at 32% 35%, rgba(255, 255, 255, 0.14) 0%, transparent 42%),
-    radial-gradient(ellipse at 68% 58%, rgba(239, 68, 68, 0.12) 0%, transparent 46%),
-    repeating-linear-gradient(128deg, rgba(255, 255, 255, 0.03) 0px, transparent 6px, rgba(0, 0, 0, 0.4) 14px);
-  mix-blend-mode: screen;
+    radial-gradient(ellipse at 34% 38%, rgba(255, 255, 255, 0.08) 0%, transparent 45%),
+    radial-gradient(ellipse at 68% 58%, rgba(239, 68, 68, 0.09) 0%, transparent 50%),
+    repeating-linear-gradient(128deg, rgba(255, 255, 255, 0.03) 0px, transparent 6px, rgba(0, 0, 0, 0.35) 14px);
 }
 
 .plastic-suffocate-vignette {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle, transparent 15%, #000000 72%);
-  animation: suffocateDark 1.75s ease-in forwards;
+  background: radial-gradient(circle, transparent 22%, #000000 76%);
+  animation: suffocateDark 1.95s ease-in forwards;
 }
 
 @keyframes suffocateDark {
-  0% { opacity: 0.45; }
-  65% { opacity: 0.88; }
+  0% { opacity: 0.35; }
+  65% { opacity: 0.82; }
   100% { opacity: 1; background: #000000; }
 }
 
