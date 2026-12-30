@@ -284,15 +284,15 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
               {(item.fileLab || news) && (
                 <button type="button" className="jump-btn" onClick={() => onJumpStation("file")}>
                   {news
-                    ? "SCAN PIKSEL & DETEKTOR AI DI LAPTOP ① →"
-                    : "BEDAH FILE DI LAPTOP ① →"}
+                    ? "SCAN PIKSEL & DETEKTOR AI DI LAPTOP ①"
+                    : "BEDAH FILE DI LAPTOP ①"}
                 </button>
               )}
               {item.linkQris && (
                 <button type="button" className="jump-btn" onClick={() => onJumpStation("link")}>
                   {news
-                    ? "CEK ARSIP PORTAL & CEKFAKTA DI MONITOR ③ →"
-                    : "PERIKSA LINK/QRIS DI MONITOR ③ →"}
+                    ? "CEK ARSIP PORTAL & CEKFAKTA DI MONITOR ③"
+                    : "PERIKSA LINK/QRIS DI MONITOR ③"}
                 </button>
               )}
               {deck && (
@@ -301,7 +301,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
                   className="jump-btn jump-orange"
                   onClick={() => onJumpStation("audio")}
                 >
-                  ATUR KENOP / EARPHONE DI RAK AUDIO ④ →
+                  ATUR KENOP / EARPHONE DI RAK AUDIO ④
                 </button>
               )}
             </div>

@@ -40,7 +40,7 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({ item, onJumpSt
                     className="jump-btn"
                     onClick={() => onJumpStation(st)}
                   >
-                    GESER KE STASIUN {st.toUpperCase()} →
+                    STASIUN {st.toUpperCase()}
                   </button>
                 ))}
               </div>

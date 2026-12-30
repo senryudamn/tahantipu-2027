@@ -207,7 +207,7 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
 
               {item.fileLab && (
                 <button type="button" className="handoff-btn" onClick={() => onJumpStation("file")}>
-                  METODE GANDA: LANJUT BEDAH .APK DI LAPTOP ① →
+                  METODE GANDA: LANJUT BEDAH .APK DI LAPTOP ①
                 </button>
               )}
             </div>

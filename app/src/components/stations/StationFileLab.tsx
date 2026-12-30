@@ -208,7 +208,7 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
                     className="handoff-btn"
                     onClick={() => onJumpStation("link")}
                   >
-                    CEK ARSIP MEDIA DI MONITOR ③ →
+                    CEK ARSIP MEDIA DI MONITOR ③
                   </button>
                 </div>
               )}
@@ -231,7 +231,7 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
                     className="jump-btn"
                     onClick={() => onJumpStation(st)}
                   >
-                    GESER KE STASIUN {st.toUpperCase()} →
+                    STASIUN {st.toUpperCase()}
                   </button>
                 ))}
               </div>
@@ -291,7 +291,7 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({ item, onJumpStat
                     className="handoff-btn"
                     onClick={() => onJumpStation("link")}
                   >
-                    LEMPAR URL KE MONITOR ③ →
+                    LEMPAR URL KE MONITOR ③
                   </button>
                 </div>
               )}

@@ -305,8 +305,8 @@ button:focus-visible {
 
 .risk-tag {
   border: 1.5px solid var(--ink);
-  border-radius: 999px;
-  padding: 2px 8px;
+  border-radius: 3px;
+  padding: 2px 7px;
   font-size: 9.5px;
   font-weight: 700;
   color: var(--paper-white);
@@ -393,7 +393,7 @@ button:focus-visible {
   background: var(--paper-white);
   color: var(--ink);
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 4px 10px 4px 4px;
   font-size: 11px;
   font-weight: 700;
@@ -432,7 +432,7 @@ button:focus-visible {
 .pin-alert {
   background: var(--stamp-red);
   color: var(--paper-white);
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 1px 6px;
   font-size: 9px;
 }
@@ -671,7 +671,7 @@ button:focus-visible {
 .req-chip {
   background: var(--sticky);
   border: 2px solid var(--ink);
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 4px 10px;
   font-size: 10.5px;
   font-weight: 700;
@@ -1151,7 +1151,7 @@ button:focus-visible {
   background: rgba(0, 0, 0, 0.35);
   color: #cbd5e1;
   padding: 3px 7px;
-  border-radius: 999px;
+  border-radius: 3px;
 }
 
 .wa-body {
@@ -1174,7 +1174,7 @@ button:focus-visible {
   font-size: 10px;
   font-weight: 700;
   padding: 3px 10px;
-  border-radius: 999px;
+  border-radius: 3px;
 }
 
 .wa-bubble {
@@ -1263,10 +1263,10 @@ button:focus-visible {
   left: 8px;
   right: 8px;
   bottom: 7px;
-  background: rgba(11, 20, 26, 0.84);
+  background: rgba(11, 20, 26, 0.88);
   color: var(--sticky);
-  border: 1px solid rgba(243, 218, 100, 0.5);
-  border-radius: 999px;
+  border: 1px solid rgba(243, 218, 100, 0.45);
+  border-radius: 3px;
   padding: 3px 8px;
   font-family: "IBM Plex Mono", monospace;
   font-size: 9.5px;
@@ -1908,7 +1908,7 @@ button:focus-visible {
   font-size: 11px;
   font-weight: 700;
   padding: 5px 12px;
-  border-radius: 999px;
+  border-radius: 3px;
 }
 
 .prank-explosion-card,
@@ -2128,28 +2128,30 @@ button:focus-visible {
   box-shadow: 3px 4px 0 var(--ink);
 }
 
-/* Report Sheet */
+/* Report Sheet — Dark Night-Shift Archival Dossier */
 .report-stage { padding: 8px 0; }
 .report-sheet {
   position: relative;
   max-width: 920px;
   margin: 12px auto 0;
-  background: var(--paper-card);
-  border: 3.5px solid var(--ink);
-  border-radius: 12px;
-  padding: 36px 28px 28px;
-  box-shadow: 6px 8px 0 var(--ink);
+  background: #0d1118;
+  color: #e2e8f0;
+  border: 1.5px solid #2b3445;
+  border-radius: 4px;
+  padding: 24px 26px 26px;
 }
-.tape-badge {
-  position: absolute;
-  top: -14px;
-  left: 50%;
-  transform: translateX(-50%) rotate(-1deg);
-  background: var(--sticky);
-  border: 2px solid var(--ink);
-  padding: 5px 18px;
-  font-size: 12px;
-  font-weight: 700;
+.report-doc-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px dashed #2b3445;
 }
 .report-top {
   display: flex;
@@ -2159,76 +2161,74 @@ button:focus-visible {
   flex-wrap: wrap;
   margin-bottom: 20px;
 }
-.report-title { margin: 0 0 4px; font-family: "Archivo Black", sans-serif; font-size: clamp(22px, 3vw, 32px); }
-.report-sub { margin: 0; font-size: 12.5px; color: var(--muted); }
+.report-title { margin: 0 0 4px; font-family: "Archivo Black", sans-serif; color: #f8fafc; font-size: clamp(20px, 2.8vw, 28px); }
+.report-sub { margin: 0; font-size: 12px; color: #94a3b8; }
 .report-badges-right { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.report-peel-stage { position: relative; width: 102px; height: 102px; flex-shrink: 0; }
+.report-peel-stage { position: relative; width: 96px; height: 96px; flex-shrink: 0; }
 .report-grade-stamp {
-  background: var(--paper-white);
-  border: 4px solid var(--safe-green);
-  border-radius: 8px;
+  background: #090c12;
+  border: 2px solid #4ade80;
+  border-radius: 4px;
   padding: 10px 18px;
   text-align: center;
-  color: var(--safe-green);
-  transform: rotate(3deg);
+  color: #4ade80;
 }
-.grade-big { font-family: "Archivo Black", sans-serif; font-size: 26px; }
-.grade-meme { font-size: 11px; font-weight: 700; }
+.grade-big { font-family: "Archivo Black", sans-serif; font-size: 24px; }
+.grade-meme { font-size: 11px; font-weight: 700; color: #cbd5e1; }
 
 .report-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
-  gap: 14px;
-  margin-bottom: 18px;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 .metric-box {
-  border: 2.5px solid var(--ink);
-  border-radius: 8px;
+  background: #131924;
+  color: #f8fafc;
+  border: 1px solid #2b3445;
+  border-radius: 4px;
   padding: 14px 16px;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
-.metric-manila { background: var(--manila); }
-.metric-vu { background: var(--vu-faceplate); color: var(--vu-backlight); }
-.metric-blue { background: var(--desk-blue); color: var(--paper-white); }
-.metric-lbl { font-size: 11px; font-weight: 700; }
-.metric-val { font-family: "Archivo Black", sans-serif; font-size: 30px; }
-.metric-note { font-size: 11.5px; }
+.metric-lbl { font-family: "IBM Plex Mono", monospace; font-size: 10.5px; font-weight: 700; color: #94a3b8; letter-spacing: 0.04em; }
+.metric-val { font-family: "Archivo Black", sans-serif; font-size: 28px; color: #f3da64; }
+.metric-note { font-size: 11.5px; color: #cbd5e1; }
 
 .report-diagnosis {
-  background: var(--paper-white);
-  border: 2.5px solid var(--ink);
-  border-radius: 8px;
+  background: #090c12;
+  color: #e2e8f0;
+  border: 1px solid #2b3445;
+  border-radius: 4px;
   padding: 16px 18px;
   margin-bottom: 20px;
 }
-.report-diagnosis h3 { margin: 0 0 8px; font-family: "Space Grotesk", sans-serif; }
-.report-diagnosis ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; }
+.report-diagnosis h3 { margin: 0 0 8px; font-family: "Space Grotesk", sans-serif; color: #f3da64; }
+.report-diagnosis ul { margin: 0; padding-left: 18px; font-size: 12.5px; line-height: 1.6; color: #cbd5e1; }
 
-.report-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.report-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .report-actions button {
   flex: 1;
   min-width: min(200px, 100%);
-  border: 2.5px solid var(--ink);
-  border-radius: 8px;
-  padding: 14px 16px;
+  border: 1.5px solid #334155;
+  border-radius: 4px;
+  padding: 12px 14px;
   font-family: "Space Grotesk", sans-serif;
   font-weight: 700;
-  font-size: 14px;
-  box-shadow: 3px 4px 0 var(--ink);
+  font-size: 13px;
 }
 .hold-challenge-btn {
   flex: 1.15;
   min-width: min(230px, 100%);
   height: auto !important;
-  min-height: 48px;
+  min-height: 46px;
   padding: 12px 12px !important;
   font-size: 13px !important;
   line-height: 1.25 !important;
   text-align: center;
-  border: 2.5px solid var(--ink) !important;
-  box-shadow: 3px 4px 0 var(--ink);
+  border: 1.5px solid #334155 !important;
+  border-radius: 4px !important;
   font-family: "Space Grotesk", sans-serif;
 }
 
@@ -2237,9 +2237,9 @@ button:focus-visible {
   text-align: center;
   justify-content: center;
 }
-.btn-cobalt { background: var(--xray-cobalt); color: var(--paper-white); }
-.btn-yellow { background: var(--sticky); color: var(--ink); }
-.btn-paper { background: var(--paper-white); color: var(--ink); }
+.btn-cobalt { background: #1e3a8a; color: #f8fafc; border-color: #3b82f6 !important; }
+.btn-yellow { background: #f3da64; color: #111827; border-color: #f3da64 !important; }
+.btn-paper { background: #161c26; color: #e2e8f0; border-color: #334155 !important; }
 
 /* ======================================= */
 /* 5. NEWS FORENSIC LAB & ELA / AI SCANNER */
@@ -2888,18 +2888,13 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  background: #7f1d1d;
-  border: 1.5px solid #f87171;
-  border-radius: 6px;
+  background: rgba(20, 12, 14, 0.92);
+  border: 1px solid #ef4444;
+  border-radius: 3px;
   padding: 3px 9px;
+  font-family: "IBM Plex Mono", monospace;
   font-size: 11px;
-  color: #fef2f2;
-  animation: threatPulse 0.9s ease-in-out infinite alternate;
-}
-
-@keyframes threatPulse {
-  from { box-shadow: 0 0 0 rgba(239, 68, 68, 0.2); }
-  to { box-shadow: 0 0 12px rgba(239, 68, 68, 0.75); }
+  color: #fecaca;
 }
 
 .fnaf-defend-btn {
@@ -2979,7 +2974,7 @@ button:focus-visible {
   background: #182229;
   color: #86efac;
   border: 1px solid #334155;
-  border-radius: 999px;
+  border-radius: 3px;
   padding: 4px 10px;
   font-size: 10.5px;
   font-style: italic;
@@ -4177,26 +4172,6 @@ button:focus-visible {
   align-items: center;
   gap: 8px;
   width: min(560px, calc(100vw - 260px));
-}
-
-.fnaf-subtle-hint {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(8, 10, 15, 0.72);
-  color: #cbd5e1;
-  border: 1px solid rgba(148, 163, 184, 0.25);
-  padding: 4px 10px;
-  border-radius: 4px;
-  font-size: 10.5px;
-}
-
-.fnaf-subtle-hint button {
-  background: transparent;
-  border: none;
-  color: #f3da64;
-  font-weight: 700;
-  font-size: 10px;
 }
 
 .fnaf-flip-bar {

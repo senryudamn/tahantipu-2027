@@ -1,7 +1,7 @@
 import React from "react";
 import type { CctvCameraId } from "../types";
 import { CctvScene3D } from "./CctvScene3D";
-import { AlertIcon, CheckIcon, CloseIcon, LockIcon, UnlockIcon } from "./Icons";
+import { CloseIcon, LockIcon, UnlockIcon } from "./Icons";
 
 interface CctvOverlayProps {
   activeCam: CctvCameraId;
@@ -96,22 +96,10 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
 
             <div className="cctv-feed-hud">
               <span>{info.desc}</span>
-              <span className={hasIntelHere ? "cctv-alert-text" : "cctv-safe-text"}>
-                {hasIntelHere ? (
-                  <>
-                    <AlertIcon size={14} />
-                    <span>
-                      {intelStage === "door"
-                        ? `SOSOK INTEL TEPAT DI DEPAN ${activeCam === "cam1" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!!`
-                        : "TERDETEKSI PERGERAKAN OKNUM INTEL!"}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <CheckIcon size={14} />
-                    <span>KAMERA BERSIH · TIDAK ADA PENYUSUP</span>
-                  </>
-                )}
+              <span className="cctv-safe-text">
+                {leftDoorClosed || rightDoorClosed
+                  ? `PINTU: ${leftDoorClosed ? "KIRI TERKUNCI " : ""}${rightDoorClosed ? "KANAN TERKUNCI" : ""}`
+                  : "SIGNAL LIVE // NIGHT VISION"}
               </span>
             </div>
           </div>
@@ -120,25 +108,23 @@ export const CctvOverlay: React.FC<CctvOverlayProps> = ({
             <span className="cctv-map-title">PETA KAMERA 3D</span>
             <div className="cctv-map-grid">
               {(["cam4", "cam3", "cam1", "cam2"] as CctvCameraId[]).map((cam) => {
-                const spotted = intelCam === cam && intelStage !== "none";
                 return (
                   <button
                     key={cam}
                     type="button"
-                    className={`cctv-cam-btn ${activeCam === cam ? "active" : ""} ${spotted ? "spotted" : ""}`}
+                    className={`cctv-cam-btn ${activeCam === cam ? "active" : ""}`}
                     onClick={() => onSelectCam(cam)}
                   >
                     <strong>{CAM_INFO[cam].code}</strong>
                     <span>{CAM_INFO[cam].name}</span>
-                    {spotted && <em className="cam-warn-tag">● GERAK</em>}
                   </button>
                 );
               })}
             </div>
             <div className="cctv-tip-box">
-              <strong>PANDUAN CCTV:</strong>
+              <strong>OPERASI POS:</strong>
               <p>
-                Jika Intel terlihat di <b>CAM 01</b>, putar ke kiri lalu tekan tombol merah <b>DOOR [Q]</b>. Jika di <b>CAM 02</b>, tutup pintu kanan <b>[E]</b>.
+                Amati bayangan di lorong <b>CAM 01</b> (kiri) atau <b>CAM 02</b> (kanan). Cek senter dinding sebelum mengunci pintu <b>[Q/E]</b>.
               </p>
             </div>
           </aside>

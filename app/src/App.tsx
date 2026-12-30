@@ -50,7 +50,6 @@ import { ReportCard } from "./components/ReportCard";
 import {
   AlertIcon,
   CctvIcon,
-  EyeIcon,
 } from "./components/Icons";
 import Noise from "./components/reactbits/Noise";
 import Counter from "./components/reactbits/Counter";
@@ -69,7 +68,6 @@ interface SavedState {
   audioTriggeredMap: Record<string, boolean>;
   safeWhisperMap: Record<string, boolean>;
   earphoneSavedMap: Record<string, boolean>;
-  guideDismissed?: boolean;
 }
 
 const DEFAULT_SETTINGS: GameSettings = {
@@ -116,7 +114,6 @@ function loadSavedState(): SavedState | null {
       audioTriggeredMap: parsed.audioTriggeredMap ?? {},
       safeWhisperMap: parsed.safeWhisperMap ?? {},
       earphoneSavedMap: parsed.earphoneSavedMap ?? {},
-      guideDismissed: Boolean(parsed.guideDismissed),
     };
   } catch {
     return null;
@@ -139,7 +136,6 @@ export const App: React.FC = () => {
   );
   const [screen, setScreen] = useState<ScreenRoute>("menu");
   const [showReport, setShowReport] = useState(false);
-  const [showGuide, setShowGuide] = useState(!(initialSave?.guideDismissed ?? false));
   const [blackoutSecLeft, setBlackoutSecLeft] = useState<number | null>(null);
 
   const [deckOrder, setDeckOrder] = useState<string[]>(
@@ -227,7 +223,6 @@ export const App: React.FC = () => {
         audioTriggeredMap,
         safeWhisperMap,
         earphoneSavedMap,
-        guideDismissed: !showGuide,
       };
       localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
       setHasSavedRun(true);
@@ -245,7 +240,6 @@ export const App: React.FC = () => {
     audioTriggeredMap,
     safeWhisperMap,
     earphoneSavedMap,
-    showGuide,
   ]);
 
   const activeCase = useMemo(() => {
@@ -563,7 +557,7 @@ export const App: React.FC = () => {
     if (intelStage === "near") {
       const t = window.setTimeout(() => {
         playIntelFootsteps(muted);
-        playThreatBeep(muted);
+        // Intel quietly reaches doorway with zero HUD alert or countdown beep — rely on footsteps, CCTV & Light [F]/[G]
         setIntelStage("door");
         setIntelCam(intelSide === "left" ? "cam1" : "cam2");
         setIntelDoorTimer(diffConfig.doorGraceSec);
@@ -857,7 +851,7 @@ export const App: React.FC = () => {
               speakerVolume={speakerVolume}
               earphoneOn={earphoneOn}
               lampOn={lampOn}
-              threatActive={Boolean(activeThreat) || intelAtDoor}
+              threatActive={Boolean(activeThreat)}
               powerBrownout={powerBrownout}
               shiftClockText={shiftClockText}
               leftDoorClosed={leftDoorClosed}
@@ -945,56 +939,16 @@ export const App: React.FC = () => {
             </>
           )}
 
-          {/* Crisp Single-Line Alert & FNAF Bottom Flip Bar */}
+          {/* Clean Bottom Bar: Non-Intel Call/Bomb Threat & FNAF CCTV Flip Trigger */}
           <div className="fnaf-bottom-center">
-            {blackoutSecLeft !== null ? (
-              <div className="fnaf-threat-inline intel-danger" role="alert">
-                <AlertIcon size={15} />
+            {activeThreat && (
+              <div className="fnaf-threat-inline" role="alert">
+                <AlertIcon size={14} />
                 <span>
-                  <strong>DAYA HABIS TOTAL (0%)!</strong> Intel mendekat dalam gelap... ({blackoutSecLeft}d)
+                  <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
                 </span>
-              </div>
-            ) : intelAtDoor ? (
-              <div className="fnaf-threat-inline intel-danger" role="alert">
-                <EyeIcon size={15} />
-                <span>
-                  <strong>
-                    SOSOK INTEL DI {intelSide === "left" ? "PINTU KIRI [Q]" : "PINTU KANAN [E]"}!
-                  </strong>{" "}
-                  ({intelDoorTimer}d)
-                </span>
-                <button
-                  type="button"
-                  className="fnaf-defend-btn"
-                  onClick={intelSide === "left" ? handleToggleLeftDoor : handleToggleRightDoor}
-                >
-                  {(intelSide === "left" && leftDoorClosed) ||
-                  (intelSide === "right" && rightDoorClosed)
-                    ? "PINTU TERKUNCI ✓"
-                    : `KUNCI PINTU ${intelSide === "left" ? "[Q]" : "[E]"}!`}
-                </button>
-              </div>
-            ) : (
-              activeThreat && (
-                <div className="fnaf-threat-inline" role="alert">
-                  <AlertIcon size={15} />
-                  <span>
-                    <strong>{activeThreat.title}</strong> ({activeThreat.secondsLeft}d)
-                  </span>
-                  <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
-                    {activeThreat.actionLabel}
-                  </button>
-                </div>
-              )
-            )}
-
-            {cameraMode === "overview" && showGuide && (
-              <div className="fnaf-subtle-hint" role="region" aria-label="Petunjuk Shift">
-                <span>
-                  Geser kursor ke kiri/kanan untuk klik tombol <b>DOOR/LIGHT</b> di dinding · Klik perangkat berkedip di meja ({activeCase.requiredStations.map((s) => STATION_META[s].short).join(" & ")})
-                </span>
-                <button type="button" onClick={() => setShowGuide(false)}>
-                  Tutup
+                <button type="button" className="fnaf-defend-btn" onClick={handleDefendThreat}>
+                  {activeThreat.actionLabel}
                 </button>
               </div>
             )}

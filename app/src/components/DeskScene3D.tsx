@@ -339,7 +339,7 @@ function drawAuxCrtCanvas(ctx: CanvasRenderingContext2D, clockText: string, aler
 
   ctx.font = "14px monospace";
   ctx.fillStyle = alert ? "#F87171" : "#93C5FD";
-  ctx.fillText(alert ? "CEK PINTU / CCTV!" : "LINK: OK · ELA: RDY", 16, 120);
+  ctx.fillText(alert ? "ANOMALI JARINGAN!" : "LINK: OK · ELA: RDY", 16, 120);
   ctx.fillText("DAYA MEJA: STABIL", 16, 150);
 }
 
@@ -1124,8 +1124,9 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       leftHallLight.intensity += ((llOn ? 4.4 : 0) - leftHallLight.intensity) * Math.min(1, smooth * 2.4);
       rightHallLight.intensity += ((rlOn ? 4.4 : 0) - rightHallLight.intensity) * Math.min(1, smooth * 2.4);
 
-      leftIntelRig.root.visible = intelLeftRef.current && (llOn || !leftDoorRef.current);
-      rightIntelRig.root.visible = intelRightRef.current && (rlOn || !rightDoorRef.current);
+      // Authentic FNAF horror: Intel outside observation window is revealed ONLY when player turns on corridor Light [F]/[G]!
+      leftIntelRig.root.visible = intelLeftRef.current && llOn;
+      rightIntelRig.root.visible = intelRightRef.current && rlOn;
       if (leftIntelRig.root.visible) {
         leftIntelRig.updatePose(now * 0.001, "door");
       }

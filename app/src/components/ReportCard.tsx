@@ -108,26 +108,29 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
 
   return (
     <section className="report-sheet" aria-label="Rapor Ketahanan Digital 2027">
-      <div className="tape-badge">RAPOR KETAHANAN DIGITAL 2027</div>
+      <div className="report-doc-header">
+        <span>ARSIP SHIFT MALAM // OC KODING 2027</span>
+        <span>STATUS: SELESAI</span>
+      </div>
 
       <div className="report-top">
         <div>
-          <h2 className="report-title">SERTIFIKAT LAB FORENSIK 2027</h2>
+          <h2 className="report-title">LAPORAN AKHIR SHIFT FORENSIK</h2>
           <p className="report-sub">
-            Uji {stats.totalCases} Kasus Multi-Stasiun (APK, PDF, Link, QRIS, Audio, Berita AI &amp; Timpaan) · OC Koding
+            Audit {stats.totalCases} Berkas Multi-Stasiun (APK, PDF, Link, QRIS, Audio, Berita AI &amp; Timpaan)
           </p>
         </div>
 
         <div className="report-badges-right">
-          <div className="report-peel-stage" title="Arahkan kursor untuk mengelupas segel!">
+          <div className="report-peel-stage" title="Segel evaluasi shift">
             <StickerPeel
               imageSrc={`${import.meta.env?.BASE_URL ?? "/"}stickers/lulus-detektif.svg`}
-              width={92}
+              width={86}
               finish="matte"
               peelBackHoverPct={30}
               peelBackActivePct={48}
               draggable={false}
-              rotate={-4}
+              rotate={-3}
             />
           </div>
           <div className="report-grade-stamp">
@@ -138,7 +141,7 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
       </div>
 
       <div className="report-metrics">
-        <div className="metric-box metric-manila">
+        <div className="metric-box">
           <span className="metric-lbl">AKURASI ANTI-SCAM</span>
           <strong className="metric-val">
             {stats.correctCount} / {stats.totalCases}
@@ -146,22 +149,22 @@ export const ReportCard: React.FC<ReportCardProps> = ({ stats, onRestart, onBack
           <span className="metric-note">Integritas Keamanan: {stats.integrity}%</span>
         </div>
 
-        <div className="metric-box metric-vu">
+        <div className="metric-box">
           <span className="metric-lbl">SISA HARGA DIRI (VU)</span>
           <strong className="metric-val">{stats.hargaDiri}%</strong>
           <span className="metric-note">
             {stats.audioTrapsTriggered === 0
-              ? "Lolos semua prank audio!"
+              ? "Lolos seluruh prank audio"
               : `${stats.audioTrapsTriggered}x keprank stiker bersuara`}
           </span>
         </div>
 
-        <div className="metric-box metric-blue">
+        <div className="metric-box">
           <span className="metric-lbl">METODE GANDA TUNTAS</span>
           <strong className="metric-val">
             {stats.dualMethodCompleteCount} / {stats.dualMethodTotalCount}
           </strong>
-          <span className="metric-note">Gelar: {stats.memeTitle}</span>
+          <span className="metric-note">Predikat: {stats.memeTitle}</span>
         </div>
       </div>
 
