@@ -4577,13 +4577,29 @@ button:focus-visible {
   font-weight: 700;
 }
 
-.fnaf-flip-bar.is-blackout-breaker {
-  background: rgba(127, 29, 29, 0.88);
-  border-color: #f87171;
-  color: #fef2f2;
+.fnaf-blackout-notice {
+  width: 100%;
+  background: rgba(20, 10, 12, 0.9);
+  border: 1.5px solid #dc2626;
+  border-radius: 4px;
+  padding: 8px 12px;
+  color: #fecaca;
   font-family: "IBM Plex Mono", monospace;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
+  text-align: center;
+}
+
+.breaker-hud-loading {
+  width: 100%;
+  background: rgba(11, 17, 26, 0.94);
+  border: 1.5px solid #f3da64;
+  border-radius: 4px;
+  padding: 9px 12px;
+}
+
+.breaker-fill {
+  background: #f3da64;
 }
 
 .fnaf-custom-case-box {

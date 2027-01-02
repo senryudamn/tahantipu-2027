@@ -15,6 +15,7 @@ interface DeskScene3DProps {
   threatActive?: boolean;
   powerBrownout?: boolean;
   blackoutActive?: boolean;
+  breakerLoadingPct?: number | null;
   shiftClockText?: string;
   leftDoorClosed?: boolean;
   rightDoorClosed?: boolean;
@@ -49,7 +50,7 @@ const ACTION_HINTS: Record<WorldActionId, string> = {
   "left-light": "KLIK · SENTER LORONG KIRI [F]",
   "right-door": "KLIK · KUNCI / BUKA PINTU KANAN [E]",
   "right-light": "KLIK · SENTER LORONG KANAN [G]",
-  breaker: "KLIK · NAIKKAN JEGLEKAN LISTRIK [J]",
+  breaker: "KLIK · TEKAN TOMBOL SEKRING",
   "poster-honk": "POS JAGA · BOOP",
 };
 
@@ -324,7 +325,7 @@ function createBreakerPlateTexture(): THREE.CanvasTexture {
   ctx.fillText("OFF [JEGLEK]", 46, 265);
   ctx.fillStyle = "#F3DA64";
   ctx.font = "bold 15px monospace";
-  ctx.fillText("TOMBOL [J]", 56, 294);
+  ctx.fillText("TEKAN SEKRING", 46, 294);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -437,6 +438,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   threatActive = false,
   powerBrownout = false,
   blackoutActive = false,
+  breakerLoadingPct = null,
   shiftClockText = "12:00 AM",
   leftDoorClosed = false,
   rightDoorClosed = false,
@@ -463,6 +465,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   brownoutRef.current = powerBrownout;
   const blackoutRef = useRef<boolean>(blackoutActive);
   blackoutRef.current = blackoutActive;
+  const breakerLoadingRef = useRef<number | null>(breakerLoadingPct);
+  breakerLoadingRef.current = breakerLoadingPct;
   const leftDoorRef = useRef<boolean>(leftDoorClosed);
   leftDoorRef.current = leftDoorClosed;
   const rightDoorRef = useRef<boolean>(rightDoorClosed);
@@ -502,7 +506,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
   const panBiasRef = useRef(0);
 
   const screensUpdateRef = useRef<
-    ((item: CaseItem, overload: boolean, vol: number, ear: boolean, clk: string, alert: boolean, off: boolean) => void) | null
+    ((item: CaseItem, overload: boolean, vol: number, ear: boolean, clk: string, alert: boolean, off: boolean, brkLoad: number | null) => void) | null
   >(null);
   const [webglFailed, setWebglFailed] = useState(false);
   const [hoveredAction, setHoveredAction] = useState<WorldActionId | null>(null);
@@ -515,9 +519,10 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       earphoneOn,
       shiftClockText,
       threatActive || audioTriggered,
-      blackoutActive
+      blackoutActive,
+      breakerLoadingPct
     );
-  }, [activeCase, audioTriggered, speakerVolume, earphoneOn, shiftClockText, threatActive, blackoutActive]);
+  }, [activeCase, audioTriggered, speakerVolume, earphoneOn, shiftClockText, threatActive, blackoutActive, breakerLoadingPct]);
 
   useEffect(() => {
     const container = mountRef.current;
@@ -910,14 +915,14 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     interactiveEntries.push({ action: "right-door", group: rightDoorBtnMesh });
     interactiveEntries.push({ action: "right-light", group: rightLightBtnMesh });
 
-    // MCB BREAKER PANEL ("JEGLEKAN LISTRIK [J]") ON BACK WALL LEFT OF DESK
+    // MCB BREAKER PANEL ("TEKAN SEKRING") ON BACK WALL LEFT OF DESK — LED mounted cleanly above header bezel
     const breakerTex = track(createBreakerPlateTexture());
     const breakerPlateMat = track(new THREE.MeshStandardMaterial({ map: breakerTex, roughness: 0.45 }));
     const breakerBox = addBox(scene, 0.30, 0.44, 0.08, breakerPlateMat, -1.66, 1.24, -1.39);
     const breakerLedMat = track(
       new THREE.MeshStandardMaterial({ color: "#22C55E", emissive: "#22C55E", emissiveIntensity: 1.0 })
     );
-    addBox(scene, 0.04, 0.04, 0.03, breakerLedMat, -1.66, 1.41, -1.34, false, false);
+    const breakerLedMesh = addBox(scene, 0.06, 0.032, 0.032, breakerLedMat, -1.66, 1.48, -1.36, false, false);
     const breakerPivot = new THREE.Group();
     breakerPivot.position.set(-1.66, 1.22, -1.34);
     addBox(breakerPivot, 0.14, 0.045, 0.075, darkMetalMat, 0, 0, 0.03);
@@ -928,6 +933,7 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
     scene.add(breakerGlowLight);
     interactiveEntries.push({ action: "breaker", group: breakerBox });
     interactiveEntries.push({ action: "breaker", group: breakerPivot });
+    interactiveEntries.push({ action: "breaker", group: breakerLedMesh });
 
     const leftHallLight = new THREE.PointLight("#F8FAFC", 0, 3.8, 1.4);
     leftHallLight.position.set(leftWallX - 0.26, 1.45, -0.35);
@@ -956,20 +962,22 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       ear: boolean,
       clk: string,
       alert: boolean,
-      off: boolean
+      off: boolean,
+      brkLoad: number | null
     ) => {
       if (off) {
-        drawScreenCanvas(lapScr.ctx, "#05070A", "POWER OFF // JEGLEK", ["LISTRIK POS PADAM", "Naikkan jeglekan [J]!"], "#1E293B");
+        const msg = brkLoad !== null ? `REBOOT SEKRING... ${brkLoad}%` : "Tekan sekring di dinding!";
+        drawScreenCanvas(lapScr.ctx, "#05070A", "POWER OFF // JEGLEK", ["LISTRIK POS PADAM", msg], "#1E293B");
         lapScr.tex.needsUpdate = true;
-        lapMat.emissiveIntensity = 0.05;
+        lapMat.emissiveIntensity = brkLoad !== null ? 0.18 : 0.05;
 
-        drawScreenCanvas(hpScr.ctx, "#05070A", "POWER OFF", ["DAYA CHARGER PADAM", "Naikkan jeglekan [J]!"], "#1E293B");
+        drawScreenCanvas(hpScr.ctx, "#05070A", "POWER OFF", ["DAYA CHARGER PADAM", msg], "#1E293B");
         hpScr.tex.needsUpdate = true;
-        hpMat.emissiveIntensity = 0.05;
+        hpMat.emissiveIntensity = brkLoad !== null ? 0.18 : 0.05;
 
-        drawScreenCanvas(linkScr.ctx, "#05070A", "NO SIGNAL // OFF", ["MONITOR MATI", "Naikkan jeglekan [J]!"], "#1E293B");
+        drawScreenCanvas(linkScr.ctx, "#05070A", "NO SIGNAL // OFF", ["MONITOR MATI", msg], "#1E293B");
         linkScr.tex.needsUpdate = true;
-        linkMat.emissiveIntensity = 0.05;
+        linkMat.emissiveIntensity = brkLoad !== null ? 0.18 : 0.05;
 
         auxScr.ctx.fillStyle = "#040608";
         auxScr.ctx.fillRect(0, 0, 256, 192);
@@ -1040,7 +1048,8 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       earphoneOn,
       shiftClockText,
       threatActive || audioTriggered,
-      blackoutActive
+      blackoutActive,
+      breakerLoadingPct
     );
 
     const raycaster = new THREE.Raycaster();
@@ -1204,14 +1213,23 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       const targetLampX = mode === "overview" ? panBiasRef.current * 0.6 : CAMERA_PRESETS[mode].lampX;
       ceilingSpot.target.position.x += (targetLampX - ceilingSpot.target.position.x) * smooth;
 
-      // Animate 3D MCB Breaker Lever & Emergency Red Trip LED
-      const breakerTargetRotX = blackoutRef.current ? 0.62 : -0.48;
+      // Animate 3D MCB Breaker Lever & Emergency Red / Charging Amber LED
+      const isCharging = breakerLoadingRef.current !== null;
+      const breakerTargetRotX = blackoutRef.current && !isCharging ? 0.62 : -0.48;
       breakerPivot.rotation.x += (breakerTargetRotX - breakerPivot.rotation.x) * Math.min(1, smooth * 2.5);
-      if (blackoutRef.current) {
+      if (isCharging) {
+        const pulse = 1.0 + Math.sin(now * 0.016) * 0.55;
+        breakerLedMat.color.set("#F3DA64");
+        breakerLedMat.emissive.set("#F3DA64");
+        breakerLedMat.emissiveIntensity = pulse;
+        breakerGlowLight.color.set("#F3DA64");
+        breakerGlowLight.intensity = 1.3 + Math.sin(now * 0.016) * 0.5;
+      } else if (blackoutRef.current) {
         const pulse = 0.9 + Math.sin(now * 0.008) * 0.6;
         breakerLedMat.color.set("#EF4444");
         breakerLedMat.emissive.set("#EF4444");
         breakerLedMat.emissiveIntensity = pulse;
+        breakerGlowLight.color.set("#EF4444");
         breakerGlowLight.intensity = 1.2 + Math.sin(now * 0.008) * 0.55;
       } else {
         breakerLedMat.color.set("#22C55E");
@@ -1324,9 +1342,11 @@ export const DeskScene3D: React.FC<DeskScene3DProps> = ({
       {/* Clean single-line hover reticle label inside 3D view */}
       {cameraMode === "overview" && hoveredAction && (
         <div className="fnaf-hover-reticle" aria-live="polite">
-          {blackoutActive && hoveredAction !== "breaker" && hoveredAction !== "poster-honk"
-            ? "LISTRIK JEGLEK · NAIKKAN JEGLEKAN MCB [J] DULU"
-            : ACTION_HINTS[hoveredAction]}
+          {hoveredAction === "breaker" && breakerLoadingPct !== null
+            ? `MENYALAKAN SEKRING... ${breakerLoadingPct}%`
+            : blackoutActive && hoveredAction !== "breaker" && hoveredAction !== "poster-honk"
+              ? "LISTRIK JEGLEK · TEKAN TOMBOL SEKRING DI DINDING KIRI"
+              : ACTION_HINTS[hoveredAction]}
         </div>
       )}
     </div>

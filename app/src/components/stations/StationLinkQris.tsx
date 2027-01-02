@@ -9,7 +9,7 @@ interface StationLinkQrisProps {
   loadingPct?: number;
   blackoutActive: boolean;
   onStartProcess: () => void;
-  onFlipBreaker?: () => void;
+  onReturnToDesk?: () => void;
   onJumpStation: (station: StationId) => void;
 }
 
@@ -19,7 +19,7 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({
   loadingPct,
   blackoutActive,
   onStartProcess,
-  onFlipBreaker,
+  onReturnToDesk,
   onJumpStation,
 }) => {
   const monitorRef = useRef<HTMLDivElement>(null);
@@ -39,9 +39,9 @@ export const StationLinkQris: React.FC<StationLinkQrisProps> = ({
             <div className="blackout-code">MONITOR NO SIGNAL // POWER CUT</div>
             <strong>Aliran Listrik Pos Padam (Jeglek)</strong>
             <p>Monitor X-Ray Sandbox mati total &amp; proses pelacakan link ter-reset.</p>
-            {onFlipBreaker && (
-              <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
-                NAIKKAN JEGLEKAN LISTRIK [J]
+            {onReturnToDesk && (
+              <button type="button" className="breaker-quick-btn" onClick={onReturnToDesk}>
+                KEMBALI KE KURSI &amp; TEKAN SEKRING
               </button>
             )}
           </div>

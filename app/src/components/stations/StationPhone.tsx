@@ -14,7 +14,7 @@ interface StationPhoneProps {
   safeWhispered: boolean;
   earphoneSaved: boolean;
   onStartProcess: () => void;
-  onFlipBreaker?: () => void;
+  onReturnToDesk?: () => void;
   onTriggerAudioTrap: () => void;
   onJumpStation: (station: StationId) => void;
 }
@@ -48,7 +48,7 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
   safeWhispered,
   earphoneSaved,
   onStartProcess,
-  onFlipBreaker,
+  onReturnToDesk,
   onTriggerAudioTrap,
   onJumpStation,
 }) => {
@@ -104,9 +104,9 @@ export const StationPhone: React.FC<StationPhoneProps> = ({
               <div className="blackout-code">HP OFFLINE // DAYA MATI</div>
               <strong>Listrik Pos Padam (Jeglek)</strong>
               <p>Router &amp; pengisi daya HP terputus. Seluruh proses loading HP ter-reset.</p>
-              {onFlipBreaker && (
-                <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
-                  NAIKKAN JEGLEKAN LISTRIK [J]
+              {onReturnToDesk && (
+                <button type="button" className="breaker-quick-btn" onClick={onReturnToDesk}>
+                  KEMBALI KE KURSI &amp; TEKAN SEKRING
                 </button>
               )}
             </div>

@@ -203,6 +203,18 @@ export function stepStationLoading(
   return { nextMap, completed };
 }
 
+export function stepBreakerLoading(
+  currentPct: number | null,
+  delta = 10
+): { nextPct: number | null; restored: boolean } {
+  if (currentPct === null) return { nextPct: null, restored: false };
+  const next = currentPct + delta;
+  if (next >= 100) {
+    return { nextPct: null, restored: true };
+  }
+  return { nextPct: next, restored: false };
+}
+
 export function shuffleCaseIds(cases: CaseItem[]): string[] {
   const ids = cases.map((c) => c.id);
   for (let i = ids.length - 1; i > 0; i--) {

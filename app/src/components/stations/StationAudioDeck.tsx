@@ -16,7 +16,7 @@ interface StationAudioDeckProps {
   safeWhispered: boolean;
   earphoneSaved: boolean;
   onStartProcess: () => void;
-  onFlipBreaker?: () => void;
+  onReturnToDesk?: () => void;
   onVolumeChange: (val: number) => void;
   onToggleEarphone: (on: boolean) => void;
   onTriggerAudioTrap: () => void;
@@ -45,7 +45,7 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
   safeWhispered,
   earphoneSaved,
   onStartProcess,
-  onFlipBreaker,
+  onReturnToDesk,
   onVolumeChange,
   onToggleEarphone,
   onTriggerAudioTrap,
@@ -83,9 +83,9 @@ export const StationAudioDeck: React.FC<StationAudioDeckProps> = ({
           <div className="blackout-code">PVM AUDIO OFF // DAYA MATI</div>
           <strong>Rak Audio &amp; Pengukur VU Tidak Aktif</strong>
           <p>Aliran listrik terputus; seluruh kalibrasi audio yang sedang berjalan ter-reset.</p>
-          {onFlipBreaker && (
-            <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
-              NAIKKAN JEGLEKAN LISTRIK [J]
+          {onReturnToDesk && (
+            <button type="button" className="breaker-quick-btn" onClick={onReturnToDesk}>
+              KEMBALI KE KURSI &amp; TEKAN SEKRING
             </button>
           )}
         </div>

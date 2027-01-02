@@ -8,7 +8,7 @@ interface StationFileLabProps {
   loadingPct?: number;
   blackoutActive: boolean;
   onStartProcess: () => void;
-  onFlipBreaker?: () => void;
+  onReturnToDesk?: () => void;
   onJumpStation: (station: StationId) => void;
 }
 
@@ -20,7 +20,7 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({
   loadingPct,
   blackoutActive,
   onStartProcess,
-  onFlipBreaker,
+  onReturnToDesk,
   onJumpStation,
 }) => {
   const lab = item.fileLab;
@@ -68,9 +68,9 @@ export const StationFileLab: React.FC<StationFileLabProps> = ({
               <div className="blackout-code">POWER LOSS // LAPTOP MATI TOTAL</div>
               <strong>Aliran Listrik Pos Terputus (Jeglek)</strong>
               <p>Semua proses pemeriksaan di laptop terhenti dan progress ter-reset.</p>
-              {onFlipBreaker && (
-                <button type="button" className="breaker-quick-btn" onClick={onFlipBreaker}>
-                  KEMBALI &amp; NAIKKAN JEGLEKAN LISTRIK [J]
+              {onReturnToDesk && (
+                <button type="button" className="breaker-quick-btn" onClick={onReturnToDesk}>
+                  KEMBALI KE KURSI &amp; TEKAN SEKRING
                 </button>
               )}
             </div>

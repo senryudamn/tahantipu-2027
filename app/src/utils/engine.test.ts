@@ -9,6 +9,7 @@ import {
   evaluateVerdict,
   hasCompletedRequiredStations,
   shuffleCaseIds,
+  stepBreakerLoading,
   stepStationLoading,
 } from "./engine";
 
@@ -130,5 +131,13 @@ describe("TahanTipu 2027 Multi-Station Game Engine", () => {
     const step2 = stepStationLoading(step1.nextMap, 12);
     expect(step2.nextMap).toEqual({});
     expect(step2.completed).toEqual(["link"]);
+  });
+
+  it("steps MCB sekring loading sequentially until power restoration at 100%", () => {
+    const s1 = stepBreakerLoading(10, 45);
+    expect(s1).toEqual({ nextPct: 55, restored: false });
+    const s2 = stepBreakerLoading(s1.nextPct, 45);
+    expect(s2).toEqual({ nextPct: null, restored: true });
+    expect(stepBreakerLoading(null, 20)).toEqual({ nextPct: null, restored: false });
   });
 });

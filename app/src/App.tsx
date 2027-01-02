@@ -18,6 +18,7 @@ import {
   evaluateVerdict,
   hasCompletedRequiredStations,
   shuffleCaseIds,
+  stepBreakerLoading,
   stepStationLoading,
 } from "./utils/engine";
 import { loadCustomCases, saveCustomCases } from "./utils/customCases";
@@ -139,6 +140,7 @@ export const App: React.FC = () => {
   const [screen, setScreen] = useState<ScreenRoute>("menu");
   const [showReport, setShowReport] = useState(false);
   const [blackoutActive, setBlackoutActive] = useState(false);
+  const [breakerLoadingPct, setBreakerLoadingPct] = useState<number | null>(null);
   const [stationLoadingMap, setStationLoadingMap] = useState<Partial<Record<StationId, number>>>({});
 
   const [deckOrder, setDeckOrder] = useState<string[]>(
@@ -272,6 +274,7 @@ export const App: React.FC = () => {
   const triggerBlackout = useCallback(() => {
     playPowerDown(muted);
     setBlackoutActive(true);
+    setBreakerLoadingPct(null);
     setLeftDoorClosed(false);
     setRightDoorClosed(false);
     setLeftLightOn(false);
@@ -282,13 +285,11 @@ export const App: React.FC = () => {
     setStationLoadingMap({});
   }, [muted]);
 
-  const handleFlipBreaker = useCallback(() => {
-    if (!blackoutActive) return;
-    playBreakerClack(muted, true);
-    setBlackoutActive(false);
-    setLampOn(true);
-    setPowerPct((p) => (p < 35 ? 35 : p));
-  }, [blackoutActive, muted]);
+  const handlePressSekring3D = useCallback(() => {
+    if (!blackoutActive || breakerLoadingPct !== null) return;
+    playBreakerClack(muted, false);
+    setBreakerLoadingPct(8);
+  }, [blackoutActive, breakerLoadingPct, muted]);
 
   const startStationProcess = useCallback(
     (st: StationId) => {
@@ -321,6 +322,7 @@ export const App: React.FC = () => {
     setIntelDoorTimer(0);
     setIntelHoldBlockedSec(0);
     setBlackoutActive(false);
+    setBreakerLoadingPct(null);
     setStationLoadingMap({});
     setLeftDoorClosed(false);
     setRightDoorClosed(false);
@@ -534,6 +536,23 @@ export const App: React.FC = () => {
     return () => window.clearTimeout(tick);
   }, [stationLoadingMap, blackoutActive, screen, showReport, activeCase.id, muted]);
 
+  // Drive Sekring / MCB Breaker Loading Progress (after direct 3D panel click)
+  useEffect(() => {
+    if (!blackoutActive || breakerLoadingPct === null || screen !== "game" || showReport) return;
+    const t = window.setTimeout(() => {
+      const { nextPct, restored } = stepBreakerLoading(breakerLoadingPct, 10);
+      setBreakerLoadingPct(nextPct);
+      if (restored) {
+        playBreakerClack(muted, true);
+        playBootRelay(muted);
+        setBlackoutActive(false);
+        setLampOn(true);
+        setPowerPct((p) => (p < 35 ? 35 : p));
+      }
+    }, 170);
+    return () => window.clearTimeout(t);
+  }, [blackoutActive, breakerLoadingPct, screen, showReport, muted]);
+
   // FNAF Power Drain & Blackout Trigger on 0%
   useEffect(() => {
     if (screen !== "game" || !settings.horrorMode || showReport || blackoutActive) return;
@@ -673,8 +692,6 @@ export const App: React.FC = () => {
       if (e.key === "Escape") {
         if (cctvOpen) setCctvOpen(false);
         else moveCameraTo("overview");
-      } else if (e.key === "j" || e.key === "J") {
-        handleFlipBreaker();
       } else if (e.key === "0") {
         moveCameraTo("overview");
       } else if (e.key === "1") {
@@ -853,6 +870,7 @@ export const App: React.FC = () => {
               threatActive={false}
               powerBrownout={powerBrownout}
               blackoutActive={blackoutActive}
+              breakerLoadingPct={breakerLoadingPct}
               shiftClockText={shiftClockText}
               leftDoorClosed={leftDoorClosed}
               rightDoorClosed={rightDoorClosed}
@@ -865,7 +883,7 @@ export const App: React.FC = () => {
               onToggleRightDoor={handleToggleRightDoor}
               onToggleLeftLight={handleToggleLeftLight}
               onToggleRightLight={handleToggleRightLight}
-              onFlipBreaker={handleFlipBreaker}
+              onFlipBreaker={handlePressSekring3D}
               onPosterHonk={() => playPosterHonk(muted)}
             />
           </div>
@@ -941,17 +959,30 @@ export const App: React.FC = () => {
             </>
           )}
 
-          {/* Clean Bottom Bar: FNAF CCTV Flip Trigger or MCB Breaker Lever during Blackout */}
+          {/* Clean Bottom Bar: FNAF CCTV Flip Trigger or Non-Interactive Blackout Status/Loading */}
           <div className="fnaf-bottom-center">
-            {cameraMode === "overview" && blackoutActive && (
-              <button
-                type="button"
-                className="fnaf-flip-bar is-blackout-breaker"
-                onClick={handleFlipBreaker}
-                aria-label="Naikkan Jeglekan Listrik [J]"
+            {cameraMode === "overview" && blackoutActive && breakerLoadingPct !== null && (
+              <div
+                className="forensic-loading-box breaker-hud-loading"
+                role="progressbar"
+                aria-valuenow={breakerLoadingPct}
+                aria-valuemin={0}
+                aria-valuemax={100}
               >
-                <span>LISTRIK PADAM (PINTU TERBUKA) · NAIKKAN JEGLEKAN MCB [J]</span>
-              </button>
+                <div className="forensic-loading-meta">
+                  <span>MENGHIDUPKAN PANEL SEKRING &amp; DAYA POS...</span>
+                  <strong>{breakerLoadingPct}%</strong>
+                </div>
+                <div className="forensic-loading-track">
+                  <div className="forensic-loading-fill breaker-fill" style={{ width: `${breakerLoadingPct}%` }} />
+                </div>
+              </div>
+            )}
+
+            {cameraMode === "overview" && blackoutActive && breakerLoadingPct === null && (
+              <div className="fnaf-blackout-notice" role="status">
+                LISTRIK PADAM (PINTU TERBUKA) · TEKAN LANGSUNG TOMBOL SEKRING DI DINDING KIRI
+              </div>
             )}
 
             {cameraMode === "overview" && !blackoutActive && (
@@ -1019,7 +1050,7 @@ export const App: React.FC = () => {
                     loadingPct={stationLoadingMap.file}
                     blackoutActive={blackoutActive}
                     onStartProcess={() => startStationProcess("file")}
-                    onFlipBreaker={handleFlipBreaker}
+                    onReturnToDesk={() => moveCameraTo("overview")}
                     onJumpStation={(st) => moveCameraTo(st)}
                   />
                 )}
@@ -1035,7 +1066,7 @@ export const App: React.FC = () => {
                     safeWhispered={currentSafeWhispered}
                     earphoneSaved={currentEarphoneSaved}
                     onStartProcess={() => startStationProcess("hp")}
-                    onFlipBreaker={handleFlipBreaker}
+                    onReturnToDesk={() => moveCameraTo("overview")}
                     onTriggerAudioTrap={handleTriggerAudioTrap}
                     onJumpStation={(st) => moveCameraTo(st)}
                   />
@@ -1047,7 +1078,7 @@ export const App: React.FC = () => {
                     loadingPct={stationLoadingMap.link}
                     blackoutActive={blackoutActive}
                     onStartProcess={() => startStationProcess("link")}
-                    onFlipBreaker={handleFlipBreaker}
+                    onReturnToDesk={() => moveCameraTo("overview")}
                     onJumpStation={(st) => moveCameraTo(st)}
                   />
                 )}
@@ -1064,7 +1095,7 @@ export const App: React.FC = () => {
                     safeWhispered={currentSafeWhispered}
                     earphoneSaved={currentEarphoneSaved}
                     onStartProcess={() => startStationProcess("audio")}
-                    onFlipBreaker={handleFlipBreaker}
+                    onReturnToDesk={() => moveCameraTo("overview")}
                     onVolumeChange={handleVolumeChange}
                     onToggleEarphone={handleToggleEarphone}
                     onTriggerAudioTrap={handleTriggerAudioTrap}
@@ -1098,10 +1129,10 @@ export const App: React.FC = () => {
                       {blackoutActive ? (
                         <div className="dual-gate-box">
                           <span>
-                            <strong>LISTRIK POS PADAM:</strong> Perangkat dan stempel terkunci sementara.
+                            <strong>LISTRIK POS PADAM:</strong> Kembali ke kursi dan tekan langsung tombol sekring di dinding kiri.
                           </span>
-                          <button type="button" className="breaker-quick-btn" onClick={handleFlipBreaker}>
-                            NAIKKAN JEGLEKAN LISTRIK [J]
+                          <button type="button" className="breaker-quick-btn" onClick={() => moveCameraTo("overview")}>
+                            KEMBALI KE KURSI [ESC]
                           </button>
                         </div>
                       ) : isDualLocked ? (
