@@ -3234,20 +3234,22 @@ button:focus-visible {
   align-items: baseline;
   gap: 10px;
   text-align: left;
-  transition: transform 0.12s ease, color 0.12s ease;
+  transition: color 0.1s ease;
 }
 
 .fnaf-nav-chev {
+  display: inline-block;
+  width: 2.2ch;
+  flex-shrink: 0;
   color: #f3da64;
   opacity: 0;
-  transform: translateX(-6px);
-  transition: opacity 0.12s ease, transform 0.12s ease;
+  transform: translateX(-4px);
+  transition: opacity 0.1s ease, transform 0.1s ease;
 }
 
 .fnaf-nav-item:hover:not(:disabled),
 .fnaf-nav-item:focus-visible {
   color: #f3da64;
-  transform: translateX(6px);
   outline: none;
 }
 
@@ -3256,6 +3258,15 @@ button:focus-visible {
 .fnaf-nav-item.primary .fnaf-nav-chev {
   opacity: 1;
   transform: translateX(0);
+}
+
+/* Keep only ONE active >> pointer at a time when hovering/focusing any sibling */
+.fnaf-menu-nav:has(.fnaf-nav-item:hover:not(:disabled)) .fnaf-nav-item.primary:not(:hover) .fnaf-nav-chev,
+.fnaf-menu-nav:has(.fnaf-nav-item:focus-visible) .fnaf-nav-item.primary:not(:focus-visible) .fnaf-nav-chev,
+.fnaf-gameover-actions:has(.fnaf-nav-item:hover:not(:disabled)) .fnaf-nav-item.primary:not(:hover) .fnaf-nav-chev,
+.fnaf-gameover-actions:has(.fnaf-nav-item:focus-visible) .fnaf-nav-item.primary:not(:focus-visible) .fnaf-nav-chev {
+  opacity: 0;
+  transform: translateX(-4px);
 }
 
 .fnaf-nav-item.primary {

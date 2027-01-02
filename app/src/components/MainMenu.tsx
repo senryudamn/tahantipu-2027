@@ -168,7 +168,8 @@ export const MainMenu: React.FC<MainMenuProps> = ({
               className="fnaf-nav-item fnaf-diff-back"
               onClick={() => setPanel("main")}
             >
-              <span>← Kembali</span>
+              <span className="fnaf-nav-chev" aria-hidden="true">&gt;&gt;</span>
+              <span>Kembali</span>
             </button>
           </nav>
         )}
